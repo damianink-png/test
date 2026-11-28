@@ -21,9 +21,9 @@ class RepeatedWorldRecovery:
         self.alternatives=set()
         self.inventories=set()
 
-    def first_inventory(self,i,j):
+    def first_inventory(self,i,j,*,minimum_copies=2):
         family=self.groups_a[i],self.groups_b[j]
-        if family in self.inventories or min(self.counts_a[family[0]],self.counts_b[family[1]])<2:
+        if family in self.inventories or min(self.counts_a[family[0]],self.counts_b[family[1]])<minimum_copies:
             return False
         self.inventories.add(family)
         return True

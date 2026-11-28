@@ -220,7 +220,7 @@ def test_completed_native_nonmatches_cannot_certify_repeated_occurrences(monkeyp
     monkeypatch.setattr(GeometryRegistry,'same_definition',lambda *args:False)
     calls=[]
     def unverified(*args,**kwargs):
-        calls.append(1)
+        calls.append(kwargs.get('operation'))
         return False
     monkeypatch.setattr(comparator,'guarded_world_equivalent',unverified)
     monkeypatch.setattr(comparator,'guarded_world_reexport',unverified)
@@ -229,8 +229,10 @@ def test_completed_native_nonmatches_cannot_certify_repeated_occurrences(monkeyp
     # A completed native False is a negative outcome, not a timeout.
     # It must never certify SAME; status UNCERTAIN is reserved for actual
     # unfinished/failing CAD calls, not mandatory for a finished False.
-    assert len(calls)>3, 'Completed nonmatches must not poison the whole repeated family'
-    assert len(calls)<=300, 'All hypotheses must remain bounded by the source occurrences'
+    assert calls.count('world_family_boundary') == 1
+    occurrence_checks = len(calls) - 1
+    assert occurrence_checks>3, 'Completed nonmatches must not poison the whole repeated family'
+    assert occurrence_checks<=2*len(a), 'All hypotheses must remain bounded by the source occurrences'
 
 
 def test_four_native_failures_leave_unknowns_without_aborting(monkeypatch):

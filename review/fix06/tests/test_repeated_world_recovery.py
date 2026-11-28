@@ -80,11 +80,11 @@ def test_exhausted_solid_difference_has_one_alternate_copy(monkeypatch, alternat
     b[-1]=_relocate(b[-1],np.eye(3),np.array([1000.,0.,0.]))
     calls=[]
     def timeout(*args,**kw):
-        calls.append(1)
+        calls.append(kw.get('operation', 'common'))
         raise native_guard.NativeGeometryFailure(
             'Timeout odizolowanej weryfikacji STEP; etap: validated_solid_symmetric_difference')
     def alternative(left,right,tolerance,**kw):
-        calls.append(2)
+        calls.append(kw['operation'])
         # A partition that needs 60 seconds would be killed by the old
         # deadline even though it can settle the whole stationary family.
         assert kw['timeout_s']==120.
@@ -99,7 +99,7 @@ def test_exhausted_solid_difference_has_one_alternate_copy(monkeypatch, alternat
     rows=compare(a,b,revision_only=True,exact_serialization=False)
     expected={'SAME':119} if alternate_proves else {'UNCERTAIN':238}
     assert Counter(r.status for r in rows)==dict(expected,REMOVED=1,ADDED=1)
-    assert calls==[1,2]
+    assert calls == ['world_family_boundary', 'common', 'world_fixed_partition']
 
 
 def test_failed_relative_pose_does_not_block_an_independent_pose(monkeypatch):
@@ -491,3 +491,75 @@ def test_rejected_inventory_uses_one_partition_per_family(monkeypatch,phase):
     assert policy.recover(0,0,error) is None
     assert policy.recover(1,1,error) is None
     assert calls==['world_fixed_partition']
+
+
+def test_original_frame_proves_49_repeats_before_common(monkeypatch):
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+    from dsac29 import compare as engine
+    from dsac29.geometry import describe
+
+    # Different local coordinate systems and face order, identical world solid.
+    axes = gp_Ax2(gp_Pnt(20, 10, 0), gp_Dir(0, 0, 1), gp_Dir(-1, 0, 0))
+    left = describe(BRepPrimAPI_MakeBox(20, 10, 7).Shape(), '10872676.1.1', 'old')
+    right = describe(BRepPrimAPI_MakeBox(axes, 20, 10, 7).Shape(), '10872676.1.1', 'new')
+
+    def copies(part, positions):
+        return [_relocate(part, np.eye(3), np.array([80.*i, 250., 900.])) for i in positions]
+
+    old = copies(left, range(50))
+    new = copies(right, [*range(49), 60])[::-1]
+    others = parts(width=15, count=30, shift=50000)
+    stages = []
+    def boundary(a, b, tolerance, **kw):
+        assert kw['operation'] == 'world_family_boundary'
+        return native_guard.guarded_world_reexport(a, b, tolerance, proof_stages_out=stages, **kw)
+
+    def common(*args, **kwargs):
+        pytest.fail('Common ran before the stationary family boundary was reused')
+
+    monkeypatch.setattr(engine, 'guarded_world_reexport', boundary)
+    monkeypatch.setattr(engine, 'guarded_world_equivalent', common)
+    rows = compare(old + others, new + others, revision_only=True, exact_serialization=True)
+    assert stages.count('load_brep') == 1
+    assert 'validated_solid_symmetric_difference' not in stages
+    assert {(r.a_index, r.b_index) for r in rows if r.status == 'SAME' and r.a_index < 50} == {
+        (i, 49-i) for i in range(49)}
+    assert Counter(r.status for r in rows) == {'SAME': 79, 'REMOVED': 1, 'ADDED': 1}
+
+
+@pytest.mark.parametrize('timeout', [False, True])
+def test_inconclusive_original_family_boundary_keeps_common(monkeypatch, timeout):
+    from dsac29 import compare as engine
+    old, new = parts(count=80), parts(count=80)
+    calls = []
+    def boundary(*args, **kwargs):
+        calls.append(kwargs['operation'])
+        if timeout:
+            raise native_guard.NativeGeometryFailure('Timeout')
+        return False
+    def common(*args, **kwargs):
+        calls.append('common')
+        return True
+    monkeypatch.setattr(engine, 'guarded_world_reexport', boundary)
+    monkeypatch.setattr(engine, 'guarded_world_equivalent', common)
+    rows = compare(old, new, revision_only=True)
+    assert calls == ['world_family_boundary', 'common']
+    assert Counter(r.status for r in rows) == {'SAME': 80}
+
+
+def test_boundary_probe_rejects_relocated_hole_with_equal_volume():
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+    from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+    from dsac29.geometry import describe
+
+    stock = BRepPrimAPI_MakeBox(20., 10., 7.).Shape()
+    def drilled(x):
+        axis = gp_Ax2(gp_Pnt(x, 5., -1.), gp_Dir(0, 0, 1))
+        hole = BRepPrimAPI_MakeCylinder(axis, 1., 9.).Shape()
+        return describe(BRepAlgoAPI_Cut(stock, hole).Shape(), 'part', 'part')
+
+    a, b = drilled(8.), drilled(9.)
+    assert a.volume == pytest.approx(b.volume)
+    assert not native_guard.guarded_world_reexport(a, b, .01, operation='world_family_boundary')

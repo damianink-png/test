@@ -79,6 +79,28 @@ s=s.replace(old,"""                            if repeated_world_recovery.first_
                                 same=trace.brep_call('mixed_export_boundary',i,j,
                                     bounded_reexport,s,b[j],tolerance)""")
 
+# In an unregistered large assembly, Common on coincident copies can time
+# out before the oriented boundary verifier ever sees the pair.
+old = """                            same=trace.brep_call(
+                                'equivalent_world_isolated' if max(len(a),len(b))>=80 else 'equivalent_world',
+                                i,j,(bounded_world if max(len(a),len(b))>=80 else equivalent_world),
+                                s,b[j],tolerance)"""
+assert s.count(old) == 1
+s=s.replace(old,"""                            isolated = max(len(a),len(b)) >= 80
+                            same = False
+                            if isolated and repeated_world_recovery.first_inventory(i,j,minimum_copies=16):
+                                try:
+                                    same = trace.brep_call('repeated_stationary_boundary',i,j,guarded_world_reexport,
+                                        s,b[j],tolerance,operation='world_family_boundary',timeout_s=60.)
+                                except NativeGeometryFailure as exc:
+                                    trace.mark('repeated_stationary_boundary','INCONCLUSIVE',a_id=i,b_id=j,error=str(exc))
+                            if not same:
+                                same=trace.brep_call('equivalent_world_isolated' if isolated else 'equivalent_world',
+                                    i,j,bounded_world if isolated else equivalent_world,s,b[j],tolerance)""")
+
+old = 'test {checks}; ograniczenie 25 s na pojedynczą próbę.'
+assert s.count(old) == 1
+s=s.replace(old, 'test {checks}.')
 compile(s,str(p),'exec');p.write_text(s)
 print('REPEATED_FIXED_WORLD_RECOVERY_PASS')
 
@@ -115,8 +137,8 @@ for old,new in changes:
     s=s.replace(old,new)
 old="    elif req.get('operation') == 'world_reexport':"
 assert s.count(old)==1
-s=s.replace(old,"""    elif req.get('operation') in ('world_reexport','world_family_reexport'):
-        if req['operation']=='world_family_reexport':
+s=s.replace(old,"""    elif req.get('operation') in ('world_reexport','world_family_reexport','world_family_boundary'):
+        if req['operation'] in ('world_family_reexport','world_family_boundary'):
             def inventory(text):
                 try:
                     with Path(result_path).with_name('faces.txt').open('a',encoding='utf-8') as f:
@@ -124,12 +146,18 @@ s=s.replace(old,"""    elif req.get('operation') in ('world_reexport','world_fam
                 except OSError:
                     pass
             report.inventory = inventory""")
+anchor="        if not matched and bool(req.get('allow_solid_set_proof',False)) and not original_invalid:"
+assert s.count(anchor)==1
+s=s.replace(anchor,"""        if req['operation']=='world_family_boundary' and not matched and not original_invalid:
+            from .original_boundary import equivalent as original_boundary_equivalent
+            matched=original_boundary_equivalent(a_shape,b_shape,proof_tolerance,progress=report)
+"""+anchor)
 anchor="            if proof_stages_out is not None:"
 assert s.count(anchor)==1
 s=s.replace(anchor,"""            failure = sys.exc_info()[1]
             if isinstance(failure,NativeGeometryFailure):
                 failure.proof_stages = stages
-            if operation=='world_family_reexport' and trace._path is not None:
+            if operation in ('world_family_reexport','world_family_boundary') and trace._path is not None:
                 try:
                     txt=root/'faces.txt'
                     with (trace._path.parent/'DIAGNOSTYKA_SCIAN.txt').open('a',encoding='utf-8') as f:
