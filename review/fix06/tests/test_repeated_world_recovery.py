@@ -417,7 +417,8 @@ def test_fixed_partition_retries_a_native_warning_at_same_pose(monkeypatch, loca
     assert not a.shape.Location().IsIdentity()
 
 
-def test_inventory_reports_all_blocking_faces_and_keeps_partial_matches_out_of_same(tmp_path,monkeypatch):
+@pytest.mark.parametrize('loose_vertex', [False, True])
+def test_inventory_reports_all_blocking_faces_and_keeps_partial_matches_out_of_same(tmp_path,monkeypatch,loose_vertex):
     from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
     from dsac29.geometry import describe
@@ -425,15 +426,28 @@ def test_inventory_reports_all_blocking_faces_and_keeps_partial_matches_out_of_s
     a=describe(BRepPrimAPI_MakeBox(20.,10.,7.).Shape(),'old','old')
     # Two displaced sides prevent a complete 1:1 assignment.
     b=describe(BRepBuilderAPI_NurbsConvert(BRepPrimAPI_MakeBox(20.2,10.2,7.).Shape(),True).Shape(),'new','new')
+    if loose_vertex:
+        from OCP.BRep import BRep_Builder
+        from OCP.TopAbs import TopAbs_VERTEX
+        from OCP.TopExp import TopExp_Explorer
+        from OCP.TopoDS import TopoDS
+        vertex = TopoDS.Vertex_s(TopExp_Explorer(a.shape, TopAbs_VERTEX).Current())
+        BRep_Builder().UpdateVertex(vertex, .4)
     monkeypatch.setattr(trace_r22,'_path',tmp_path/'stages.jsonl')
     stages=[]
-    with pytest.raises(native_guard.NativeGeometryFailure) as exc:
-        native_guard.guarded_world_reexport(a,b,.01,operation='world_family_reexport',
+    def verify():
+        return native_guard.guarded_world_reexport(a,b,.01,operation='world_family_reexport',
             timeout_s=30,allow_solid_set_proof=True,proof_stages_out=stages)
+    if loose_vertex:
+        with pytest.raises(native_guard.NativeGeometryFailure, match='po pełnym przeglądzie ścian'):
+            verify()
+    else:
+        assert not verify()
     txt=(tmp_path/'DIAGNOSTYKA_SCIAN.txt').read_text(encoding='utf-8')
     assert 'old / new' in txt and 'Ściany A=6, B=6' in txt
     assert txt.count('Nierozstrzygnięta A[')>=2 and 'Zakończono przegląd' in txt
-    assert 'family_inventory_unresolved' in exc.value.proof_stages
+    assert 'family_inventory_unresolved' in stages
+    assert ('boundary_separation_proven' in txt) == (not loose_vertex)
     assert stages.count('validated_solid_symmetric_difference') == 1
     assert 'solid_symmetric_difference_unproven' in stages
 
@@ -569,3 +583,49 @@ def test_boundary_probe_rejects_relocated_hole_with_equal_volume():
     a, b = drilled(8.), drilled(9.)
     assert a.volume == pytest.approx(b.volume)
     assert not native_guard.guarded_world_reexport(a, b, .01, operation='world_family_boundary')
+
+
+def test_registered_family_with_six_rotated_occurrences(tmp_path, monkeypatch):
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.gp import gp_Pnt
+    from dsac29 import trace_r22
+    from dsac29.geometry import describe
+    from dsac29.revision_rules import classify_revisions
+
+    box = BRepPrimAPI_MakeBox(gp_Pnt(-10., -5., -3.), 20., 10., 6.).Shape()
+    old_part = describe(box, '03143777', 'old')
+    new_part = describe(BRepBuilderAPI_NurbsConvert(box, True).Shape(), 'C03143777', 'new')
+    turned = _relocate(new_part, np.array([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]]), np.zeros(3))
+
+    def place(part, i):
+        return _relocate(part, np.eye(3), np.array([100.*i, 280., 410.]))
+
+    old = [place(old_part, i) for i in range(85)]
+    new = [place(turned if 50 <= i < 56 else new_part, i) for i in [*range(56), *range(100,187)]]
+    monkeypatch.setattr(trace_r22, '_path', tmp_path/'stages.jsonl')
+    rows = compare(old, new, revision_only=True, registered_frame=True,
+                   certified_pairs=[(i,i) for i in range(50)])
+    rows = classify_revisions(old, new, rows, geometry_first=True)
+    assert Counter(r.status for r in rows) == {'SAME': 50, 'REMOVED': 35, 'ADDED': 93}
+    assert {(r.a_index,r.b_index) for r in rows if r.status=='SAME'} == {(i,i) for i in range(50)}
+    assert 'boundary_separation_proven' in (tmp_path/'DIAGNOSTYKA_SCIAN.txt').read_text(encoding='utf-8')
+
+
+def test_boundary_witness_respects_geometric_and_stored_tolerance():
+    from OCP.BRep import BRep_Builder
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.TopAbs import TopAbs_VERTEX
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS
+    from OCP.gp import gp_Pnt
+    from dsac29.original_boundary import separated_vertex
+
+    left = BRepPrimAPI_MakeBox(20., 10., 7.).Shape()
+    near = BRepPrimAPI_MakeBox(gp_Pnt(.005, 0., 0.), 20., 10., 7.).Shape()
+    far = BRepPrimAPI_MakeBox(gp_Pnt(.02, 0., 0.), 20., 10., 7.).Shape()
+    assert separated_vertex(left, near, .01) is None
+    assert separated_vertex(left, far, .01) is not None
+    vertex = TopoDS.Vertex_s(TopExp_Explorer(far, TopAbs_VERTEX).Current())
+    BRep_Builder().UpdateVertex(vertex, .03)
+    assert separated_vertex(left, far, .01) is None

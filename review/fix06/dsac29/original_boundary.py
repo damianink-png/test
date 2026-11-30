@@ -312,3 +312,52 @@ def equivalent(a,b,tolerance,progress=None):
     # choice cannot hide a valid alternate correspondence between near faces.
     report('original_boundary_proven')
     return True
+
+
+def separated_vertex(left, right, tolerance):
+    """Find a vertex outside the tolerance of the entire opposite boundary.
+
+    Operands are validated original solids in the same world frame. A missing
+    witness, including a distance solver failure, says nothing about equality.
+    """
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from OCP.Precision import Precision
+    from OCP.TopAbs import TopAbs_SOLID, TopAbs_SHELL, TopAbs_VERTEX, TopAbs_FORWARD, TopAbs_REVERSED
+    from OCP.TopExp import TopExp, TopExp_Explorer
+    from OCP.TopTools import TopTools_IndexedMapOfShape
+    from .brep_safety import topology_tolerances
+
+    precision = Precision.Confusion_s()
+    limit = tolerance + precision
+    shells = []
+    for solid in (left, right):
+        if solid.ShapeType() != TopAbs_SOLID:
+            return None
+        it = TopExp_Explorer(solid, TopAbs_SHELL)
+        if not it.More():
+            return None
+        shell = it.Current()
+        it.Next()
+        if it.More() or not BRep_Tool.IsClosed_s(shell):
+            return None
+        shells.append(shell)
+        limit += max(topology_tolerances(shell).values())
+
+    for side, (source, target) in zip(('A', 'B'), (shells, shells[::-1])):
+        vertices = TopTools_IndexedMapOfShape()
+        TopExp.MapShapes_s(source, TopAbs_VERTEX, vertices)
+        solver = BRepExtrema_DistShapeShape()
+        solver.SetDeflection(precision)
+        solver.LoadS2(target)
+        # Bound work on large families. A single separated vertex suffices.
+        for index in np.linspace(1, vertices.Extent(), min(8, vertices.Extent()), dtype=int):
+            vertex = vertices.FindKey(int(index))
+            if vertex.Orientation() not in (TopAbs_FORWARD, TopAbs_REVERSED):
+                continue
+            solver.LoadS1(vertex)
+            if solver.Perform() and solver.IsDone() and solver.NbSolution() > 0:
+                gap = solver.Value()
+                if np.isfinite(gap) and gap > limit:
+                    return side, int(index), gap, limit
+    return None

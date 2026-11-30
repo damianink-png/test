@@ -173,10 +173,25 @@ s=s.replace(anchor,"""            failure = sys.exc_info()[1]
 """+anchor)
 old="response = dict(ok=True, match=matched, proof_stages=proof_stages)"
 assert s.count(old)==1
-s=s.replace(old,"response = dict(ok=True, match=matched, proof_stages=proof_stages,inventory_unresolved=getattr(report,'inventory_unresolved',False))")
+s=s.replace(old,"""inventory_unresolved = getattr(report,'inventory_unresolved',False)
+        different_in_place = False
+        if req['operation']=='world_family_reexport' and not original_invalid and inventory_unresolved and not matched:
+            from .original_boundary import separated_vertex
+            try:
+                witness = separated_vertex(a_shape,b_shape,proof_tolerance)
+            except (ValueError, RuntimeError, ArithmeticError):
+                witness = None
+            if witness is not None:
+                side, index, gap, limit = witness
+                detail = f'boundary_separation_proven {side}[{index}] gap_mm={gap:.9g} limit_mm={limit:.9g}'
+                report(detail)
+                report.inventory(detail)
+                different_in_place = True
+        response = dict(ok=True, match=matched, proof_stages=proof_stages,
+                        inventory_unresolved=inventory_unresolved,different_in_place=different_in_place)""")
 anchor="        return data['match']"
 idx=s.index(anchor,s.index('def guarded_world_reexport('))
-s=s[:idx]+"""        if operation=='world_family_reexport' and not data['match'] and data.get('inventory_unresolved'):
+s=s[:idx]+"""        if operation=='world_family_reexport' and not data['match'] and data.get('inventory_unresolved') and data.get('different_in_place') is not True:
             failure=NativeGeometryFailure('Nie potwierdzono rodziny po pełnym przeglądzie ścian')
             failure.proof_stages=(*stages,'family_inventory_unresolved')
             raise failure
