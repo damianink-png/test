@@ -814,7 +814,7 @@ def test_common_history_warm_moved_corrupt_and_report(tmp_path,monkeypatch):
     assert run()==(0,1)
 
 
-@pytest.mark.parametrize('name_b', ['04244017_AF0', 'C04244017'])
+@pytest.mark.parametrize('name_b', ['04244017_AF0', 'C04244017', '97202148'])
 def test_large_assembly_single_revision_uses_one_partition(name_b):
     # Independent SAME records establish the C-prefix export convention.
     a = [part(0,10,'04244017')]
@@ -828,7 +828,10 @@ def test_large_assembly_single_revision_uses_one_partition(name_b):
     rows=records(a[:1],b[:1])+[Record(i,i,'SAME','proof') for i in range(1,100)]
     result,regions,stats=revision_overlap.merge_material_revisions(a,b,rows)
     assert sum(r.status=='CHANGED' for r in result)==1
-    assert len(regions)==1
+    bound, = regions.values()
+    assert bound.regions.common_mm3 == pytest.approx(1000.)
+    assert bound.regions.added_mm3 == pytest.approx(100.)
+    assert bound.regions.removed_mm3 == pytest.approx(0.)
     assert stats['brep_calls_by_phase']=={'revision_direct_material_regions':1}
 
 

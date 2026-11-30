@@ -10,12 +10,9 @@ import json
 import re
 from datetime import datetime,timezone
 
-_PRODUCT=re.compile(rb"(?m)^#\d+\s*=\s*PRODUCT\('((?:[^']|'')*)'")
-_USAGE=re.compile(rb"(?m)^#\d+\s*=\s*NEXT_ASSEMBLY_USAGE_OCCURRENCE\(")
-_ABSR_BREP=re.compile(rb"(?m)^#\d+\s*=\s*ADVANCED_BREP_SHAPE_REPRESENTATION\(")
-_SHELL=re.compile(rb"(?m)^#\d+\s*=\s*CLOSED_SHELL\(")
-_SOLID=re.compile(rb"(?m)^#\d+\s*=\s*MANIFOLD_SOLID_BREP\(")
-_COMPONENT=re.compile(rb"(?m)^#\d+\s*=\s*PRODUCT_DEFINITION_SHAPE\(")
+from .step_structure import entity_records
+
+_PRODUCT_NAME=re.compile(rb"'((?:[^']|'')*)'")
 _STATUS=("BEZ_ZMIAN","PRZESUNIETE","NOWE","USUNIETE","ZMIENIONE")
 _SCHEMA=re.compile(rb"(?is)\bFILE_SCHEMA\s*\(\s*\(\s*'([^']+)'")
 
@@ -48,9 +45,17 @@ def inspect(path, export_info=None, omitted_geometry=None):
         return _inspect_mapped(file,data,export_info,omitted_geometry)
 
 def _inspect_mapped(file,data,export_info=None,omitted_geometry=None):
-    products=[p.decode("utf-8","replace").replace("''","'") for p in _PRODUCT.findall(data)]
-    n_usage=len(_USAGE.findall(data))
-    n_solids=len(_SOLID.findall(data))
+    products = []
+    end = 0
+    for offset in entity_records(data,b'PRODUCT'):
+        if offset < end:
+            continue
+        name = _PRODUCT_NAME.match(data,offset)
+        if name:
+            products.append(name[1].decode("utf-8","replace").replace("''","'"))
+            end = name.end()
+    n_usage=sum(1 for _ in entity_records(data,b'NEXT_ASSEMBLY_USAGE_OCCURRENCE'))
+    n_solids=sum(1 for _ in entity_records(data,b'MANIFOLD_SOLID_BREP'))
     info=dict(export_info or {})
     schema=_schema_from_bytes(data[:131072])
     actual=info.get("rzeczywiste_bryly_step")
@@ -67,9 +72,9 @@ def _inspect_mapped(file,data,export_info=None,omitted_geometry=None):
        "liczba_produktow_step":len(products),
        "liczba_polaczen_podzlozen":n_usage,
        "produkty_z_nazwa_absr":candidates,
-       "wystapienia_advanced_brep_shape_representation":len(_ABSR_BREP.findall(data)),
+       "wystapienia_advanced_brep_shape_representation":sum(1 for _ in entity_records(data,b'ADVANCED_BREP_SHAPE_REPRESENTATION')),
        "wystapienia_manifold_solid_brep":n_solids,
-       "wystapienia_closed_shell":len(_SHELL.findall(data)),
+       "wystapienia_closed_shell":sum(1 for _ in entity_records(data,b'CLOSED_SHELL')),
        "produkty":products,
        "produkty_techniczne_ponad_bryly":(
           max(0,len(products)-actual) if actual is not None else None

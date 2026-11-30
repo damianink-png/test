@@ -75,3 +75,26 @@ def test_nonzero_frame_still_calls_proper_relocation():
         'translation_B_to_A_mm':[-130,-280,-524]},relocate)
     assert a[0] is not p and len(calls)==1
     assert np.allclose(calls[0][2],[-130,-280,-524])
+
+
+def test_step_export_scans_count_complete_records_and_preserve_names(tmp_path):
+    from dsac29.step_structure import structure_counts
+
+    path = tmp_path / 'scanned.step'
+    path.write_bytes(b"#12\r\n =\tPRODUCT('O''Brien','','',());\r\n"
+                     b"#13=PRODUCT('line one\nline two','','',());\n"
+                     b"#14=ADVANCED_BREP_SHAPE_REPRESENTATION();\n"
+                     b"#15=NEXT_ASSEMBLY_USAGE_OCCURRENCE();\n"
+                     b"#16=SHAPE_REPRESENTATION();\n#17=CLOSED_SHELL();\n"
+                     b"#18=MANIFOLD_SOLID_BREP();\n"
+                     b"prefix#3=PRODUCT('embedded');\n"
+                     b"#=PRODUCT('no identifier');\n#3X=PRODUCT('bad identifier');\n"
+                     b"#19=PRODUCT_RELATED_PRODUCT_CATEGORY('PRODUCT(');\n")
+    counts = structure_counts(path)
+    diag = step_diagnostics.inspect(path)
+    assert counts['products'] == diag['liczba_produktow_step'] == 2
+    assert counts['usages'] == diag['liczba_polaczen_podzlozen'] == 1
+    assert counts['representations'] == 1
+    assert diag['produkty'] == ["O'Brien", 'line one\nline two']
+    assert diag['wystapienia_advanced_brep_shape_representation'] == 1
+    assert diag['wystapienia_manifold_solid_brep'] == diag['wystapienia_closed_shell'] == 1
