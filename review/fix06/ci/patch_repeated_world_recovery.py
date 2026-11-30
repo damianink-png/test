@@ -88,7 +88,7 @@ old = """                            same=trace.brep_call(
 assert s.count(old) == 1
 s=s.replace(old,"""                            isolated = max(len(a),len(b)) >= 80
                             same = False
-                            if isolated and repeated_world_recovery.first_inventory(i,j,minimum_copies=16):
+                            if isolated and repeated_world_recovery.first_inventory(i,j):
                                 try:
                                     same = trace.brep_call('repeated_stationary_boundary',i,j,guarded_world_reexport,
                                         s,b[j],tolerance,operation='world_family_boundary',timeout_s=60.)

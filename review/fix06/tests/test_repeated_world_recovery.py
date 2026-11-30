@@ -200,7 +200,7 @@ def test_fixed_cells_timeout_leaves_time_for_rigid_witness(monkeypatch):
     policy=RepeatedWorldRecovery(a,b,[0]*3,[1]*3,.01)
     assert policy.recover(0,0,'Timeout original_equivalent_world')
     assert len(calls)==2 and calls[0]['timeout_s']==45.
-    assert 0<calls[1]['timeout_s']<=40.
+    assert calls[1]['timeout_s'] == 75.
 
 
 def test_rigid_motion_shares_shape_proof_without_confirming_pose(monkeypatch):
@@ -493,7 +493,8 @@ def test_rejected_inventory_uses_one_partition_per_family(monkeypatch,phase):
     assert calls==['world_fixed_partition']
 
 
-def test_original_frame_proves_49_repeats_before_common(monkeypatch):
+@pytest.mark.parametrize(('count', 'moved'), [(8, False), (8, True), (50, True)])
+def test_original_frame_proves_repeats_before_common(monkeypatch, count, moved):
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
     from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
     from dsac29 import compare as engine
@@ -507,9 +508,11 @@ def test_original_frame_proves_49_repeats_before_common(monkeypatch):
     def copies(part, positions):
         return [_relocate(part, np.eye(3), np.array([80.*i, 250., 900.])) for i in positions]
 
-    old = copies(left, range(50))
-    new = copies(right, [*range(49), 60])[::-1]
-    others = parts(width=15, count=30, shift=50000)
+    stationary = count - int(moved)
+    positions = list(range(stationary)) + ([count + 10] if moved else [])
+    old = copies(left, range(count))
+    new = copies(right, reversed(positions))
+    others = parts(width=15, count=80-count, shift=50000)
     stages = []
     def boundary(a, b, tolerance, **kw):
         assert kw['operation'] == 'world_family_boundary'
@@ -523,9 +526,12 @@ def test_original_frame_proves_49_repeats_before_common(monkeypatch):
     rows = compare(old + others, new + others, revision_only=True, exact_serialization=True)
     assert stages.count('load_brep') == 1
     assert 'validated_solid_symmetric_difference' not in stages
-    assert {(r.a_index, r.b_index) for r in rows if r.status == 'SAME' and r.a_index < 50} == {
-        (i, 49-i) for i in range(49)}
-    assert Counter(r.status for r in rows) == {'SAME': 79, 'REMOVED': 1, 'ADDED': 1}
+    assert {(r.a_index, r.b_index) for r in rows if r.status == 'SAME' and r.a_index < count} == {
+        (i, count-1-i) for i in range(stationary)}
+    expected = {'SAME': stationary + len(others)}
+    if moved:
+        expected.update(REMOVED=1, ADDED=1)
+    assert Counter(r.status for r in rows) == expected
 
 
 @pytest.mark.parametrize('timeout', [False, True])

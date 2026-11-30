@@ -4,7 +4,6 @@ Both operands receive the same translation. A rigid congruence witness must
 also preserve the original placement to certify a stationary occurrence.
 """
 from collections import Counter
-from time import monotonic
 import numpy as np
 from .native_guard import NativeGeometryFailure
 
@@ -21,9 +20,9 @@ class RepeatedWorldRecovery:
         self.alternatives=set()
         self.inventories=set()
 
-    def first_inventory(self,i,j,*,minimum_copies=2):
+    def first_inventory(self,i,j):
         family=self.groups_a[i],self.groups_b[j]
-        if family in self.inventories or min(self.counts_a[family[0]],self.counts_b[family[1]])<minimum_copies:
+        if family in self.inventories or min(self.counts_a[family[0]],self.counts_b[family[1]])<2:
             return False
         self.inventories.add(family)
         return True
@@ -130,10 +129,9 @@ class RepeatedWorldRecovery:
         right=_relocate(self.b[j],np.eye(3),-origin)
         if progress:
             progress(f'Powtórzenia: pełna weryfikacja pary A[{i}] / B[{j}] '
-                     f'we wspólnym lokalnym układzie, limit {60 if rigid_witness else 75} s.')
+                     'we wspólnym lokalnym układzie.')
         try:
             if rigid_witness:
-                deadline = monotonic() + 60.
                 try:
                     fixed, _, _ = trace.brep_call(
                         'repeated_fixed_cells', i, j, guarded_rigid,
@@ -145,12 +143,11 @@ class RepeatedWorldRecovery:
                     if self.geometry_context is not None:
                         self.geometry_context.remember_equivalence(self.a[i],self.b[j],self.tolerance)
                     return True
-                remaining = min(40., deadline - monotonic())
-                if remaining <= 0:
-                    return None
+                # Give the placement witness its own deadline once per family.
+                # The cost of checking fixed cells varies between STEP exports.
                 match, rotation, translation = trace.brep_call(
                     'repeated_rigid_placement_witness', i, j, guarded_rigid,
-                    left, right, self.tolerance, timeout_s=remaining,
+                    left, right, self.tolerance, timeout_s=75.,
                     registered_reexport=not candidate(left,right,self.tolerance))
                 if match:
                     if self.geometry_context is not None:
