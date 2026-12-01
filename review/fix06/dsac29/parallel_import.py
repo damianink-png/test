@@ -143,10 +143,10 @@ def import_worker(input_path, folder, max_solids, progress=None, source_proof=No
             match = search(r'wczytano (\d+) brył', str(message))
             if progress and (not match or int(match.group(1)) % 100 == 0):
                 progress(message)
-        solids = load_step(input_path, progress=sampled_progress, diagnostics=diagnostics, max_solids=max_solids)
+        solids = load_step(input_path, progress=sampled_progress, diagnostics=diagnostics, max_solids=max_solids, partial_mass=True)
     import_s = perf_counter() - before
     write_cache(folder, solids, diagnostics)
-    if not cache_hit and key:
+    if not cache_hit and key and not diagnostics.get('invalid_mass_solids'):
         publish(input_path, solids, diagnostics, prepared_folder=folder, precomputed=key)
         diagnostics['persistent_cache'] = 'MISS'
     (Path(folder) / 'import_timing.json').write_text(json.dumps({'import_s': import_s,

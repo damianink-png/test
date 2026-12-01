@@ -815,7 +815,10 @@ def test_common_history_warm_moved_corrupt_and_report(tmp_path,monkeypatch):
 
 
 @pytest.mark.parametrize('name_b', ['04244017_AF0', 'C04244017', '97202148'])
-def test_large_assembly_single_revision_uses_one_partition(name_b):
+def test_large_assembly_single_revision_uses_one_partition(name_b,monkeypatch):
+    from unittest.mock import Mock
+    bind = Mock(wraps=revision_overlap.bind_regions)
+    monkeypatch.setattr(revision_overlap,'bind_regions',bind)
     # Independent SAME records establish the C-prefix export convention.
     a = [part(0,10,'04244017')]
     b = [part(0,11,name_b)]
@@ -833,6 +836,7 @@ def test_large_assembly_single_revision_uses_one_partition(name_b):
     assert bound.regions.added_mm3 == pytest.approx(100.)
     assert bound.regions.removed_mm3 == pytest.approx(0.)
     assert stats['brep_calls_by_phase']=={'revision_direct_material_regions':1}
+    assert bind.call_count==1
 
 
 def test_impossible_overlap_skips_native_common(monkeypatch):

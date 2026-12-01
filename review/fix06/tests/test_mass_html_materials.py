@@ -208,3 +208,63 @@ def test_mass_report_continues_after_one_unmeasurable_solid(tmp_path,monkeypatch
     assert enhance_mass_html(folder,7850)
     assert 'Wynik częściowy' in (folder/'RAPORT_MASY.html').read_text(encoding='utf-8')
     assert 'Wynik częściowy' in (detail.parent/'RAPORT_MASY.html').read_text(encoding='utf-8')
+
+
+def test_unmeasurable_occurrence_is_visible_in_comparison_and_partial_mass(tmp_path, monkeypatch):
+    from pathlib import Path
+    import csv
+    import json
+    from dsac29 import cli
+    from dsac29.geometry import DescriptionCache
+    from dsac29.import_validation import NonPositiveVolume
+    from dsac29.step_io import load_step
+
+    source = Path(__file__).resolve().parents[1] / 'samples' / 'MODEL_A.step'
+    new = tmp_path / 'new.step'
+    new.write_bytes(source.read_bytes() + b'\n')
+    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'off')
+    monkeypatch.setenv('DSCOMPARE_PARALLEL_IMPORT', 'off')
+    name = load_step(str(source))[0].name
+    describe = DescriptionCache.describe
+
+    def simulate_zero(cache, shape, part, path, filename):
+        if filename == str(new) and part == name:
+            raise NonPositiveVolume(path, 0)
+        return describe(cache, shape, part, path, filename)
+
+    monkeypatch.setattr(DescriptionCache, 'describe', simulate_zero)
+    folder, _, error = cli.process(str(source), str(new), str(tmp_path / 'out'),
+                                    step=True, diff_step=False, progress=None)
+    summary = json.loads((folder / 'PODSUMOWANIE.json').read_text('utf8'))
+    assert error is None and summary['main_step_ready']
+    assert summary['statuses'] == {'SAME': 3, 'UNCERTAIN': 2}
+    assert summary['solids_A'] == summary['solids_B'] == 4
+    failed, = [r for r in summary['records'] if r.get('import_side') == 'B']
+    assert failed['name_b'] == name and failed['verification'] == 'unverified'
+    assert summary['mass_B_kg'] is None and summary['mass_A_kg'] > summary['verified_mass_B_kg'] > 0
+    assert not summary['analysis_complete'] and not summary['bom_grouping_complete']
+    assert 'Masy, BOM' in (folder / 'MASA_MATERIALY.html').read_text('utf8')
+    with (folder / 'ZMIANY.csv').open(encoding='utf-8-sig') as file:
+        rows = list(csv.DictReader(file, delimiter=';'))
+    assert any(r['Nazwa B'] == name and '0 mm³' in r['Uwagi'] for r in rows)
+
+
+def test_closed_solid_zero_integral_recovers_volume_center_and_inertia(monkeypatch):
+    import numpy as np
+    import pytest
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from dsac29 import cad_properties, geometry
+
+    shape = BRepPrimAPI_MakeBox(10, 20, 30).Shape()
+    expected = geometry.describe(shape, 'box', 'box')
+
+    class Integrator:
+        VolumeProperties_s = staticmethod(lambda *args: 0.)
+        VolumePropertiesGK_s = staticmethod(cad_properties.BRepGProp.VolumePropertiesGK_s)
+        SurfaceProperties_s = staticmethod(cad_properties.BRepGProp.SurfaceProperties_s)
+
+    monkeypatch.setattr(cad_properties, 'BRepGProp', Integrator)
+    recovered = geometry.describe(shape, 'box', 'box')
+    assert recovered.volume == pytest.approx(expected.volume)
+    np.testing.assert_allclose(recovered.center, expected.center)
+    np.testing.assert_allclose(recovered.inertia, expected.inertia, atol=1e-7)

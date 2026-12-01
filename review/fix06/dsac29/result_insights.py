@@ -50,6 +50,8 @@ def overview_html(records, context, tolerance, complete, errors=None):
             status += '<li><strong>' + escape(name) + '</strong>: ' + escape(row['diagnostic_reason'])
             if row['blocked_operation_operand']:
                 status += ' <b>Element uczestniczył w operacji zakończonej błędem.</b>'
-            status += f' <a class="preview-link" href="PODGLAD_KOLOROW_3D.html#pair=PAIR_{row["record_index"]:06d}">Pokaż w 3D</a></li>'
+            if not row.get('import_side'):
+                status += f' <a class="preview-link" href="PODGLAD_KOLOROW_3D.html#pair=PAIR_{row["record_index"]:06d}">Pokaż w 3D</a>'
+            status += '</li>'
         status += '</ul></details>'
     return status

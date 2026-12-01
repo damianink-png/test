@@ -16,7 +16,7 @@ MATERIALS = {
     "PA6": 1140,
 }
 
-def render_mass_report(bom_a, bom_b, density=7850):
+def render_mass_report(bom_a, bom_b, density=7850, scope_note=""):
     available = dict(MATERIALS)
     initial = next((name for name, value in available.items()
                     if value == float(density)), None)
@@ -38,7 +38,7 @@ button,input,select{background:#242e3c;color:#fff;border:1px solid #536070;borde
 button{cursor:pointer}table{border-collapse:collapse;width:100%;margin-top:20px}
 td,th{border-bottom:1px solid #394454;padding:9px;text-align:left}td input{width:95px}
 aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}small{color:#b7c2d0}</style>
-<h1>Masa części — biblioteka materiałów</h1>
+<h1>Masa części — biblioteka materiałów</h1>""" + ('<p role="alert">' + html.escape(scope_note) + '</p>' if scope_note else '') + """
 <small>Zmiany przeliczają masę w tym raporcie; nie zmieniają geometrii STEP ani pierwotnego BOM.</small>
 <aside><label>Materiał domyślny <select id="defaultMaterial"></select></label>
 <label>Gęstość [kg/m³] <input id="defaultDensity" type="number" min="0.001" step="any"></label>

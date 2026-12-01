@@ -228,7 +228,7 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     from .stage_fast import StageWriter
     stage=StageWriter(out)
     stage.update(step="eksport" if generate_step else "pominieto",reports="oczekuje",report_percent=0)
-    for name in ('NAZWY_TE_SAME_GEOMETRIE.csv','NAZWY_ZMIENIONA_GEOMETRIA.csv','DIAGNOSTYKA_DOPASOWANIA.json','ZAKRES_IMPORTU.txt','PODGLAD_KOLOROW_3D.html','UWAGI_PODGLAD_3D.txt','POROWNANIE_KOLORY.step','ROZNICE_BREP.step','DIAGNOSTYKA_KOLOROW.json','POROWNANIE_KOLORY_DIAGNOSTYKA_STEP.json','GRUPY_ZW3D.json','OSTRZEZENIA.txt','BŁĄD_EKSPORTU_STEP.txt','UWAGI_ROZNICE_BREP.txt','DETAL_ROZNICE.csv','MATERIAL_ROZNICE.csv','BOM_A.csv','BOM_B.csv','BOM_GRUPY_A.json','BOM_GRUPY_B.json','UWAGI_BOM.txt','RAPORT_ZMIAN.html','RAPORT.html','PODSUMOWANIE.json','CZASY_ANALIZY.json'):
+    for name in ('MASA_MATERIALY.html','NAZWY_TE_SAME_GEOMETRIE.csv','NAZWY_ZMIENIONA_GEOMETRIA.csv','DIAGNOSTYKA_DOPASOWANIA.json','ZAKRES_IMPORTU.txt','PODGLAD_KOLOROW_3D.html','UWAGI_PODGLAD_3D.txt','POROWNANIE_KOLORY.step','ROZNICE_BREP.step','DIAGNOSTYKA_KOLOROW.json','POROWNANIE_KOLORY_DIAGNOSTYKA_STEP.json','GRUPY_ZW3D.json','OSTRZEZENIA.txt','BŁĄD_EKSPORTU_STEP.txt','UWAGI_ROZNICE_BREP.txt','DETAL_ROZNICE.csv','MATERIAL_ROZNICE.csv','BOM_A.csv','BOM_B.csv','BOM_GRUPY_A.json','BOM_GRUPY_B.json','UWAGI_BOM.txt','RAPORT_ZMIAN.html','RAPORT.html','PODSUMOWANIE.json','CZASY_ANALIZY.json'):
         (out/name).unlink(missing_ok=True)
     # One native Boolean decomposition shared across main STEP, HTML and CSV.
     # Do this before export, never create inconsistent secondary calculations.
@@ -237,6 +237,24 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     if material_errors:
         (out/'UWAGI_ROZNICE_BREP.txt').write_text('\n'.join(
             f'{i+1}: {error}' for i,error in material_errors.items()),encoding='utf8')
+    from .result_insights import enriched_records, overview_html
+    context_info = report_context or {}
+    enriched = enriched_records(records, a, b, context_info.get('revision_overlap'), material_errors)
+    missing = {role: context_info.get('import', {}).get(role, {}).get('invalid_mass_solids', [])
+               for role in ('A', 'B')}
+    missing_count = sum(map(len, missing.values()))
+    scope_note = (f'Brak potwierdzonej objętości dla {len(missing["A"])} brył A i {len(missing["B"])} brył B. '
+                  'Masy, BOM i modele wynikowe obejmują tylko zmierzone bryły.') if missing_count else ''
+    for role, omissions in missing.items():
+        for item in omissions:
+            record = Record(None, None, 'UNCERTAIN', item['powod'], confidence='Niepełny import')
+            entry = dict(vars(record), record_index=len(enriched), verification='unverified',
+                         diagnostic_reason=item['powod'], blocked_operation_operand=False,
+                         name_a='', name_b='', path_a='', path_b='', import_side=role)
+            entry['name_' + role.lower()] = item.get('nazwa') or item['sciezka'].rsplit('/', 1)[-1]
+            entry['path_' + role.lower()] = item['sciezka']
+            enriched.append(entry)
+    counts = Counter(entry['status'] for entry in enriched)
     rows=[]
     for record_index,r in enumerate(records):
         old=a[r.a_index] if r.a_index is not None else None
@@ -251,6 +269,10 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
                      _fmt(material_regions[record_index].removed_mm3) if record_index in material_regions else '',
                      ('Zweryfikowano Boolean' if record_index in material_regions else
                       'Błąd Boolean: '+material_errors[record_index] if record_index in material_errors else '')])
+    for entry in enriched[len(records):]:
+        rows.append([STATUS_PL['UNCERTAIN'], '', entry['name_a'], entry['name_b'],
+                     entry['path_a'], entry['path_b'], '', '', '', '', '', entry['note'],
+                     '', entry['confidence'], '', '', '', ''])
     headers=['Rodzaj zmiany','Różnica nazw A/B','Nazwa A','Nazwa B','Ścieżka A','Ścieżka B',
              'Różnica X [mm]','Różnica Y [mm]','Różnica Z [mm]','Przesunięcie środka [mm]',
              'Różnica objętości [mm³]','Uwagi','Obrót dopasowania [°]','Pewność dopasowania','Materiał wspólny [mm³]','Materiał dodany [mm³]','Materiał usunięty [mm³]','Weryfikacja różnic']
@@ -271,7 +293,7 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
                 'dobor_podobnych_rewizji':(report_context or {}).get('revision_overlap'),
                 'bez_zmian_geometrii':len([r for r in records if r.status in ('SAME','RENAMED')]),
                 'nazwy_rozne_geometria_ta_sama':len(renamed_rows),
-                'statusy_szczegolowe':dict(Counter(r.status for r in records)),
+                'statusy_szczegolowe':dict(counts),
                 'wyrównanie':(report_context or {}).get('alignment',{}),
                 'zasada':'SAME = identyczna geometria i położenie po wyrównaniu; nazwa jest informacją niezależną'}
     (out/'DIAGNOSTYKA_DOPASOWANIA.json').write_text(json.dumps(diagnostic,ensure_ascii=False,indent=2),encoding='utf8')
@@ -356,7 +378,7 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
         stage.update(reports="zapisywanie_bom",report_percent=78)
         bom_a=_bill(a,density,groups_a);bom_b=_bill(b,density,groups_b)
         from .material_mass_report import render_mass_report
-        (out/'MASA_MATERIALY.html').write_text(render_mass_report(bom_a,bom_b,density),encoding='utf-8')
+        (out/'MASA_MATERIALY.html').write_text(render_mass_report(bom_a,bom_b,density,scope_note),encoding='utf-8')
         for role,parts,groups in [('A',a,groups_a),('B',b,groups_b)]:
             mapping=[{'ilosc':len(ids),'wystapienia':[{'index':i,'name':parts[i].name,'path':parts[i].path} for i in ids]} for ids in groups]
             (out/f'BOM_GRUPY_{role}.json').write_text(json.dumps(mapping,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -371,7 +393,6 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
         bom_seconds=perf_counter()-bom_start
     total_a=sum(s.volume*density*1e-9 for s in a)
     total_b=sum(s.volume*density*1e-9 for s in b)
-    counts=Counter(x.status for x in records)
     same_geometry=counts.get('SAME',0)+counts.get('RENAMED',0)
     changed_names=sum(bool(r.name_changed or r.status=='RENAMED')
                       for r in records if r.status in ('SAME','RENAMED'))
@@ -383,7 +404,7 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     def hex_color(key):
         return '#' + ''.join(f'{round(min(1.,max(0.,c))*255):02x}' for c in palette[key])
     # Rows carry a stable machine status, independent of the Polish table labels.
-    body=''.join('<tr data-renamed="'+('1' if r.name_changed or r.status=='RENAMED' else '0')+'" data-status="'+html.escape(r.status)+'">'+''.join('<td>'+html.escape(_csv_value(v) if isinstance(v,(int,float)) else str(v))+'</td>' for v in row)+'</tr>' for r,row in zip(records,rows))
+    body=''.join('<tr data-renamed="'+('1' if r['name_changed'] or r['status']=='RENAMED' else '0')+'" data-status="'+html.escape(r['status'])+'">'+''.join('<td>'+html.escape(_csv_value(v) if isinstance(v,(int,float)) else str(v))+'</td>' for v in row)+'</tr>' for r,row in zip(enriched,rows))
     th=''.join('<th>'+html.escape(x)+'</th>' for x in headers)
     status=(f'Bez zmian geometrycznych: {same_geometry} (różne zapisy nazw: {changed_names}); '+
             ' '.join(f'{STATUS_PL[k]}: {v}' for k,v in sorted(counts.items()) if k not in ('SAME','RENAMED')))
@@ -406,8 +427,8 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     htmltxt=f'''<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DS Compare — raport porównania modeli</title>
 <style>body{{font:14px system-ui,sans-serif;max-width:1600px;margin:32px auto;padding:0 18px;background:#101820;color:#e6edf4}}h1{{font-size:26px}}p{{line-height:1.55}}table{{border-collapse:collapse;width:100%;font-size:12px}}th,td{{border:1px solid #34465c;padding:7px;text-align:left;vertical-align:top}}th{{background:#29394b;position:sticky;top:0}}tr:nth-child(even){{background:#192638}}.panel{{background:#192638;border:1px solid #34465c;border-radius:10px;padding:18px;margin:16px 0}}.legend{{display:flex;gap:18px;flex-wrap:wrap}}.dot{{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px}}small{{color:#abbaca}}input,select{{padding:10px;background:#24364b;color:white;border:1px solid #46607c;border-radius:5px;box-sizing:border-box}}input{{width:100%;max-width:520px}}.filters{{display:flex;flex-wrap:wrap;gap:12px;align-items:center}}select{{min-width:190px}}.bom-panel{{padding:0;overflow:hidden}}.bom-panel summary{{cursor:pointer;padding:17px 20px;font-size:17px;font-weight:650;list-style-position:inside}}.bom-panel summary:hover{{background:#24364b}}.bom-panel summary:focus-visible{{outline:2px solid #82aaff}}.bom-content{{padding:0 16px 16px}}.bom-panel:not([open]){{background:#192638}}</style></head><body>
-<h1>DS Compare — raport porównania modeli</h1><div class="panel"><p><b>Wynik:</b> {html.escape(status)}</p><p><b>Liczba brył:</b> A = {len(a)}, B = {len(b)}</p>
-<p><b>Masa A:</b> {pl_float(total_a)} kg &nbsp; <b>Masa B:</b> {pl_float(total_b)} kg &nbsp; <b>Różnica:</b> {pl_float(total_b-total_a)} kg</p>
+<h1>DS Compare — raport porównania modeli</h1><div class="panel"><p><b>Wynik:</b> {html.escape(status)}</p><p><b>Liczba brył:</b> A = {len(a)+len(missing["A"])}, B = {len(b)+len(missing["B"])}</p>
+<p><b>Masa A{' (częściowa)' if missing["A"] else ''}:</b> {pl_float(total_a)} kg &nbsp; <b>Masa B{' (częściowa)' if missing["B"] else ''}:</b> {pl_float(total_b)} kg &nbsp; <b>Różnica:</b> {pl_float(total_b-total_a) + " kg" if not missing_count else "nieustalona"}</p>
 <small>Gęstość: {pl_float(density,1)} kg/m³, jednostki STEP: mm. Masy obliczone z geometrii — bez odczytu materiałów ZW3D. BOM A i BOM B znajdują się w zwijanych sekcjach pod tabelą zmian.</small></div>
 <div class="panel legend">{legend}</div>
 <p><b>Widoczność elementów nakładających się:</b> {"W płaskim STEP wybieraj części po prefiksie statusu/nazwie i ukrywaj osobno w ZW3D; brak pustych podzłożeń." if flat_export else "W drzewie złożenia wyłącz grupę A_STARA lub B_NOWA w kategorii przesunięć."} Przezroczystość STEP zależy od importera CAD.</p>
@@ -428,12 +449,13 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     if revision_style:
         htmltxt=htmltxt.replace(' i ROZNICE_BREP.step (kolorowy model dodanego i usuniętego materiału, jeżeli eksport się powiedzie)', ' (pełne części obu rewizji, jeżeli eksport się powiedzie)')
     if not full_bom:htmltxt=htmltxt.replace('BOM A i BOM B znajdują się w zwijanych sekcjach pod tabelą zmian.','Pełny BOM wyłączony; porównanie i masa obejmują wszystkie wczytane bryły.')
+    if scope_note:
+        bom_warnings.append(scope_note)
     if bom_warnings:
         (out/'UWAGI_BOM.txt').write_text('\n'.join(bom_warnings),encoding='utf-8')
         htmltxt=htmltxt.replace('<body>','<body><p role=alert>'+html.escape(' '.join(bom_warnings))+'</p>',1)
     # Import scope, provenance and registration warnings are inserted BEFORE
     # final write, rather than reopening and rewriting the whole HTML 1-3x.
-    context_info=report_context or {}
     notices=[]
     overlap=context_info.get('revision_overlap') or {}
     slow_pairs=overlap.get('slowest_common_pairs',[])
@@ -532,8 +554,6 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
         htmltxt=htmltxt.replace('<body>','<body>'+''.join('<p role="alert">'+html.escape(message)+'</p>' for message in late_notices),1)
     from .report_view import enhance_report
     available=[(name,label) for name,label in [('PODGLAD_KOLOROW_3D.html','Podgląd 3D'),('POROWNANIE_KOLORY.step','Kolorowy STEP'),('ZMIANY.csv','Zmiany CSV'),('BOM_A.csv','BOM A'),('BOM_B.csv','BOM B')] if (out/name).is_file()]
-    from .result_insights import enriched_records,overview_html
-    enriched=enriched_records(records,a,b,context_info.get('revision_overlap'),material_errors)
     overview=overview_html(enriched,context_info,tolerance,not partial_material and not material_errors)
     if not (out/'PODGLAD_KOLOROW_3D.html').is_file():
         import re
@@ -547,8 +567,9 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     if progress:progress('Finalizowanie raportu i podsumowania...')
     (out/'PODSUMOWANIE.json').write_text(json.dumps({'statuses':counts,
                         'same_geometry_count':same_geometry,'renamed_geometry_count':changed_names,'geometry_and_name_changed_count':len(renamed_changed),
-                        'solids_A':len(a),'solids_B':len(b),
-                        'colors_hex':{k:hex_color(k) for k in palette},'density_kg_m3':density,'mass_A_kg':total_a,'mass_B_kg':total_b,
+                        'solids_A':len(a)+len(missing['A']),'solids_B':len(b)+len(missing['B']),
+                        'colors_hex':{k:hex_color(k) for k in palette},'density_kg_m3':density,'mass_A_kg':None if missing['A'] else total_a,'mass_B_kg':None if missing['B'] else total_b,
+                        'verified_mass_A_kg':total_a,'verified_mass_B_kg':total_b,
                         'step_verification':color_check.get('weryfikacja'),'step_export_error':err,'optional_diff_errors':list(details['errors']),
                         'main_step_error':err,'main_step_ready':bool(generate_step and err is None and (out/'POROWNANIE_KOLORY.step').is_file()),
                         'step_ready':bool(generate_step and err is None and (out/'POROWNANIE_KOLORY.step').is_file()),

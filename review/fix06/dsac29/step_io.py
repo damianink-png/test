@@ -182,16 +182,17 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
                 info=description_cache.describe(s,name2,hierarchy+'/'+name2,str(p))
             except ValueError as exc:
                 if 'zerowa/ujemna objetosc' not in str(exc):raise
-                from .import_validation import InvalidStepSolid, orient_positive_solid
+                from .import_validation import InvalidStepSolid, NonPositiveVolume, orient_positive_solid
                 solid_path=hierarchy+'/'+name2
                 try:
-                    corrected=orient_positive_solid(s,solid_path)
+                    corrected=(orient_positive_solid(s,solid_path,exc.volume) if isinstance(exc,NonPositiveVolume)
+                               else orient_positive_solid(s,solid_path))
                 except InvalidStepSolid as error:
                     if not partial_mass:
                         raise
-                    invalid_mass_solids.append({'sciezka':solid_path,
+                    invalid_mass_solids.append({'nazwa':name2,'sciezka':solid_path,
                                                 'powod':str(error).splitlines()[-1].split('. Napraw',1)[0]})
-                    if progress:progress('Masa częściowa: nie udało się obliczyć objętości '+solid_path)
+                    if progress:progress('Import częściowy: nie udało się obliczyć objętości '+solid_path)
                     continue
                 info=description_cache.describe(corrected,name2,hierarchy+'/'+name2,str(p))
                 stats['reversed_solid_orientations']+=1

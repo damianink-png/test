@@ -137,7 +137,7 @@ def main(argv=None):
             summary=json.loads((output/'PODSUMOWANIE.json').read_text(encoding='utf-8'))
             main_ready=bool(summary.get('step_ready',False))
             payload={'ok':bool(not ns.generate_step or main_ready),
-                     'folder':str(output),'wyniki':len(recs),'blad_step':err,
+                     'folder':str(output),'wyniki':len(summary.get('records',recs)),'blad_step':err,
                      'step_ready':main_ready,
                      'analysis_complete':summary.get('analysis_complete',True),
                      'optional_diff_errors':summary.get('optional_diff_errors',[]),

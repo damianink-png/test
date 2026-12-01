@@ -146,7 +146,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
     if a is None:
         if progress:progress('Wczytywanie starszej wersji modelu…')
         a=load_step(a_path,progress=progress,diagnostics=import_stats["A"],max_solids=max_solids,
-                    precomputed_sha256=fingerprints['A'],source_stat=source_stats['A'])
+                    precomputed_sha256=fingerprints['A'],source_stat=source_stats['A'],partial_mass=True)
         import_a_s=perf_counter()-ta
         if progress:progress(f'Wczytywanie A: {import_a_s:.1f} s; brył: {len(a)}')
         tb=perf_counter()
@@ -157,7 +157,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
         else:
             if progress:progress('Wczytywanie nowszej wersji modelu…')
             b=load_step(b_path,progress=progress,diagnostics=import_stats["B"],max_solids=max_solids,
-                        precomputed_sha256=fingerprints['B'],source_stat=source_stats['B'])
+                        precomputed_sha256=fingerprints['B'],source_stat=source_stats['B'],partial_mass=True)
         import_b_s=perf_counter()-tb
         if progress:progress(f'Wczytywanie B: {import_b_s:.1f} s; brył: {len(b)}')
     # Read at most 128 KiB of FILE_SCHEMA header: AP203, AP214 and AP242
@@ -462,6 +462,16 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
             same=sum(r.status in ("SAME","RENAMED") for r in rec)
             renamed=sum(r.name_changed for r in rec if r.status in ("SAME","RENAMED"))
             progress(f"Po wyrównaniu: {same} brył BEZ ZMIAN geometrycznych (różnice zapisu nazw: {renamed}).")
+    # A missing opposite operand could account for any unmatched occurrence
+    # (including a renamed or moved one). Keep confirmed pairs and their indices.
+    missing_a = import_stats['A'].get('invalid_mass_solids')
+    missing_b = import_stats['B'].get('invalid_mass_solids')
+    if missing_a or missing_b:
+        from dataclasses import replace
+        rec = [replace(r, status='UNCERTAIN', confidence='Niepełny import',
+                       note='Brak potwierdzonego odpowiednika. Przeciwna rewizja zawiera bryłę bez wyznaczonej objętości.')
+               if ((missing_a and r.status == 'ADDED') or (missing_b and r.status == 'REMOVED'))
+               else r for r in rec]
     matching_s=max(0.0,perf_counter()-tc-deferred_s+final_comparison_s-revision_classification_s-material_revision_matching_s)
     if progress:progress(f'Dopasowanie geometrii: {matching_s:.1f} s')
     if progress:progress('Zapis modelu STEP, raportu i BOM...')

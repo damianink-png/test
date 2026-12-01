@@ -15,7 +15,7 @@ import numpy as np
 from .compare import Record
 from .names import canonical
 from .geometry import _precise_world_bounds,signature
-from .material_deltas import operate,volume,bind_common,bind_regions
+from .material_deltas import operate,volume,bind_common,bind_regions,RegionEvidence
 from .material_guard import calculate_isolated as calculate
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from . import trace_r22 as trace
@@ -567,6 +567,7 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
             cached=common_cache.find(ref,b[j])
             evidence=None
             recovered_regions=None
+            direct_proof=None
             if cached is None and common_history is not None:
                 saved=common_history.load(ref,b[j],tolerance)
                 if saved is not None:
@@ -596,7 +597,7 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
                     and abs(ref.volume-b[j].volume)>max(1e-3,ref.volume*1e-7)):
                 try:
                     partition=measured_brep('revision_direct_material_regions',i,j,calculate,ref,b[j],tolerance)
-                    bind_regions(partition,ref,b[j],tolerance)
+                    direct_proof=bind_regions(partition,ref,b[j],tolerance)
                 except (NativeGeometryFailure,RuntimeError,ValueError,OSError) as exc:
                     pair_costs[i,j]['reasons'].append(str(exc))
                 else:
@@ -799,7 +800,7 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
                 if i not in best_common or score>best_common[i][0]:
                     if i not in best_common and len(best_common)>=64:
                         best_common.pop(next(iter(best_common)))
-                    best_common[i]=(score,j,evidence,recovered_regions)
+                    best_common[i]=(score,j,evidence,direct_proof or recovered_regions)
         if stat['budget_exceeded'] and not recover_failures:
             raise NativeGeometryFailure('Limit liczby testów materiału — analiza niekompletna')
         if progress and idx and idx%50==0:
@@ -1012,27 +1013,28 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
     stat['region_retry_attempted']=0
     stat['region_retry_recovered']=0
     stat['region_retry_failed']=0
-    def verify_regions(reg,i,j):
+    def verify_regions(reg,i,j,bound=None):
         # Even translated/cached regions must be bound to the CURRENT operands.
         if _score(reg.common_mm3,a[i],b[j],_name_eq(a[i],b[j])) is None:
             raise ValueError('Niewystarczający wspólny materiał')
         if reg.added_mm3+reg.removed_mm3<=max(1e-3,max(a[i].volume,b[j].volume)*1e-7):
             raise ValueError('Brak różnicy')
-        return bind_regions(reg,a[i],b[j],tolerance)
+        return bound if bound is not None else bind_regions(reg,a[i],b[j],tolerance)
     for i,j in chosen:
         if cancelled and cancelled():raise InterruptedError('Anulowano porównywanie rewizji')
         if progress:progress(f'Zmiany materiału: podział Common/Cut A[{i}] ↔ B[{j}]; limit 90 s')
         cached=best_common.pop(i,None)
+        direct_proof=cached[3] if cached and cached[1]==j and isinstance(cached[3],RegionEvidence) else None
         reuse=region_cache.find(a[i],b[j])
         try:
             if cached is not None and cached[1]==j and cached[3] is not None:
-                reg=cached[3]
+                reg=direct_proof.regions if direct_proof is not None else cached[3]
             elif reuse is not None:
                 reg=_translated_regions(reuse[2],a[i].center-reuse[0].center)
                 stat['region_proof_reuse']+=1
             else:
                 reg=measured_brep('revision_material_regions',i,j,calculate,a[i],b[j],tolerance,common_shape=cached[2] if cached and cached[1]==j else None)
-            bound=verify_regions(reg,i,j)
+            bound=verify_regions(reg,i,j,direct_proof)
         except Exception as exc:
             # Same bent detail may pass in isolation but fail in a large
             # world-coordinate assembly. Before categorizing it UNCERTAIN,
