@@ -25,6 +25,11 @@ for name in files:
         from .import_validation import NonPositiveVolume
         raise NonPositiveVolume(path, v.Mass())
     a = GProp_GProps();""", 1)
+        area = '    a = GProp_GProps(); surface_properties(shape, a)'
+        assert s.count(area) == 1
+        s = s.replace(area, area + """
+    from .import_validation import validate_thin_solid
+    validate_thin_solid(shape, path, v.Mass(), a.Mass())""")
     tree=ast.parse(s);line=0
     for node in tree.body:
         if isinstance(node,ast.Expr) and isinstance(node.value,ast.Constant) and isinstance(node.value.value,str):line=node.end_lineno

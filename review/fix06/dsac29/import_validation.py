@@ -1,18 +1,28 @@
 """Handle an unmeasurable imported solid without changing its geometry."""
 import math
 from OCP.GProp import GProp_GProps
+from OCP.Precision import Precision
 from OCP.BRepCheck import BRepCheck_Analyzer
 from .cad_properties import volume_properties
 
 
-class NonPositiveVolume(ValueError):
+class InvalidStepSolid(ValueError):
+    pass
+
+
+class NonPositiveVolume(InvalidStepSolid):
     def __init__(self, path, volume):
-        super().__init__(f'Bryla {path} ma zerowa/ujemna objetosc')
+        super().__init__(f'Nie można porównać części: {path}\n'
+                         f'Niepotwierdzona dodatnia objętość ({volume:.9g} mm³).')
         self.volume = volume
 
 
-class InvalidStepSolid(ValueError):
-    pass
+def validate_thin_solid(shape, path, volume, area):
+    # A void coincident with its outer shell can leave either sign of roundoff.
+    # Thickness only triggers inspection; valid thin solids keep their mass.
+    if volume <= area * Precision.Confusion_s() and not BRepCheck_Analyzer(shape).IsValid():
+        raise InvalidStepSolid(f'Nie można porównać części: {path}\nBryła ma niepoprawną '
+                               f'strukturę B-Rep przy objętości {volume:.9g} mm³.')
 
 
 def orient_positive_solid(shape, path, volume=None):

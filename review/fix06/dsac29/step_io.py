@@ -114,6 +114,7 @@ def inspect_step_colors(path: str) -> dict:
     return result
 
 def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=None, *, partial_mass=False) -> list[SolidInfo]:
+    from .import_validation import InvalidStepSolid, NonPositiveVolume, orient_positive_solid
     if not 1<=max_solids<=50000:raise ValueError('Limit brył musi wynosić od 1 do 50000')
     p=Path(path)
     if not p.is_file(): raise FileNotFoundError(str(path))
@@ -178,25 +179,22 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
         for k,s in enumerate(solids,1):
             if len(out)+len(invalid_mass_solids)>=max_solids: raise ValueError(f'Limit bezpieczenstwa: {max_solids} bryl na plik')
             name2=name if len(solids)==1 else f'{name}#{k}'
+            solid_path=hierarchy+'/'+name2
             try:
-                info=description_cache.describe(s,name2,hierarchy+'/'+name2,str(p))
-            except ValueError as exc:
-                if 'zerowa/ujemna objetosc' not in str(exc):raise
-                from .import_validation import InvalidStepSolid, NonPositiveVolume, orient_positive_solid
-                solid_path=hierarchy+'/'+name2
                 try:
-                    corrected=(orient_positive_solid(s,solid_path,exc.volume) if isinstance(exc,NonPositiveVolume)
-                               else orient_positive_solid(s,solid_path))
-                except InvalidStepSolid as error:
-                    if not partial_mass:
-                        raise
-                    invalid_mass_solids.append({'nazwa':name2,'sciezka':solid_path,
-                                                'powod':str(error).splitlines()[-1].split('. Napraw',1)[0]})
-                    if progress:progress('Import częściowy: nie udało się obliczyć objętości '+solid_path)
-                    continue
-                info=description_cache.describe(corrected,name2,hierarchy+'/'+name2,str(p))
-                stats['reversed_solid_orientations']+=1
-                if progress:progress('Skorygowano orientację zamkniętej bryły: '+hierarchy+'/'+name2)
+                    info=description_cache.describe(s,name2,solid_path,str(p))
+                except NonPositiveVolume as error:
+                    corrected=orient_positive_solid(s,solid_path,error.volume)
+                    info=description_cache.describe(corrected,name2,solid_path,str(p))
+                    stats['reversed_solid_orientations']+=1
+                    if progress:progress('Skorygowano orientację zamkniętej bryły: '+solid_path)
+            except InvalidStepSolid as error:
+                if not partial_mass:
+                    raise
+                invalid_mass_solids.append({'nazwa':name2,'sciezka':solid_path,
+                                            'powod':str(error).splitlines()[-1].split('. Napraw',1)[0]})
+                if progress:progress('Import częściowy: nie udało się obliczyć objętości '+solid_path)
+                continue
             info.name_origin=name_origin
             # Real STEP/XCAF component references to this SAME definition
             # are a stronger identity than a regenerated TopoDS wrapper.

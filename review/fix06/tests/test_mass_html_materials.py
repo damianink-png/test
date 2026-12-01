@@ -1,6 +1,7 @@
 """Offline mass HTML and reversible Polish STEP naming regressions."""
 import re
 import shutil
+import pytest
 import subprocess
 
 from dsac29.name_encoding import repair_polish_name
@@ -178,7 +179,7 @@ def test_mass_report_continues_after_one_unmeasurable_solid(tmp_path,monkeypatch
     pytest.importorskip('OCP')
     pytest.importorskip('dsac29.process_lifetime')
     from dsac29.geometry import DescriptionCache
-    from dsac29.import_validation import InvalidStepSolid
+    from dsac29.import_validation import InvalidStepSolid, NonPositiveVolume
     from dsac29.mass_batch import analyze_many
     from dsac29.step_io import load_step
 
@@ -187,10 +188,10 @@ def test_mass_report_continues_after_one_unmeasurable_solid(tmp_path,monkeypatch
     first_name=load_step(str(sample))[0].name
     def describe(self,shape,name,path,source):
         if name==first_name:
-            raise ValueError('Bryla ma zerowa/ujemna objetosc')
+            raise NonPositiveVolume(path, 0.)
         return original(self,shape,name,path,source)
 
-    def zero_volume(shape,path):
+    def zero_volume(shape,path,volume):
         raise InvalidStepSolid(f'{path}\nBryła ma zerową objętość (0 mm³). Napraw tę część.')
 
     monkeypatch.setattr(DescriptionCache,'describe',describe)
@@ -210,29 +211,24 @@ def test_mass_report_continues_after_one_unmeasurable_solid(tmp_path,monkeypatch
     assert 'Wynik częściowy' in (detail.parent/'RAPORT_MASY.html').read_text(encoding='utf-8')
 
 
-def test_unmeasurable_occurrence_is_visible_in_comparison_and_partial_mass(tmp_path, monkeypatch):
+@pytest.mark.parametrize("parallel", ["off", "on"])
+def test_unmeasurable_occurrence_is_visible_in_comparison_and_partial_mass(tmp_path, monkeypatch, parallel):
     from pathlib import Path
     import csv
     import json
     from dsac29 import cli
-    from dsac29.geometry import DescriptionCache
-    from dsac29.import_validation import NonPositiveVolume
-    from dsac29.step_io import load_step
-
     source = Path(__file__).resolve().parents[1] / 'samples' / 'MODEL_A.step'
     new = tmp_path / 'new.step'
-    new.write_bytes(source.read_bytes() + b'\n')
-    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'off')
-    monkeypatch.setenv('DSCOMPARE_PARALLEL_IMPORT', 'off')
-    name = load_step(str(source))[0].name
-    describe = DescriptionCache.describe
-
-    def simulate_zero(cache, shape, part, path, filename):
-        if filename == str(new) and part == name:
-            raise NonPositiveVolume(path, 0)
-        return describe(cache, shape, part, path, filename)
-
-    monkeypatch.setattr(DescriptionCache, 'describe', simulate_zero)
+    # Keep one part's outer shell and add the same shell as a reversed void.
+    # OCCT can integrate the cancelling shells as 0 or a tiny signed residual.
+    data = source.read_bytes()
+    marker = b"#15 = MANIFOLD_SOLID_BREP('',#16);"
+    assert data.count(marker) == 1
+    new.write_bytes(data.replace(marker, b"#15 = BREP_WITH_VOIDS('',#16,(#20000));\n"
+                                         b"#20000 = ORIENTED_CLOSED_SHELL('',*,#16,.F.);"))
+    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'on')
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path / 'cache'))
+    monkeypatch.setenv('DSCOMPARE_PARALLEL_IMPORT', parallel)
     folder, _, error = cli.process(str(source), str(new), str(tmp_path / 'out'),
                                     step=True, diff_step=False, progress=None)
     summary = json.loads((folder / 'PODSUMOWANIE.json').read_text('utf8'))
@@ -240,13 +236,20 @@ def test_unmeasurable_occurrence_is_visible_in_comparison_and_partial_mass(tmp_p
     assert summary['statuses'] == {'SAME': 3, 'UNCERTAIN': 2}
     assert summary['solids_A'] == summary['solids_B'] == 4
     failed, = [r for r in summary['records'] if r.get('import_side') == 'B']
-    assert failed['name_b'] == name and failed['verification'] == 'unverified'
+    name = failed['name_b']
+    assert name and failed['verification'] == 'unverified'
     assert summary['mass_B_kg'] is None and summary['mass_A_kg'] > summary['verified_mass_B_kg'] > 0
     assert not summary['analysis_complete'] and not summary['bom_grouping_complete']
     assert 'Masy, BOM' in (folder / 'MASA_MATERIALY.html').read_text('utf8')
     with (folder / 'ZMIANY.csv').open(encoding='utf-8-sig') as file:
         rows = list(csv.DictReader(file, delimiter=';'))
-    assert any(r['Nazwa B'] == name and '0 mm³' in r['Uwagi'] for r in rows)
+    assert any(r['Nazwa B'] == name and 'objętoś' in r['Uwagi'] for r in rows)
+    timing = json.loads((folder / 'CZASY_ANALIZY.json').read_text('utf8'))
+    assert timing['import_mode'] == ('rownolegly_dwa_procesy' if parallel == 'on' else 'sekwencyjny')
+    from dsac29.import_cache import load_step_persistent
+    from dsac29.import_validation import InvalidStepSolid
+    with pytest.raises(InvalidStepSolid):
+        load_step_persistent(str(new))
 
 
 def test_closed_solid_zero_integral_recovers_volume_center_and_inertia(monkeypatch):
