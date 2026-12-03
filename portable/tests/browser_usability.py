@@ -9,12 +9,24 @@ script=r'''window.isTauri=true;window.__fixture=FIXTURE;window.__calls=[];window
 window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'},currentWebview:{label:'main'}},transformCallback:f=>{const id=seq++;window.__callbacks[id]=f;return id;},unregisterCallback:id=>delete window.__callbacks[id],convertFileSrc:p=>'http://127.0.0.1:8768/artifacts/'+p.split(/[\\/]/).pop(),invoke:async(cmd,args)=>{window.__calls.push({cmd,args});if(cmd==='load_settings')return null;if(cmd==='environment')return {engine_ready:true};if(cmd==='plugin:event|listen'){window.__listeners[args.event]=args.handler;return seq++;}if(cmd==='plugin:dialog|open')return '/test/results';if(cmd==='load_result')return window.__fixture;if(cmd==='artifact_path')return '/test/results/'+args.name;if(cmd==='start_job'){window.__job={id:'job'+seq++,folder:'/test/results',running:true,cancelled:false,events:['Common OCCT'],question:null,result:null,summary:null,error:null};return window.__job;}if(cmd==='poll_job')return window.__job;if(cmd==='cancel_job'){window.__job={...window.__job,running:false,cancelled:true};return null;}if(cmd==='answer_question'){window.__job.question=null;return null;}return null;}};
 window.__drop=(paths,x,y)=>{const id=window.__listeners['tauri://drag-drop'];window.__callbacks[id]({payload:{paths,position:{x:x*devicePixelRatio,y:y*devicePixelRatio}}});};
 '''.replace('FIXTURE',json.dumps(summary))
+def rendered_preview(mass=False):
+ template=(Path(__file__).resolve().parents[2]/'review/fix06/dsac29/preview_template.html').read_text(encoding='utf8')
+ fixture=(demo/'PODGLAD_KOLOROW_3D.html').read_text(encoding='utf8')
+ for key in ('scene','stats'):
+  data,_=json.JSONDecoder().raw_decode(fixture.split('const '+key+'=',1)[1].lstrip())
+  if mass and key=='scene':
+   data=[dict(piece,role='B',status='SAME',part_index=i,record_index=i) for i,piece in enumerate(data[:2])]
+  if mass and key=='stats':data['mass_view']=True
+  template=template.replace('/*__'+key.upper()+'__*/',json.dumps(data).replace('<',r'\u003c'))
+ return template
+
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1.25);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  def route_artifact(route):
   name=route.request.url.rsplit('/',1)[-1]
   if name in ('BOM_A.html','BOM_B.html'):route.fulfill(body='<html><body><h1>'+name+'</h1><table><tr><td>Osłona</td></tr></table></body></html>',content_type='text/html')
+  elif name=='MASA_3D_0.html':route.fulfill(body=rendered_preview(mass=True),content_type='text/html')
   else:route.fulfill(path=str(demo/name),content_type='text/html')
  page.route('**/artifacts/*',route_artifact)
  page.add_init_script(script);page.goto('http://127.0.0.1:8768');page.wait_for_function("window.__listeners['tauri://drag-drop']!==undefined")
@@ -49,15 +61,27 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();assert 'Wybierz model A' in page.locator('[data-drop-role=a]').inner_text()
  page.get_by_role('button',name='Masa części',exact=True).click();drop(['C:\\A.step','C:\\A.step','D:\\B.step'],'mass');assert page.locator('.file-list li').count()==2
  page.get_by_role('button',name='Oblicz masę',exact=True).click()
- page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',nodes:[{name:'Tuleja',part:0,kg:40},{name:'Tuleja',part:1,kg:4.931862}]}]}}}")
+ page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Tuleja',part:0,kg:40},{name:'Tuleja',part:1,kg:4.931862}]}]}}}")
  page.get_by_label('Wynik obliczenia masy').wait_for();assert '44,932' in page.get_by_label('Wynik obliczenia masy').inner_text()
  work=page.get_by_role('region',name='Wybór części do obliczenia masy')
  copies=work.get_by_role('checkbox',name='Tuleja',exact=True)
  copies.first.uncheck()
  assert copies.last.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
  assert work.get_by_role('checkbox',name='Uchwyt.step',exact=True).evaluate('n=>n.indeterminate')
+ # An excluded occurrence remains inspectable independently of the mass selection.
+ work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 1').click()
+ frame=page.frame_locator('.scene iframe')
+ frame.locator('#treeCount').get_by_text('1/2',exact=True).wait_for(state='attached')
+ assert work.locator('.part-caption').inner_text()=='Tuleja · nr 1'
+ assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
+ work.get_by_role('button',name='Wróć do złożenia').click()
+ assert not copies.first.is_checked()
  work.get_by_role('button',name='Zaznacz wszystkie').click()
  assert copies.first.is_checked()
+ work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 2').click()
+ assert work.locator('.part-caption').inner_text()=='Tuleja · nr 2'
+ work.get_by_role('button',name='Wróć do złożenia').click()
+ frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
  assert 'masa_calosci_kg' not in page.locator('main').inner_text();page.get_by_role('button',name='Otwórz pełne zestawienie HTML').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='RAPORT_MASY.html')")
  page.screenshot(path=str(out/'mass-1280.png'))
@@ -125,13 +149,8 @@ with sync_playwright() as p:
  assert not errors,errors
  print('USABILITY_BROWSER_PASS: native SDK drop events at 125% DPI, A/B and batch drops, dedup/rejection, formatted mass, HTML BOM routing, inline results/external HTML 3D, fresh comparison/stale job reset, 480–1920px layouts, unresolved alignment, automatic partial report, correct new-comparison placement, active-job guard',flush=True)
  # Exercise the shipped WebGL template with the existing paired scene fixture.
- template=(Path(__file__).resolve().parents[2]/'review/fix06/dsac29/preview_template.html').read_text(encoding='utf8')
- fixture=(demo/'PODGLAD_KOLOROW_3D.html').read_text(encoding='utf8')
- for key in ('scene','stats'):
-  data,_=json.JSONDecoder().raw_decode(fixture.split('const '+key+'=',1)[1].lstrip())
-  template=template.replace('/*__'+key.upper()+'__*/',json.dumps(data).replace('<',r'\u003c'))
- view=browser.new_page(viewport={'width':1400,'height':1000})
- view.set_content(template)
+ view=browser.new_page(viewport={'width':1280,'height':720})
+ view.set_content(rendered_preview())
  view.get_by_role('button',name='Pokaż wszystko',exact=True).click()
  baseline=view.locator('#treeCount').inner_text()
  leaf=view.locator('.tree-leaf').first
@@ -149,7 +168,14 @@ with sync_playwright() as p:
  view.get_by_role('button',name='Góra',exact=True).click()
  view.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
  assert view.evaluate('window.yellowDraws')==draws
- view.get_by_role('button',name='Pokaż wszystko',exact=True).click()
+ search=view.get_by_role('searchbox',name='Szukaj części')
+ search.fill('---brak---')
+ assert view.locator('#treeNone').is_visible()
+ back=view.get_by_role('button',name='Wróć do złożenia')
+ bounds=back.bounding_box()
+ assert bounds and bounds['y']+bounds['height']<=720
+ back.click()
+ assert search.input_value()==''
  assert view.locator('#treeCount').inner_text()==baseline
  assert not view.locator('.tree-leaf.selected').count()
  view.close()

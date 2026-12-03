@@ -24,7 +24,12 @@ select{background:#263b55;color:#edf5ff;border:1px solid #48617e;border-radius:6
 .tree-leaf .revision{flex:none;font-size:10px;background:#334762;padding:2px 4px;border-radius:4px;color:#d9e9ff}
 .tree-leaf .swatch{width:9px;height:9px}
 #selection{font-size:12px;min-height:40px;line-height:1.5;color:#d5e7ff;overflow-wrap:anywhere}
-#treeFooter{display:flex;flex-wrap:wrap;gap:6px}#treeFooter button{flex:1}
+.tree-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#treeCount{color:#acbfd7;font-variant-numeric:tabular-nums}
+#treeFooter{display:grid;grid-template-columns:1fr 1fr;gap:5px}#treeFooter button{padding:6px}#backToAssembly,#all{background:#244d68;border-color:#548ba6}
+#clearPick{grid-column:span 2}#selection{margin:8px 0 4px;min-height:0;max-height:4.5em;overflow:auto}
+.tree-group>summary::before{content:'▸';color:#92aac3}.tree-group[open]>summary::before{content:'▾'}
+.tree-group .tree-group{border-width:0 0 0 1px;margin:2px 0 2px 6px;padding:0 0 0 5px}
+.tree-group summary{margin:0}.tree-group summary span:first-of-type{overflow-wrap:anywhere}#treeNone{color:#acbfd7}
 footer{bottom:12px;left:12px;max-width:calc(100% - 390px);font-size:11px;line-height:1.5}
 #warning{color:#ffce7c;font-weight:600}#err{display:none;left:22%;right:30%;top:40%;background:#802d38;z-index:9}
 body[data-embedded=true]{display:flex;flex-direction:column;height:100vh;overflow:hidden}body[data-embedded=true] canvas{order:1;flex:1;min-height:0!important;height:0!important}body[data-embedded=true] header.panel{order:0;flex:none;position:relative;top:auto;left:auto;max-width:none;margin:8px;padding:10px;box-shadow:none}body[data-embedded=true] header p{display:none}body[data-embedded=true] #sidebar{top:118px;bottom:auto;right:8px;width:245px;max-height:calc(100vh - 140px);padding:10px}body[data-embedded=true] #treePanel,body[data-embedded=true] footer.panel{display:none}body[data-embedded=true] canvas{height:calc(100vh - 100px);width:100%;min-height:300px}body[data-embedded=true] h1{font-size:14px}body[data-embedded=true] #sidebar>details{margin-bottom:6px}body[data-embedded=true] #sidebar summary{font-size:11px}
@@ -45,20 +50,21 @@ body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
 <p>Kliknij część w modelu lub w drzewie · obrót: przeciągnij · przesuwanie: Shift + przeciągnij / prawy przycisk · zoom: rolka</p>
 <nav><button id="all">Pokaż wszystko</button><button data-view="iso">Izometria</button><button data-view="front">Przód</button><button data-view="top">Góra</button><button data-view="right">Bok</button><button id="reset">Dopasuj całość</button><button id="fitVisible" title="Dopasuj kamerę do aktualnie widocznych części i różnic">Dopasuj widoczne</button><button id="zoomIn" aria-label="Przybliż model">+</button><button id="zoomOut" aria-label="Oddal model">−</button></nav></header>
 <aside id="sidebar" class="panel">
-<details open><summary>Widoczność części</summary><div id="legend"></div><nav>
+<details><summary>Widoczność części</summary><div id="legend"></div><nav>
 <button id="changes">Tylko zmiany</button><button id="material" title="Tylko zweryfikowany materiał dodany i usunięty, bez geometrii wspólnej">Materiał +/−</button><button id="removed">Stare / usunięte A</button>
 </nav><p><label><input type="checkbox" id="xray" checked> Stara A widoczna przez nową B</label></p>
 <p><label for="alpha">Przezroczystość starej A: <output id="alphaValue">60%</output></label><input aria-label="Przezroczystość starej rewizji w procentach" id="alpha" type="range" min="0" max="90" step="5" value="60"></p></details>
-<details id="viewOptions" open><summary>Kamera, położenie i przekrój</summary><section id="viewControls"><label>Układ <select id="layout"><option value="overlay">Nakładka A/B</option><option value="split">A | B · wspólna kamera</option></select></label>
+<details id="viewOptions"><summary>Kamera, położenie i przekrój</summary><section id="viewControls"><label>Układ <select id="layout"><option value="overlay">Nakładka A/B</option><option value="split">A | B · wspólna kamera</option></select></label>
 <label><input type="checkbox" id="original"> Oryginalne położenie B</label><p id="alignmentInfo"></p>
 <label>Przekrój <select id="sectionAxis"><option value="off">Wyłączony</option><option value="0">X</option><option value="1">Y</option><option value="2">Z</option></select></label>
 <label for="sectionPosition">Położenie przekroju <output id="sectionValue">50%</output></label><input id="sectionPosition" type="range" min="0" max="100" value="50"><p>Przekrój podglądu bez zamykania powierzchni cięcia.</p></section></details>
-<section id="treePanel"><strong>Drzewo części (<span id="treeCount">0</span>)</strong>
-<p>Wybór z drzewka podświetla model. Kliknięcie geometrii zaznacza odpowiedni wpis.</p>
+<section id="treePanel"><div class="tree-heading"><strong>Drzewo złożenia</strong><span id="treeCount" title="Widoczne elementy / wszystkie elementy">0</span></div>
+
 <input id="treeSearch" type="search" placeholder="Szukaj nazwy / numeru części…" aria-label="Szukaj części">
 <div id="tree" role="tree" aria-label="Drzewo części"></div>
+<p id="treeNone" hidden>Brak części pasujących do wyszukiwania.</p>
 <div id="selection" aria-live="polite">Kliknij część, aby wyświetlić szczegóły.</div>
-<div id="treeFooter"><button id="focus">Zbliż do części</button><button id="isolate">Izoluj</button><button id="pair">Pokaż parę A/B</button><button id="clearPick">Wyczyść wybór</button></div>
+<div id="treeFooter"><button id="pair">Pokaż parę A/B</button><button id="backToAssembly">Wróć do złożenia</button><button id="focus">Zbliż do części</button><button id="isolate">Izoluj</button><button id="clearPick">Wyczyść wybór</button></div>
 </section></aside>
 <footer class="panel"><div id="info"></div><div id="warning"></div><p>Podgląd siatkowy offline — dokładną geometrię sprawdzaj w STEP.</p></footer>
 <div class="panel" id="err" role="alert"></div>
@@ -66,12 +72,12 @@ body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
 'use strict';
 const scene=/*__SCENE__*/;
 const stats=/*__STATS__*/;
-let massExcluded=new Set();
+let massExcluded=new Set(), massInspect=null;
 if(stats.mass_view){
  document.body.dataset.mass='true';
  document.body.dataset.embedded='true';
  document.querySelector('header h1').textContent='Podgląd 3D';
- document.getElementById('cad').setAttribute('aria-label','Zaznaczone części modelu');
+ document.getElementById('cad').setAttribute('aria-label','Model 3D części');
 }
 const info=document.getElementById('info');
 info.textContent=`Wystąpienia: ${stats.elementy} / ${stats.wszystkie} · Trójkąty: ${stats.trojkaty.toLocaleString('pl-PL')}`;
@@ -191,7 +197,7 @@ function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r
 function rx(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
 function ry(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
-function isVisible(c,i){return (!stats.mass_view || !massExcluded.has(c.part_index)) && !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||!['SAME','CHANGED_COMMON'].includes(c.status));}
+function isVisible(c,i){return (!stats.mass_view || (massInspect===null ? !massExcluded.has(c.part_index) : c.part_index===massInspect)) && !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||!['SAME','CHANGED_COMMON'].includes(c.status));}
 function camera(){const w=viewWidth||canvas.clientWidth||innerWidth,h=viewHeight||canvas.clientHeight||innerHeight,dpr=Math.min(devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
 const aspect=w/h,f=2.1*scale*Math.min(1,aspect),proj=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,-1.002,-1,0,0,-.2002,0]),view=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,panX,panY,-4.7,1]),rotation=mul(rx(pitch),ry(yaw));
 const target=new Float32Array(identity);target[12]=-cameraTarget[0];target[13]=-cameraTarget[1];target[14]=-cameraTarget[2];const fit=new Float32Array(identity);fit[0]=fit[5]=fit[10]=fitScale;gl.uniformMatrix4fv(matLoc,false,mul(proj,mul(view,mul(rotation,mul(fit,target)))));gl.uniformMatrix4fv(rotLoc,false,rotation);return rotation;}
@@ -233,16 +239,20 @@ function syncTree(){rows.forEach((row,i)=>{if(!row)return;row.classList.toggle('
 const count=chunks.reduce((n,c,i)=>n+(isVisible(c,i)?1:0),0);document.getElementById('treeCount').textContent=`${count}/${chunks.length}`;}
 function makeTree(){
  const parent=document.getElementById('tree');parent.replaceChildren();
- const root={};
+ const root={box:parent,branches:new Map()};
+ const groups=[], searches=[];
  // Display original CAD hierarchy; metadata keeps both original supplier names.
  function pathSegments(value){return String(value||'').split(/[\\/|]+/).map(x=>x.trim()).filter(Boolean);}
  function branch(level,title,open=true){
-  const id='b:'+title;let entry=level[id];if(entry)return entry;
-  const box=document.createElement('details');box.className='tree-group';box.open=open;
-  const heading=document.createElement('summary');heading.textContent=title;box.append(heading);
-  level.__container.append(box);entry={__container:box};level[id]=entry;return entry;
+  let entry=level.branches.get(title);
+  if(!entry){
+   const box=document.createElement('details');box.className='tree-group';box.open=open;
+   const heading=document.createElement('summary'),label=document.createElement('span'),count=document.createElement('span');
+   label.textContent=title;count.className='count';heading.append(label,count);box.append(heading);level.box.append(box);
+   entry={box,count,size:0,branches:new Map()};level.branches.set(title,entry);groups.push(entry);
+  }
+  return entry;
  }
- root.__container=parent;
  const levels={A:branch(root,'Rewizja A — poprzednia'),B:branch(root,'Rewizja B — nowa')};
  chunks.forEach((c,i)=>{
   const row=document.createElement('div');row.className='tree-leaf';row.setAttribute('role','treeitem');row.setAttribute('aria-selected','false');row.dataset.partId=String(i);row.tabIndex=0;
@@ -259,15 +269,25 @@ function makeTree(){
   // Usually path includes part itself as its last segment; avoid duplicating leaf.
   if(parts.length&&parts[parts.length-1]===label.textContent)parts.pop();
   let at=levels[c.role]||root;
-  for(const part of parts.slice(0,12))at=branch(at,part,false);
-  at.__container.append(row);rows[i]=row;
+  at.size++;
+  for(const part of parts){at=branch(at,part,false);at.size++;}
+  at.box.append(row);rows[i]=row;
+  searches[i]=[label.textContent,other,c.name,c.path_A,c.path_B,role.textContent,c.record_index+1].join(' ').toLocaleLowerCase('pl');
  });
- const search=document.getElementById('treeSearch');
- search.addEventListener('input',e=>{
+ groups.forEach(g=>{g.count.textContent=g.size;g.box.hidden=g.size===0;});
+ let priorOpen=null;
+ document.getElementById('treeSearch').addEventListener('input',e=>{
   const q=e.target.value.trim().toLocaleLowerCase('pl');
-  rows.forEach((row,i)=>{const c=chunks[i];const target=`${c.name} ${c.name_A||''} ${c.name_B||''} ${c.path_A||''} ${c.path_B||''} ${names[c.status]||c.status} ${c.record_index+1}`.toLocaleLowerCase('pl');row.hidden=!!q&&!target.includes(q);});
-  const branches=[...parent.querySelectorAll('details')].reverse();
-  branches.forEach(group=>{const has=[...group.querySelectorAll('.tree-leaf')].some(row=>!row.hidden);group.hidden=!!q&&!has;if(q&&has)group.open=true;});
+  if(q && !priorOpen)priorOpen=new Set(groups.filter(g=>g.box.open));
+  rows.forEach((row,i)=>{row.hidden=!!q&&!searches[i].includes(q);});
+  for(let i=groups.length-1;i>=0;i--){
+   const g=groups[i];
+   g.box.hidden=!g.size || (!!q && !Array.from(g.box.children).some(child=>child.tagName!=='SUMMARY'&&!child.hidden));
+   if(q)g.box.open=!g.box.hidden;
+   else if(priorOpen)g.box.open=priorOpen.has(g);
+  }
+  document.getElementById('treeNone').hidden=!q||rows.some(row=>!row.hidden);
+  if(!q)priorOpen=null;
  });
  syncTree();
 }
@@ -308,7 +328,10 @@ setSelected(-1,false);
 window.addEventListener('message',event=>{
  if(event.source!==window.parent||!event.data||event.data.type!=='dscompare:command')return;
  const d=event.data;
- if(d.action==='massSelection' && stats.mass_view && Array.isArray(d.excluded)){
+ if(d.action==='massInspect' && stats.mass_view){
+  massInspect=Number.isInteger(d.part) ? d.part : null;
+  setSelected(-1,false);focusVisible();
+ }else if(d.action==='massSelection' && stats.mass_view && Array.isArray(d.excluded)){
   massExcluded=new Set(d.excluded);
   if(selectedId>=0 && massExcluded.has(chunks[selectedId].part_index))setSelected(-1,false);
   schedule();
@@ -320,7 +343,7 @@ window.addEventListener('message',event=>{
   if(i>=0){setSelected(i);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
  }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(d.action==='all')showEverything();else if(['changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
 });
-if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready'},'*');
+if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',massInspect:!!stats.mass_view},'*');
 function selectHashPair(){
  const pair=new URLSearchParams(location.hash.slice(1)).get('pair');if(!pair)return;
  let i=chunks.findIndex(c=>c.pair_id===pair&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.pair_id===pair);
@@ -346,12 +369,17 @@ function focusVisible(){
 }
 // Keep the camera on the filtered material when changing viewing direction.
 document.getElementById('fitVisible').onclick=focusVisible;
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[yaw,pitch]=({iso:[-.65,.45],front:[0,0],top:[0,Math.PI/2],right:[-Math.PI/2,0]})[b.dataset.view];if(isolation||itemVisible.some(v=>!v)||checks.some(c=>!c.checked))focusVisible();else reset();});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[yaw,pitch]=({iso:[-.65,.45],front:[0,0],top:[0,Math.PI/2],right:[-Math.PI/2,0]})[b.dataset.view];if((stats.mass_view&&(massInspect!==null||massExcluded.size))||isolation||itemVisible.some(v=>!v)||checks.some(c=>!c.checked))focusVisible();else reset();});
 function showEverything(){
+ const search=document.getElementById('treeSearch');
+ if(search.value){search.value='';search.dispatchEvent(new Event('input'));}
+ const axis=document.getElementById('sectionAxis');
+ if(axis.value!=='off'){axis.value='off';axis.dispatchEvent(new Event('change'));}
  setSelected(-1,false);
  selectPreviewMode('all');
  focusVisible();
 }
+document.getElementById('backToAssembly').onclick=showEverything;
 document.getElementById('all').onclick=showEverything;
 for(const mode of ['changes','removed','material'])document.getElementById(mode).onclick=()=>selectPreviewMode(mode);
 document.getElementById('focus').onclick=focusSelected;

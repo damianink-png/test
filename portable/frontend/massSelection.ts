@@ -7,15 +7,19 @@ export type MassLeaf = {part:number; kg:number; key:string};
 // Each branch spans a contiguous range in its own model's occurrence list.
 export function indexModel(model:MassModel, modelIndex:number) {
   const leaves:MassLeaf[] = [];
+  const names = new Map<number,string>();
   let nextId = 0;
   function visit(node:MassNode):TreeRow {
     const id = nextId++, first = leaves.length;
     const children = 'children' in node ? node.children.map(visit) : [];
-    if ('part' in node) leaves.push({part:node.part, kg:node.kg, key:modelIndex+'/'+node.part});
+    if ('part' in node) {
+      names.set(node.part,node.name);
+      leaves.push({part:node.part, kg:node.kg, key:modelIndex+'/'+node.part});
+    }
     return {id, name:node.name, first, end:leaves.length, children};
   }
   const root = visit({name:model.name, children:model.nodes});
-  return {root, leaves};
+  return {root, leaves, names};
 }
 
 export function selectionTotals(leaves:MassLeaf[], excluded:Set<string>) {
