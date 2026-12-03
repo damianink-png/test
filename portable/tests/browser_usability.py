@@ -99,6 +99,12 @@ with sync_playwright() as p:
  pair=page.frame_locator('.pair-dialog iframe')
  pair.get_by_text('Widok pary A/B · Do kontroli B',exact=True).wait_for()
  assert pair.locator('#treeCount').inner_text()=='2/13'
+ canvas=pair.locator('#cad')
+ canvas.evaluate("el=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+ opening=canvas.screenshot()
+ pair.get_by_role('button',name='Dopasuj widoczne').click()
+ canvas.evaluate("el=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+ assert canvas.screenshot()==opening, 'Opening a pair must already fit its visible geometry'
  pair.get_by_role('button',name='Pokaż wszystko',exact=True).click()
  assert pair.locator('#treeCount').inner_text()!='2/13'
  page.get_by_role('button',name='Wróć do wyników').click()

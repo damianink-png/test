@@ -20,7 +20,7 @@
  });
  const pageSize=50;
  const alignment=$derived(summary.alignment as {applied?:boolean;translation_B_to_A_mm?:number[]}|undefined);
- let pending=0;
+ let pending=0, recordToFocus:number|null=null;
  async function output(name:string){try{await call('open_artifact',{folder,name});}catch(e){onerror(e);}}
  function choose(status:string){filter=status;query='';page=0;}
  async function showPair(index:number){
@@ -28,13 +28,18 @@
    try{
     const path=await call<string>('artifact_path',{folder,name:'PODGLAD_KOLOROW_3D.html'});
     if(request!==pending||!dialog?.isConnected)return;
+    recordToFocus=index;
     frame=asset(path)+'#pair=PAIR_'+String(index).padStart(6,'0');
     await tick();dialog?.showModal();
    }catch(e){onerror(e);}
  }
  function configure(e:MessageEvent){
-   if(viewer && e.source===viewer.contentWindow && e.data?.type==='dscompare:ready')
-    viewer.contentWindow?.postMessage({type:'dscompare:command',action:'configure',embedded:true},'*');
+   if(!viewer || e.source!==viewer.contentWindow || e.data?.type!=='dscompare:ready')return;
+   const target=viewer.contentWindow;
+   target?.postMessage({type:'dscompare:command',action:'configure',embedded:true},'*');
+   // Older self-contained previews reset their camera after processing the URL fragment.
+   if(!e.data.hashPairFit && recordToFocus!==null)
+    target?.postMessage({type:'dscompare:command',action:'select',record_index:recordToFocus,pair:true},'*');
  }
 </script>
 <svelte:window onmessage={configure}/>

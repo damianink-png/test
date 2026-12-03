@@ -361,14 +361,14 @@ window.addEventListener('message',event=>{
   if(i>=0){setSelected(i);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
  }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(d.action==='all')showEverything();else if(['changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
 });
-if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',massInspect:!!stats.mass_view,massCamera:!!stats.mass_view},'*');
+if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',hashPairFit:true,massInspect:!!stats.mass_view,massCamera:!!stats.mass_view},'*');
 function selectHashPair(){
  const pair=new URLSearchParams(location.hash.slice(1)).get('pair');if(!pair)return;
  let i=chunks.findIndex(c=>c.pair_id===pair&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.pair_id===pair);
  if(i>=0){setSelected(i,false);showRevisionPair();}
  else document.getElementById('pairScope').textContent='Brak geometrii tej pozycji w zapisanym podglądzie.';
 }
-window.addEventListener('hashchange',selectHashPair);selectHashPair();
+window.addEventListener('hashchange',selectHashPair);
 function reset(){scale=1;panX=panY=0;cameraTarget=clipBounds[0].map((v,k)=>(v+clipBounds[1][k])/2);fitScale=2.8/Math.max(...clipBounds[1].map((v,k)=>v-clipBounds[0][k]),.001);schedule();}document.getElementById('reset').onclick=reset;
 // Fit only currently visible, proven material deltas; tiny revisions otherwise
 // disappear when the camera remains fitted to a large assembly.
@@ -413,6 +413,6 @@ if(drag.pan){const f=2.1*scale*Math.min(1,canvas.clientWidth/canvas.clientHeight
 drag.x=e.clientX;drag.y=e.clientY;schedule();});
 canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.15,Math.min(20,scale*Math.exp(-e.deltaY*.001)));schedule();},{passive:false});
 window.addEventListener('resize',schedule);window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!['INPUT','BUTTON'].includes(document.activeElement.tagName)){yaw=-.65;pitch=.45;reset();}});
-reset();
+reset();selectHashPair();
 }catch(e){fail(e);}
 </script></body></html>
