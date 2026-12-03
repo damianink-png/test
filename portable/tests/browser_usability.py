@@ -54,9 +54,16 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();assert 'Wybierz model A' in page.locator('[data-drop-role=a]').inner_text()
  page.get_by_role('button',name='Masa części',exact=True).click();drop(['C:\\A.step','C:\\A.step','D:\\B.step'],'mass');assert page.locator('.file-list li').count()==2
  page.get_by_role('button',name='Oblicz masę',exact=True).click()
- page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850}}}")
+ page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',nodes:[{name:'Tuleja',part:0,kg:40},{name:'Tuleja',part:1,kg:4.931862}]}]}}}")
  page.get_by_label('Wynik obliczenia masy').wait_for();assert '44,932' in page.get_by_label('Wynik obliczenia masy').inner_text()
- assert 'masa_calosci_kg' not in page.locator('main').inner_text();page.get_by_role('button',name='Otwórz zestawienie HTML').click()
+ work=page.get_by_role('region',name='Wybór części do obliczenia masy')
+ copies=work.get_by_role('checkbox',name='Tuleja',exact=True)
+ copies.first.uncheck()
+ assert copies.last.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
+ assert work.get_by_role('checkbox',name='Uchwyt.step',exact=True).evaluate('n=>n.indeterminate')
+ work.get_by_role('button',name='Zaznacz wszystkie').click()
+ assert copies.first.is_checked()
+ assert 'masa_calosci_kg' not in page.locator('main').inner_text();page.get_by_role('button',name='Otwórz pełne zestawienie HTML').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='RAPORT_MASY.html')")
  page.screenshot(path=str(out/'mass-1280.png'))
  page.get_by_role('button',name='Otwórz wyniki',exact=True).click();assert page.get_by_role('heading',name='Wyniki porównania',exact=True).is_visible();assert page.get_by_label('Wyniki porównania').count()==1;assert page.locator('aside.rail nav button').count()==2;assert page.locator('iframe').count()==0

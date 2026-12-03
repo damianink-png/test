@@ -83,6 +83,7 @@ def write_cache(path, solids, diagnostics):
                              center=item.center.tolist(), inertia=item.inertia.tolist(),
                              eigenvalues=item.eigenvalues.tolist(), axes=item.axes.tolist(),
                              bbox=list(item.bbox), source=item.source, name_origin=item.name_origin,
+                             mass_ancestry=getattr(item,'mass_ancestry',()),
                              step_definition_key=getattr(item,'step_definition_key',None)))
     write_brep(compound, folder / 'shapes.brep')
     (folder / 'shapes.json').write_text(json.dumps({'schema': 2, 'solids': metadata,
@@ -114,6 +115,7 @@ def read_cache(path):
                                 axes=np.asarray(item['axes'], dtype=float),
                                 bbox=tuple(item['bbox']), source=item['source'],
                                 name_origin=item['name_origin']))
+        solids[-1].mass_ancestry=item.get('mass_ancestry',[])
         identity=item.get('step_definition_key')
         if identity is not None:
             if (not isinstance(identity,list) or len(identity)!=3

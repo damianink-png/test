@@ -56,5 +56,13 @@ s=s.replace(anchor,' if r.mode=="diagnostic"&&!r.files.is_empty()&&r.files.len()
 anchor=' }else if r.mode=="mass"{let list=out.join("inputs.json");'
 assert s.count(anchor)==1
 s=s.replace(anchor,' }else if r.mode=="diagnostic"&&r.files.len()==2{a.extend(["--a".into(),r.files[0].clone(),"--b".into(),r.files[1].clone()]);'+anchor)
+mass_args='let list=out.join("inputs.json");'
+assert s.count(mass_args)==1
+s=s.replace(mass_args,'if !flag(s,"massPreview",true){a.push("--no-preview".into());}'+mass_args)
+allowed='if !valid.contains(&name)'
+assert s.count(allowed)==1
+s=s.replace(allowed,'''let mass_preview = name.strip_prefix("MASA_3D_").and_then(|tail| tail.strip_suffix(".html"))
+     .and_then(|index| index.parse::<u16>().ok()).is_some_and(|index| (1..=500).contains(&index));
+ if !mass_preview && !valid.contains(&name)''')
 s=s.replace('"RAPORT_TESTOW.html"]','"RAPORT_TESTOW.html","DIAGNOSTYKA_MODELI.txt","DIAGNOSTYKA_SCIAN.txt"]')
 p.write_text(s,encoding='utf8')

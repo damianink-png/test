@@ -28,3 +28,13 @@ it('migrates legacy colors without losing custom A/B or Common/Cut overrides',()
 });
 
 it('presents a verified rotation without inventing a translation or hiding unresolved state',()=>{const q={token:'t',material_unverified:false,reason:'',unverified_A:0,unverified_B:0,translation_mm:[0,0,0],rotation_deg:30};expect(hasPlacement(q)).toBe(true);expect(hasTranslation(q)).toBe(false);expect(hasPlacement({...q,unresolved:true})).toBe(false);expect(hasPlacement({...q,rotation_deg:0})).toBe(false);});
+
+import {indexModel,selectionTotals,selectedCsv} from '../src/massSelection';
+it('counts and exports individual occurrences across repeated names and separate models',()=>{
+ const group={name:'Z',children:[{name:'=pin',kg:0.125,part:0},{name:'=pin',kg:0.375,part:1}]};
+ const models=[{name:'A',nodes:[group]},{name:'B',nodes:[group]}];
+ const excluded=new Set(['0/0','1/1']);
+ expect(models.map(indexModel).map(m=>selectionTotals(m.leaves,excluded).kg.at(-1))).toEqual([0.375,0.125]);
+ const rows=selectedCsv(models,excluded).trim().split('\r\n');
+ expect(rows).toHaveLength(4);expect(rows[1]).toContain(`"'=pin";2;0,375`);expect(rows[3]).toBe('Suma;;;;0,5');
+});

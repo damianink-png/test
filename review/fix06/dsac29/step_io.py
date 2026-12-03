@@ -156,7 +156,7 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
         entry=TCollection_AsciiString()
         TDF_Tool.Entry_s(label,entry)
         return entry.ToCString()
-    def add_shape(shape,name,hierarchy,name_origin,definition_label):
+    def add_shape(shape,name,hierarchy,name_origin,definition_label,parents,component):
         # A rigid occurrence preserves topology. Count this diagnostic once
         # per XCAF definition, retaining occurrence totals in the report.
         if definition_label not in outside_counts:
@@ -195,6 +195,7 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
                                             'powod':str(error).splitlines()[-1].split('. Napraw',1)[0]})
                 if progress:progress('Import częściowy: nie udało się obliczyć objętości '+solid_path)
                 continue
+            info.mass_ancestry=parents if len(solids)==1 else parents+(component,)
             info.name_origin=name_origin
             # Real STEP/XCAF component references to this SAME definition
             # are a stronger identity than a regenerated TopoDS wrapper.
@@ -205,7 +206,7 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
                 definition_populations.get(info.step_definition_key,0)+1)
             out.append(info)
             if progress and len(out)%10==0: progress(f'{p.name}: wczytano {len(out)} brył')
-    def walk(lab: TDF_Label, parent_loc: TopLoc_Location, hierarchy:str, depth:int):
+    def walk(lab: TDF_Label, parent_loc: TopLoc_Location, hierarchy:str, depth:int, parents=()):
         if depth>32: raise ValueError('Zbyt głębokie podzłożenie (>32 poziomów)')
         is_ref=tool.IsReference_s(lab)
         if is_ref:
@@ -228,13 +229,14 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
         fullname=f'{hierarchy}/{label_name}' if hierarchy else label_name
         comps=TDF_LabelSequence()
         if tool.GetComponents_s(target,comps) and comps.Length()>0:
-            for idx in range(1,comps.Length()+1): walk(comps.Value(idx),loc,fullname,depth+1)
+            branch=parents+((label_entry(lab),label_name),)
+            for idx in range(1,comps.Length()+1): walk(comps.Value(idx),loc,fullname,depth+1,branch)
         else:
             sh=tool.GetShape_s(target)
             if sh.IsNull():return
             # Apply parent transform to shape if necessary. A shape may have its own location.
             if not loc.IsIdentity(): sh=sh.Moved(loc)
-            add_shape(sh,label_name,fullname,name_origin,label_entry(target))
+            add_shape(sh,label_name,fullname,name_origin,label_entry(target),parents,(label_entry(lab),label_name))
     for i in range(1,roots.Length()+1): walk(roots.Value(i),TopLoc_Location(),'',0)
     if not out and invalid_mass_solids:
         raise ValueError(f"Żadna z {len(invalid_mass_solids)} brył nie ma potwierdzonej dodatniej objętości. Pierwsza: {invalid_mass_solids[0]['sciezka']}")

@@ -59,7 +59,7 @@ class _MeshCache:
         return pts@rotation.T+offset
 
 
-def create_preview(path, records, a_parts, b_parts, colors=None, max_triangles=300000, progress=None, old_alpha=0.4, material_regions=None, alignment=None, dual_revisions=False):
+def create_preview(path, records, a_parts, b_parts, colors=None, max_triangles=300000, progress=None, old_alpha=0.4, material_regions=None, alignment=None, dual_revisions=False, mass_view=False):
     """Offline comparison scene, both revisions, after global registration.
 
     Whole occurrences only: the triangle target never drops a solid.
@@ -136,7 +136,7 @@ def create_preview(path, records, a_parts, b_parts, colors=None, max_triangles=3
                 if progress and i%100==0:progress(f'Podgląd HTML: {i+1}/{len(entries)} wystąpień')
             scene.write(']')
         if not packed_count:raise ValueError('Podgląd 3D: brak pełnych brył w limicie siatki.')
-        info={'elementy':packed_count,'wszystkie':len(entries),'trojkaty':total,'pominiete':omitted,
+        info={'mass_view':mass_view,'elementy':packed_count,'wszystkie':len(entries),'trojkaty':total,'pominiete':omitted,
               'dual_revisions':bool(dual_revisions),'alignment':alignment or {},'world_origin':origin.tolist(),
               'mesh_cache_hits':mesh_cache.hits,'unique_meshes':mesh_cache.definitions,'ograniczony':False,'limit_trojkatow':max_triangles,'przekroczony_cel_siatki':total>max_triangles}
         template=Path(__file__).with_name('preview_template.html').read_text(encoding='utf-8')

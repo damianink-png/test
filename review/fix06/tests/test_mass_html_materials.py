@@ -271,3 +271,29 @@ def test_closed_solid_zero_integral_recovers_volume_center_and_inertia(monkeypat
     assert recovered.volume == pytest.approx(expected.volume)
     np.testing.assert_allclose(recovered.center, expected.center)
     np.testing.assert_allclose(recovered.inertia, expected.inertia, atol=1e-7)
+
+
+def test_mass_selection_uses_component_identity_and_individual_volumes():
+    from types import SimpleNamespace
+    from dsac29.single_mass import mass_tree
+    branches = [('ref1', 'Uchwyt'), ('ref2', 'Uchwyt'), ('ref1', 'Uchwyt')]
+    parts = [SimpleNamespace(name='Sworzeń', mass_ancestry=[b], volume=v)
+             for b, v in zip(branches, [100., 200., 300.])]
+    roots = mass_tree(parts, 1000)
+    assert [r['name'] for r in roots] == ['Uchwyt', 'Uchwyt']
+    assert [[v['part'] for v in r['children']] for r in roots] == [[0, 2], [1]]
+    assert sum(v['kg'] for r in roots for v in r['children']) == pytest.approx(0.0006)
+
+
+def test_mass_tree_survives_cached_import_without_building_a_preview(tmp_path, monkeypatch):
+    from pathlib import Path
+    from dsac29.mass_batch import analyze_many
+    model = Path(__file__).resolve().parents[1] / 'samples' / 'RAMA_REV_03.step'
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path / 'cache'))
+    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'on')
+    _, cold = analyze_many([str(model)], tmp_path / 'cold', interactive=True)
+    folder, warm = analyze_many([str(model)], tmp_path / 'warm', interactive=True)
+    item, = warm['selection_models']
+    assert item['nodes'][0]['children']
+    assert cold['selection_models'] == warm['selection_models']
+    assert 'preview' not in item and not list(folder.glob('MASA_3D*.html'))

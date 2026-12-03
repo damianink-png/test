@@ -37,6 +37,8 @@ canvas{order:1;width:100%;height:52svh;min-height:300px}
 footer.panel{position:relative;order:3;top:auto;bottom:auto;left:auto;max-width:none;margin:8px;box-shadow:none}
 }
 
+body[data-mass=true] #sidebar,body[data-mass=true] footer.panel{display:none}
+body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
 </style></head><body>
 <canvas id="cad" aria-label="Model 3D porównania rewizji"></canvas>
 <header class="panel"><h1>DS Compare <span style="color:#6ca9ff">/ Podgląd 3D</span></h1>
@@ -64,6 +66,13 @@ footer.panel{position:relative;order:3;top:auto;bottom:auto;left:auto;max-width:
 'use strict';
 const scene=/*__SCENE__*/;
 const stats=/*__STATS__*/;
+let massExcluded=new Set();
+if(stats.mass_view){
+ document.body.dataset.mass='true';
+ document.body.dataset.embedded='true';
+ document.querySelector('header h1').textContent='Podgląd 3D';
+ document.getElementById('cad').setAttribute('aria-label','Zaznaczone części modelu');
+}
 const info=document.getElementById('info');
 info.textContent=`Wystąpienia: ${stats.elementy} / ${stats.wszystkie} · Trójkąty: ${stats.trojkaty.toLocaleString('pl-PL')}`;
 if(stats.ograniczony)document.getElementById('warning').textContent=`Niepełny podgląd: ${stats.pominiete} pominiętych wystąpień. STEP jest pełny.`;
@@ -182,7 +191,7 @@ function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r
 function rx(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
 function ry(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
-function isVisible(c,i){return !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||!['SAME','CHANGED_COMMON'].includes(c.status));}
+function isVisible(c,i){return (!stats.mass_view || !massExcluded.has(c.part_index)) && !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||!['SAME','CHANGED_COMMON'].includes(c.status));}
 function camera(){const w=viewWidth||canvas.clientWidth||innerWidth,h=viewHeight||canvas.clientHeight||innerHeight,dpr=Math.min(devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
 const aspect=w/h,f=2.1*scale*Math.min(1,aspect),proj=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,-1.002,-1,0,0,-.2002,0]),view=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,panX,panY,-4.7,1]),rotation=mul(rx(pitch),ry(yaw));
 const target=new Float32Array(identity);target[12]=-cameraTarget[0];target[13]=-cameraTarget[1];target[14]=-cameraTarget[2];const fit=new Float32Array(identity);fit[0]=fit[5]=fit[10]=fitScale;gl.uniformMatrix4fv(matLoc,false,mul(proj,mul(view,mul(rotation,mul(fit,target)))));gl.uniformMatrix4fv(rotLoc,false,rotation);return rotation;}
@@ -293,11 +302,16 @@ document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.15,scale/1.3);sc
 
 
 let cameraTarget=[0,0,0],fitScale=1;
-makeTree();setSelected(-1,false);
+if(!stats.mass_view)makeTree();
+setSelected(-1,false);
 window.addEventListener('message',event=>{
  if(event.source!==window.parent||!event.data||event.data.type!=='dscompare:command')return;
  const d=event.data;
- if(d.action==='configure'&&d.embedded===true){
+ if(d.action==='massSelection' && stats.mass_view && Array.isArray(d.excluded)){
+  massExcluded=new Set(d.excluded);
+  if(selectedId>=0 && massExcluded.has(chunks[selectedId].part_index))setSelected(-1,false);
+  schedule();
+ }else if(d.action==='configure'&&d.embedded===true){
   if(document.body.dataset.embedded!=='true'){document.body.dataset.embedded='true';document.querySelector('#sidebar>details').open=false;document.getElementById('viewOptions').open=false;}
   schedule();
  }else if(d.action==='select'&&Number.isInteger(d.record_index)){

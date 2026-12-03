@@ -151,7 +151,8 @@ def main(argv=None):
             from .mass_batch import analyze_many
             if ns.inputs_file:
                 files=json.loads(Path(ns.inputs_file).read_text(encoding='utf8'))
-                output,s=analyze_many(files,ns.output,ns.density,progress=emit,max_solids=ns.max_solids)
+                output,s=analyze_many(files,ns.output,ns.density,progress=emit,max_solids=ns.max_solids,
+                                      interactive=True,preview=not ns.no_preview)
             else:
                 output,s=analyze_single(ns.input,ns.output,ns.density,progress=emit,preview=not ns.no_preview,max_solids=ns.max_solids)
             from .standalone_mass_materials import enhance_mass_html, MassReportFormatError
