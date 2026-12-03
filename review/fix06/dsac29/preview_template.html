@@ -37,16 +37,16 @@ canvas{order:1;width:100%;height:52svh;min-height:300px}
 footer.panel{position:relative;order:3;top:auto;bottom:auto;left:auto;max-width:none;margin:8px;box-shadow:none}
 }
 
-body[data-mass=true] #sidebar,body[data-mass=true] footer.panel{display:none}
+body[data-mass=true] #all,body[data-mass=true] #sidebar,body[data-mass=true] footer.panel{display:none}
 body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
 </style></head><body>
 <canvas id="cad" aria-label="Model 3D porównania rewizji"></canvas>
 <header class="panel"><h1>DS Compare <span style="color:#6ca9ff">/ Podgląd 3D</span></h1>
 <p>Kliknij część w modelu lub w drzewie · obrót: przeciągnij · przesuwanie: Shift + przeciągnij / prawy przycisk · zoom: rolka</p>
-<nav><button data-view="iso">Izometria</button><button data-view="front">Przód</button><button data-view="top">Góra</button><button data-view="right">Bok</button><button id="reset">Dopasuj całość</button><button id="fitVisible" title="Dopasuj kamerę do aktualnie widocznych części i różnic">Dopasuj widoczne</button><button id="zoomIn" aria-label="Przybliż model">+</button><button id="zoomOut" aria-label="Oddal model">−</button></nav></header>
+<nav><button id="all">Pokaż wszystko</button><button data-view="iso">Izometria</button><button data-view="front">Przód</button><button data-view="top">Góra</button><button data-view="right">Bok</button><button id="reset">Dopasuj całość</button><button id="fitVisible" title="Dopasuj kamerę do aktualnie widocznych części i różnic">Dopasuj widoczne</button><button id="zoomIn" aria-label="Przybliż model">+</button><button id="zoomOut" aria-label="Oddal model">−</button></nav></header>
 <aside id="sidebar" class="panel">
 <details open><summary>Widoczność części</summary><div id="legend"></div><nav>
-<button id="all">Wszystkie</button><button id="changes">Tylko zmiany</button><button id="material" title="Tylko zweryfikowany materiał dodany i usunięty, bez geometrii wspólnej">Materiał +/−</button><button id="removed">Stare / usunięte A</button>
+<button id="changes">Tylko zmiany</button><button id="material" title="Tylko zweryfikowany materiał dodany i usunięty, bez geometrii wspólnej">Materiał +/−</button><button id="removed">Stare / usunięte A</button>
 </nav><p><label><input type="checkbox" id="xray" checked> Stara A widoczna przez nową B</label></p>
 <p><label for="alpha">Przezroczystość starej A: <output id="alphaValue">60%</output></label><input aria-label="Przezroczystość starej rewizji w procentach" id="alpha" type="range" min="0" max="90" step="5" value="60"></p></details>
 <details id="viewOptions" open><summary>Kamera, położenie i przekrój</summary><section id="viewControls"><label>Układ <select id="layout"><option value="overlay">Nakładka A/B</option><option value="split">A | B · wspólna kamera</option></select></label>
@@ -182,7 +182,7 @@ originalInput.onchange=()=>{updateClipBounds();reset();syncTree();};
 layoutInput.onchange=()=>{layoutMode=layoutInput.value;syncTree();schedule();};
 sectionAxis.onchange=()=>schedule();sectionPosition.oninput=()=>{document.getElementById('sectionValue').textContent=sectionPosition.value+'%';schedule();};
 updateClipBounds();
-let yaw=-.65,pitch=.45,scale=1,panX=0,panY=0,drag=null,frame=0,selectedId=-1,isolation=false;
+let yaw=-.65,pitch=.45,scale=1,panX=0,panY=0,drag=null,frame=0,selectedId=-1,highlightSelected=false,isolation=false;
 const xray=document.getElementById('xray'),alphaInput=document.getElementById('alpha');
 let oldAlpha=chunks.find(c=>c.role==='A')?.alpha??.4;alphaInput.value=Math.round((1-oldAlpha)*100);
 const alphaValue=document.getElementById('alphaValue');alphaValue.textContent=alphaInput.value+'%';
@@ -204,7 +204,7 @@ if(transparent.length){if(!picking){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPH
 // X-ray changes visual blending only. Keep depth testing for picking so B remains selectable.
 if(xray.checked&&!picking)gl.disable(gl.DEPTH_TEST);for(const [i,c] of transparent)draw(c,picking?1:oldAlpha,color(i),picking);
 gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);}
-if(!picking && selectedId>=0 && isVisible(chunks[selectedId],selectedId)){
+if(!picking && highlightSelected && selectedId>=0 && isVisible(chunks[selectedId],selectedId)){
  // High-contrast selected model, independent of its classification color.
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  draw(chunks[selectedId],.36,[1,.86,.20],false);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);}
@@ -223,7 +223,7 @@ const id=pixels[0]+pixels[1]*256+pixels[2]*65536-1;schedule();return id>=0&&id<c
 function setSelected(i,scroll=true){
 if(i>=0){itemVisible[i]=true;visible[chunks[i].status]=true;checks.forEach(c=>{c.checked=!!visible[c.dataset.status];});}
 for(const id of ['focus','isolate','pair','clearPick'])document.getElementById(id).disabled=i<0;
-selectedId=i;isolation=false;if(window.parent!==window)window.parent.postMessage({type:'dscompare:selected',record_index:i>=0?chunks[i].record_index:null},'*');document.getElementById('isolate').textContent='Izoluj';syncTree();schedule();
+selectedId=i;highlightSelected=i>=0;isolation=false;if(window.parent!==window)window.parent.postMessage({type:'dscompare:selected',record_index:i>=0?chunks[i].record_index:null},'*');document.getElementById('isolate').textContent='Izoluj';syncTree();schedule();
 const c=chunks[i];document.getElementById('selection').textContent=c?`${c.name||('Część '+(i+1))} · ${names[c.status]||c.status} · rewizja ${c.role} · pozycja ${c.record_index===undefined?'—':c.record_index+1}`:'Kliknij część, aby wyświetlić szczegóły.';
 if(scroll&&i>=0&&rows[i]){if(rows[i].hidden){const search=document.getElementById('treeSearch');search.value='';search.dispatchEvent(new Event('input'));}let group=rows[i].closest('details');while(group){group.open=true;group=group.parentElement.closest('details');}rows[i].scrollIntoView({block:'nearest'});}}
 function focusSelected(){if(selectedId<0)return;const c=chunks[selectedId],r=mul(rx(pitch),ry(yaw));const p=point(c,c.center).map((v,k)=>(v-cameraTarget[k])*fitScale);
@@ -288,6 +288,7 @@ function selectPreviewMode(mode){
 }
 function showRevisionPair(){
  if(selectedId<0)return;
+ highlightSelected=false;
  const pair=chunks[selectedId].pair_id;
  const hasPair=pair!==undefined&&pair!==null&&pair!=='';
  selectPreviewMode('all');
@@ -316,8 +317,8 @@ window.addEventListener('message',event=>{
   schedule();
  }else if(d.action==='select'&&Number.isInteger(d.record_index)){
   let i=chunks.findIndex(c=>c.record_index===d.record_index&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.record_index===d.record_index);
-  if(i>=0){setSelected(i);if(d.pair)showRevisionPair();if(d.focus)focusSelected();}
- }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(['all','changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
+  if(i>=0){setSelected(i);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
+ }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(d.action==='all')showEverything();else if(['changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
 });
 if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready'},'*');
 function selectHashPair(){
@@ -346,7 +347,13 @@ function focusVisible(){
 // Keep the camera on the filtered material when changing viewing direction.
 document.getElementById('fitVisible').onclick=focusVisible;
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[yaw,pitch]=({iso:[-.65,.45],front:[0,0],top:[0,Math.PI/2],right:[-Math.PI/2,0]})[b.dataset.view];if(isolation||itemVisible.some(v=>!v)||checks.some(c=>!c.checked))focusVisible();else reset();});
-for(const mode of ['all','changes','removed','material'])document.getElementById(mode).onclick=()=>selectPreviewMode(mode);
+function showEverything(){
+ setSelected(-1,false);
+ selectPreviewMode('all');
+ focusVisible();
+}
+document.getElementById('all').onclick=showEverything;
+for(const mode of ['changes','removed','material'])document.getElementById(mode).onclick=()=>selectPreviewMode(mode);
 document.getElementById('focus').onclick=focusSelected;
 document.getElementById('isolate').onclick=()=>{if(selectedId<0)return;isolation=!isolation;document.getElementById('isolate').textContent=isolation?'Pokaż pozostałe':'Izoluj';syncTree();schedule();};
 document.getElementById('clearPick').onclick=()=>setSelected(-1);

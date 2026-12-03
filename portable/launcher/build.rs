@@ -20,12 +20,26 @@ fn main() {
         .unwrap();
     }
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        println!("cargo:rerun-if-changed=../VERSION");
+        let version = include_str!("../VERSION").trim();
+        let parts: Vec<u16> = version.split('.')
+            .map(|part| part.parse().expect("Invalid portable release version"))
+            .collect();
+        let [major, minor, patch] = parts.as_slice() else {
+            panic!("Expected major.minor.patch in portable/VERSION");
+        };
+        let numeric = (u64::from(*major) << 48) | (u64::from(*minor) << 32)
+            | (u64::from(*patch) << 16);
+        let mut res = winres::WindowsResource::new();
         if let Ok(path) = env::var("DSCOMPARE_ICON") {
-            let mut res = winres::WindowsResource::new();
             res.set_icon(&path);
-            res.set("ProductName", "DS Compare Portable");
-            res.set("FileDescription", "DS Compare · portable launcher");
-            res.compile().unwrap();
         }
+        res.set("ProductName", "DS Compare Portable");
+        res.set("FileDescription", "DS Compare · portable launcher");
+        res.set("FileVersion", version);
+        res.set("ProductVersion", version);
+        res.set_version_info(winres::VersionInfo::FILEVERSION, numeric);
+        res.set_version_info(winres::VersionInfo::PRODUCTVERSION, numeric);
+        res.compile().unwrap();
     }
 }

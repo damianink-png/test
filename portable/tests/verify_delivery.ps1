@@ -1,5 +1,12 @@
 param([string]$Launcher,[string]$Output)
 $ErrorActionPreference='Stop'
+$expected = (Get-Content (Join-Path $PSScriptRoot '../VERSION') -Raw).Trim()
+$info = (Get-Item -LiteralPath $Launcher).VersionInfo
+$file = "$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart).$($info.FilePrivatePart)"
+$product = "$($info.ProductMajorPart).$($info.ProductMinorPart).$($info.ProductBuildPart).$($info.ProductPrivatePart)"
+if ($info.FileVersion -ne $expected -or $info.ProductVersion -ne $expected -or $file -ne "$expected.0" -or $product -ne "$expected.0") {
+    throw "Incorrect EXE version for $Launcher (file $file / $($info.FileVersion), product $product / $($info.ProductVersion), expected $expected)"
+}
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $p=Start-Process -FilePath $Launcher -ArgumentList '--verify-only' -Wait -PassThru
 if($p.ExitCode -ne 0){throw 'Portable manifest verification failed'}

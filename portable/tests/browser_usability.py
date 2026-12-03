@@ -18,20 +18,15 @@ with sync_playwright() as p:
   else:route.fulfill(path=str(demo/name),content_type='text/html')
  page.route('**/artifacts/*',route_artifact)
  page.add_init_script(script);page.goto('http://127.0.0.1:8768');page.wait_for_function("window.__listeners['tauri://drag-drop']!==undefined")
- assert page.locator('.rail-bottom > button').all_inner_texts()==['Diagnostyka','O programie','Ustawienia']
- assert page.get_by_role('button',name='Diagnostyka',exact=True).evaluate('(el)=>getComputedStyle(el).font')==page.get_by_role('button',name='Porównanie',exact=True).evaluate('(el)=>getComputedStyle(el).font')
- page.get_by_role('button',name='Diagnostyka',exact=True).click()
- assert page.get_by_role('heading',name='Diagnostyka',exact=True).is_visible()
- assert page.get_by_role('button',name='Zapisz diagnostykę',exact=True).is_disabled()
- page.get_by_text('Eksperymentalne opcje eksportu',exact=True).click()
- assert page.locator('.advanced-export select').count()==2
- assert all(control.is_visible() for control in page.locator('.advanced-export select').all())
+ assert page.locator('.rail-bottom > button').all_inner_texts()==['O programie','Ustawienia']
  page.get_by_role('button',name='Porównanie',exact=True).click()
  assert page.locator('aside.rail nav button').count()==2
  assert page.get_by_label('Tolerancja geometryczna',exact=True).count()==1
  assert not page.get_by_label('Tolerancja geometryczna',exact=True).is_visible()
  page.get_by_role('button',name='Ustawienia',exact=True).click()
- assert page.locator('.advanced-export').count()==0
+ page.get_by_text('Eksperymentalne opcje eksportu',exact=True).click()
+ assert page.locator('.advanced-export select:visible').count()==2
+ page.get_by_text('Eksperymentalne opcje eksportu',exact=True).click()
  expected=['Bez zmian','Bez zmian w detalu','Dodany materiał','Usunięty materiał',
            'Nowe B','Usunięte A','Przesunięte — stare A','Przesunięte — nowe B',
            'Do sprawdzenia — A','Do sprawdzenia — B']
@@ -129,4 +124,34 @@ with sync_playwright() as p:
  assert page.get_by_label('Wyniki porównania').count()==0
  assert not errors,errors
  print('USABILITY_BROWSER_PASS: native SDK drop events at 125% DPI, A/B and batch drops, dedup/rejection, formatted mass, HTML BOM routing, inline results/external HTML 3D, fresh comparison/stale job reset, 480–1920px layouts, unresolved alignment, automatic partial report, correct new-comparison placement, active-job guard',flush=True)
+ # Exercise the shipped WebGL template with the existing paired scene fixture.
+ template=(Path(__file__).resolve().parents[2]/'review/fix06/dsac29/preview_template.html').read_text(encoding='utf8')
+ fixture=(demo/'PODGLAD_KOLOROW_3D.html').read_text(encoding='utf8')
+ for key in ('scene','stats'):
+  data,_=json.JSONDecoder().raw_decode(fixture.split('const '+key+'=',1)[1].lstrip())
+  template=template.replace('/*__'+key.upper()+'__*/',json.dumps(data).replace('<',r'\u003c'))
+ view=browser.new_page(viewport={'width':1400,'height':1000})
+ view.set_content(template)
+ view.get_by_role('button',name='Pokaż wszystko',exact=True).click()
+ baseline=view.locator('#treeCount').inner_text()
+ leaf=view.locator('.tree-leaf').first
+ # Observe the actual selection-overlay draw, including any later animation frames.
+ view.evaluate("""() => {window.yellowDraws=0;const proto=WebGLRenderingContext.prototype;
+ const original=proto.uniform3fv;proto.uniform3fv=function(loc,rgb,...args){
+ if(rgb[0]===1&&rgb[1]===.86&&rgb[2]===.20)window.yellowDraws++;
+ return original.call(this,loc,rgb,...args);};}""")
+ leaf.evaluate("row=>{for(let node=row.parentElement;node;node=node.parentElement){if(node.tagName==='DETAILS')node.open=true;}}")
+ leaf.click()
+ view.wait_for_function('window.yellowDraws>0')
+ view.get_by_role('button',name='Pokaż parę A/B').click()
+ assert view.locator('#treeCount').inner_text()!=baseline
+ draws=view.evaluate('window.yellowDraws')
+ view.get_by_role('button',name='Góra',exact=True).click()
+ view.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+ assert view.evaluate('window.yellowDraws')==draws
+ view.get_by_role('button',name='Pokaż wszystko',exact=True).click()
+ assert view.locator('#treeCount').inner_text()==baseline
+ assert not view.locator('.tree-leaf.selected').count()
+ view.close()
+ print('PAIR_VIEW_AND_SHOW_ALL_PASS',flush=True)
  browser.close()

@@ -114,7 +114,8 @@ def test_verified_material_only_preview_is_available_and_focuses_small_deltas(tm
     assert "mode==='material'&&['CHANGED_ADDED','CHANGED_REMOVED'].includes(status)" in page
     assert "function focusVisible()" in page
     assert "disabled=!chunks.some(c=>['CHANGED_ADDED','CHANGED_REMOVED'].includes(c.status))" in page
-    assert "['all','changes','removed','material']" in page
+    assert "['changes','removed','material']" in page
+    assert "document.getElementById('all').onclick=showEverything" in page
     assert 'id="fitVisible"' in page
     assert "if(mode!=='all')focusVisible()" in page
     assert "checks.some(c=>!c.checked)" in page
@@ -139,15 +140,16 @@ def test_pair_view_isolation_and_focus():
         pytest.skip('Node.js not installed for JavaScript behavior test')
     script = '''
 const assert=require('node:assert/strict');
-let selectedId=0,chunks=[],itemVisible=[],focusCalls=0;
+let selectedId=0,highlightSelected=false,chunks=[],itemVisible=[],focusCalls=0;
 function selectPreviewMode(mode){assert.equal(mode,'all');itemVisible=chunks.map(()=>true);}
 function focusVisible(){focusCalls++;}
 function syncTree(){} function schedule(){}
 ''' + match.group(0) + '''
 function check(pairs,selected,expected){
- chunks=pairs.map(pair_id=>({pair_id}));selectedId=selected;
+ chunks=pairs.map(pair_id=>({pair_id}));selectedId=selected;highlightSelected=true;
  const before=focusCalls;showRevisionPair();
  assert.deepEqual(itemVisible,expected);assert.equal(focusCalls,before+1);
+ assert.equal(highlightSelected,false);assert.equal(selectedId,selected);
 }
 check(['A','A','B'],0,[true,true,false]);
 check([null,null,'A'],0,[true,false,false]);
