@@ -38,3 +38,9 @@ it('counts and exports individual occurrences across repeated names and separate
  const rows=selectedCsv(models,excluded).trim().split('\r\n');
  expect(rows).toHaveLength(4);expect(rows[1]).toContain(`"'=pin";2;0,375`);expect(rows[3]).toBe('Suma;;;;0,5');
 });
+
+it('keeps the original 3D pair ID in a saved subset of results',async()=>{
+ const {indexedRows}=await import('../src/model');
+ const rows=indexedRows({records:[{status:'UNCERTAIN',a_index:5,b_index:8,record_index:63}]});
+ expect(rows[0].record_index).toBe(63);
+});

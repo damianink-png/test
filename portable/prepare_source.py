@@ -15,7 +15,7 @@ for source in (here/'frontend').iterdir():
  elif source.suffix=='.rs':target=out/'desktop/src-tauri/src'/source.name
  else:continue
  target.write_bytes(source.read_bytes())
-p=out/'desktop/src-tauri/src/lib.rs';s=p.read_text(encoding='utf8')+'\npub mod startup;\npub mod reports;\n';s=s.replace('"BOM_A.csv","BOM_B.csv"','"BOM_A.csv","BOM_B.csv","BOM_A.html","BOM_B.html"');p.write_text(s,encoding='utf8')
+p=out/'desktop/src-tauri/src/lib.rs';s=p.read_text(encoding='utf8')+'\npub mod startup;\npub mod reports;\n';s=s.replace('"BOM_A.csv","BOM_B.csv"','"BOM_A.csv","BOM_B.csv","BOM_A.html","BOM_B.html","_POSTEP_V37.jsonl"');p.write_text(s,encoding='utf8')
 p=out/'desktop/src-tauri/src/lib.rs'
 s=p.read_text(encoding='utf8')
 old='fs::read_to_string(job.folder.join("_POSTEP_V37.jsonl")).unwrap_or_default()'

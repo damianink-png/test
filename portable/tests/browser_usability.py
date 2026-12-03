@@ -26,6 +26,7 @@ with sync_playwright() as p:
  def route_artifact(route):
   name=route.request.url.rsplit('/',1)[-1]
   if name in ('BOM_A.html','BOM_B.html'):route.fulfill(body='<html><body><h1>'+name+'</h1><table><tr><td>Osłona</td></tr></table></body></html>',content_type='text/html')
+  elif name=='PODGLAD_KOLOROW_3D.html':route.fulfill(body=rendered_preview(),content_type='text/html')
   elif name=='MASA_3D_0.html':route.fulfill(body=rendered_preview(mass=True),content_type='text/html')
   else:route.fulfill(path=str(demo/name),content_type='text/html')
  page.route('**/artifacts/*',route_artifact)
@@ -73,6 +74,12 @@ with sync_playwright() as p:
  frame=page.frame_locator('.scene iframe')
  frame.locator('#treeCount').get_by_text('1/2',exact=True).wait_for(state='attached')
  assert work.locator('.part-caption').inner_text()=='Tuleja · nr 1'
+ assert work.locator('.node-name').get_by_text('Tuleja · nr 1',exact=True).count()==1
+ work.get_by_text('Widok',exact=True).click()
+ work.get_by_role('button',name='Góra',exact=True).click()
+ work.get_by_role('button',name='Pełny ekran',exact=True).click()
+ work.locator('.scene.maximized').wait_for()
+ work.get_by_role('button',name='Zakończ pełny ekran',exact=True).click()
  assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
  work.get_by_role('button',name='Wróć do złożenia').click()
  assert not copies.first.is_checked()
@@ -82,15 +89,27 @@ with sync_playwright() as p:
  assert work.locator('.part-caption').inner_text()=='Tuleja · nr 2'
  work.get_by_role('button',name='Wróć do złożenia').click()
  frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
- assert 'masa_calosci_kg' not in page.locator('main').inner_text();page.get_by_role('button',name='Otwórz pełne zestawienie HTML').click()
+ assert 'masa_calosci_kg' not in page.locator('main').inner_text();work.get_by_text('Eksportuj',exact=True).click();page.get_by_role('button',name='Otwórz pełne zestawienie HTML').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='RAPORT_MASY.html')")
  page.screenshot(path=str(out/'mass-1280.png'))
  page.get_by_role('button',name='Otwórz wyniki',exact=True).click();assert page.get_by_role('heading',name='Wyniki porównania',exact=True).is_visible();assert page.get_by_label('Wyniki porównania').count()==1;assert page.locator('aside.rail nav button').count()==2;assert page.locator('iframe').count()==0
+ page.get_by_role('button',name='Do sprawdzenia 1').click()
+ assert page.locator('.match').count()==1 and 'Do kontroli B' in page.locator('.match').inner_text()
+ page.get_by_role('button',name='Pokaż parę A/B').click()
+ pair=page.frame_locator('.pair-dialog iframe')
+ pair.get_by_text('Widok pary A/B · Do kontroli B',exact=True).wait_for()
+ assert pair.locator('#treeCount').inner_text()=='2/13'
+ pair.get_by_role('button',name='Pokaż wszystko',exact=True).click()
+ assert pair.locator('#treeCount').inner_text()!='2/13'
+ page.get_by_role('button',name='Wróć do wyników').click()
+ assert page.locator('.match').count()==1
+ page.get_by_role('button',name='Zamknij listę').click()
+ page.get_by_text('Eksportuj',exact=True).click()
  page.get_by_role('button',name='BOM A · HTML',exact=True).click();assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='BOM_A.html')")
  page.get_by_role('button',name='BOM B · HTML',exact=True).click();assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='BOM_B.html')")
  assert page.locator('iframe').count()==0
  page.screenshot(path=str(out/'results-1280.png'))
- page.get_by_role('button',name='Podgląd 3D · HTML').click()
+ page.get_by_role('button',name='Otwórz podgląd 3D').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='PODGLAD_KOLOROW_3D.html')")
  assert page.locator('iframe').count()==0;page.screenshot(path=str(out/'preview-link-1280.png'))
  for width,height in [(1920,1080),(1366,768),(1024,600),(800,600),(640,480),(480,360)]:
@@ -101,6 +120,9 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(100);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),('compare overflow',width)
  page.screenshot(path=str(out/'compare-480.png'));page.set_viewport_size({'width':1280,'height':720})
  drop(['A.step','B.step'],'a');page.get_by_role('button',name='Porównaj rewizje',exact=True).click();assert page.get_by_role('button',name='Nowe porównanie',exact=True).is_disabled()
+ page.evaluate("window.__job.progress={phase:'Szukanie wyrównania',stage:'align',tekst:'Wyrównanie: hipoteza 2/12',completed:7,total:17,stage_started_ms:Date.now()-4000}")
+ page.locator('li[aria-current=step]').get_by_text('Wyrównanie',exact=True).wait_for()
+ assert page.get_by_label('Postęp analizy').get_by_text('7 / 17').is_visible()
  page.evaluate("window.__job.question={token:'t',unresolved:true,material_unverified:false,translation_mm:[0,0,0],reason:'No anchor',unverified_A:0,unverified_B:0}")
  page.get_by_role('alertdialog').wait_for();assert 'Automatyczne wyrównanie niepotwierdzone' in page.get_by_role('alertdialog').inner_text();assert page.locator('.translation').count()==0
  page.screenshot(path=str(out/'alignment-unresolved.png'))

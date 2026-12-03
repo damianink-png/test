@@ -140,6 +140,7 @@ def test_pair_view_isolation_and_focus():
         pytest.skip('Node.js not installed for JavaScript behavior test')
     script = '''
 const assert=require('node:assert/strict');
+const document={getElementById:()=>({textContent:''})};
 let selectedId=0,highlightSelected=false,chunks=[],itemVisible=[],focusCalls=0;
 function selectPreviewMode(mode){assert.equal(mode,'all');itemVisible=chunks.map(()=>true);}
 function focusVisible(){focusCalls++;}

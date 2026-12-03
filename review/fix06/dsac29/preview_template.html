@@ -44,10 +44,16 @@ footer.panel{position:relative;order:3;top:auto;bottom:auto;left:auto;max-width:
 
 body[data-mass=true] #all,body[data-mass=true] #sidebar,body[data-mass=true] footer.panel{display:none}
 body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
+body[data-compact-camera=true] header.panel,body[data-mass=true] #scope{display:none}body[data-compact-camera=true] canvas{height:100%;flex:1}
+#scope{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0;font-size:12px}
+#scope summary{margin:0}#pairScope{color:#dbeaff;overflow-wrap:anywhere}
+body[data-embedded=true] #scope p{display:block}
+@media(max-width:820px){#backToAssembly{order:-1}header.panel nav{gap:4px}header.panel button{padding:5px 7px}}
 </style></head><body>
 <canvas id="cad" aria-label="Model 3D porównania rewizji"></canvas>
 <header class="panel"><h1>DS Compare <span style="color:#6ca9ff">/ Podgląd 3D</span></h1>
 <p>Kliknij część w modelu lub w drzewie · obrót: przeciągnij · przesuwanie: Shift + przeciągnij / prawy przycisk · zoom: rolka</p>
+<div id="scope"><details id="frameDetails"><summary id="frameLabel"></summary><div id="alignmentInfo"></div></details><strong id="pairScope" aria-live="polite"></strong></div>
 <nav><button id="all">Pokaż wszystko</button><button data-view="iso">Izometria</button><button data-view="front">Przód</button><button data-view="top">Góra</button><button data-view="right">Bok</button><button id="reset">Dopasuj całość</button><button id="fitVisible" title="Dopasuj kamerę do aktualnie widocznych części i różnic">Dopasuj widoczne</button><button id="zoomIn" aria-label="Przybliż model">+</button><button id="zoomOut" aria-label="Oddal model">−</button></nav></header>
 <aside id="sidebar" class="panel">
 <details><summary>Widoczność części</summary><div id="legend"></div><nav>
@@ -55,7 +61,7 @@ body[data-mass=true] canvas{height:calc(100vh - 90px);min-height:0}
 </nav><p><label><input type="checkbox" id="xray" checked> Stara A widoczna przez nową B</label></p>
 <p><label for="alpha">Przezroczystość starej A: <output id="alphaValue">60%</output></label><input aria-label="Przezroczystość starej rewizji w procentach" id="alpha" type="range" min="0" max="90" step="5" value="60"></p></details>
 <details id="viewOptions"><summary>Kamera, położenie i przekrój</summary><section id="viewControls"><label>Układ <select id="layout"><option value="overlay">Nakładka A/B</option><option value="split">A | B · wspólna kamera</option></select></label>
-<label><input type="checkbox" id="original"> Oryginalne położenie B</label><p id="alignmentInfo"></p>
+<label><input type="checkbox" id="original"> Oryginalne położenie B</label>
 <label>Przekrój <select id="sectionAxis"><option value="off">Wyłączony</option><option value="0">X</option><option value="1">Y</option><option value="2">Z</option></select></label>
 <label for="sectionPosition">Położenie przekroju <output id="sectionValue">50%</output></label><input id="sectionPosition" type="range" min="0" max="100" value="50"><p>Przekrój podglądu bez zamykania powierzchni cięcia.</p></section></details>
 <section id="treePanel"><div class="tree-heading"><strong>Drzewo złożenia</strong><span id="treeCount" title="Widoczne elementy / wszystkie elementy">0</span></div>
@@ -180,11 +186,15 @@ const originalMatrix=originalPlacement(alignment,origin,center,span);
 originalInput.disabled=!alignment.applied;
 layoutInput.disabled=!stats.dual_revisions;
 document.getElementById('alignmentInfo').textContent=alignment.applied?'Wyrównanie B → A [mm]: '+(alignment.translation_B_to_A_mm||[]).map((v,i)=>'XYZ'[i]+': '+Number(v).toFixed(4)).join(' · '):'Geometria w położeniu użytym podczas analizy; nie zastosowano wyrównania.';
+function updateFrameLabel(){
+ document.getElementById('frameLabel').textContent=alignment.applied&&!originalInput.checked?'Widok po wyrównaniu B → A':'Oryginalne położenie modeli';
+}
+updateFrameLabel();
 function placement(c){return originalInput.checked&&c.role==='B'?originalMatrix:identity;}
 function point(c,p){const m=placement(c);return [0,1,2].map(k=>m[k]*p[0]+m[4+k]*p[1]+m[8+k]*p[2]+m[12+k]);}
 let layoutMode='overlay',passRole=null,viewWidth=0,viewHeight=0,clipBounds=[[-1,-1,-1],[1,1,1]];
 function updateClipBounds(){const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];for(const c of chunks)for(let mask=0;mask<8;mask++){const p=point(c,[0,1,2].map(k=>mask&(1<<k)?c.max[k]:c.min[k]));for(let k=0;k<3;k++){low[k]=Math.min(low[k],p[k]);high[k]=Math.max(high[k],p[k]);}}clipBounds=[low,high];}
-originalInput.onchange=()=>{updateClipBounds();reset();syncTree();};
+originalInput.onchange=()=>{updateFrameLabel();updateClipBounds();reset();syncTree();};
 layoutInput.onchange=()=>{layoutMode=layoutInput.value;syncTree();schedule();};
 sectionAxis.onchange=()=>schedule();sectionPosition.oninput=()=>{document.getElementById('sectionValue').textContent=sectionPosition.value+'%';schedule();};
 updateClipBounds();
@@ -253,11 +263,11 @@ function makeTree(){
   }
   return entry;
  }
- const levels={A:branch(root,'Rewizja A — poprzednia'),B:branch(root,'Rewizja B — nowa')};
+ const levels={A:branch(root,'A · poprzednia'),B:branch(root,'B · nowa')};
  chunks.forEach((c,i)=>{
   const row=document.createElement('div');row.className='tree-leaf';row.setAttribute('role','treeitem');row.setAttribute('aria-selected','false');row.dataset.partId=String(i);row.tabIndex=0;
   row.addEventListener('keydown',e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setSelected(i,false);}});
-  const check=document.createElement('input');check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Pokaż '+(c.name||'część'));check.addEventListener('click',e=>e.stopPropagation());check.addEventListener('change',()=>{itemVisible[i]=check.checked;syncTree();schedule();});
+  const check=document.createElement('input');check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Pokaż '+(c.name||'część'));check.addEventListener('click',e=>e.stopPropagation());check.addEventListener('change',()=>{document.getElementById('pairScope').textContent='';itemVisible[i]=check.checked;syncTree();schedule();});
   const label=document.createElement('span');label.className='filename';
   label.textContent=(c.role==='A'?c.name_A:c.name_B)||c.name||`Część ${i+1}`;
   const other=c.role==='A'?c.name_B:c.name_A;
@@ -293,6 +303,7 @@ function makeTree(){
 }
 // Original DS Compare implementation; no third-party source embedded.
 function selectPreviewMode(mode){
+ document.getElementById('pairScope').textContent='';
  isolation=false;
  document.getElementById('isolate').textContent='Izoluj';
  itemVisible.fill(true);
@@ -313,6 +324,9 @@ function showRevisionPair(){
  const hasPair=pair!==undefined&&pair!==null&&pair!=='';
  selectPreviewMode('all');
  itemVisible=chunks.map((c,i)=>hasPair?c.pair_id===pair:i===selectedId);
+ const part=chunks[selectedId];
+ const members=chunks.filter((_,i)=>itemVisible[i]);
+ document.getElementById('pairScope').textContent=(members.some(c=>c.role==='A')&&members.some(c=>c.role==='B')?'Widok pary A/B':'Widok części')+' · '+part.name;
  // A single changed detail can be tiny compared with the whole assembly.
  // Fit the selected A/B pair, not the entire scene.
  focusVisible();syncTree();schedule();
@@ -328,10 +342,14 @@ setSelected(-1,false);
 window.addEventListener('message',event=>{
  if(event.source!==window.parent||!event.data||event.data.type!=='dscompare:command')return;
  const d=event.data;
- if(d.action==='massInspect' && stats.mass_view){
+ if(d.action==='massCamera' && stats.mass_view){
+  if(['iso','front','top','right'].includes(d.view))document.querySelector('[data-view="'+d.view+'"]').click();
+  else if(d.view==='fitVisible')focusVisible();
+ }else if(d.action==='massInspect' && stats.mass_view){
   massInspect=Number.isInteger(d.part) ? d.part : null;
   setSelected(-1,false);focusVisible();
  }else if(d.action==='massSelection' && stats.mass_view && Array.isArray(d.excluded)){
+  document.body.dataset.compactCamera=String(d.compactCamera===true);
   massExcluded=new Set(d.excluded);
   if(selectedId>=0 && massExcluded.has(chunks[selectedId].part_index))setSelected(-1,false);
   schedule();
@@ -343,11 +361,12 @@ window.addEventListener('message',event=>{
   if(i>=0){setSelected(i);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
  }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(d.action==='all')showEverything();else if(['changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
 });
-if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',massInspect:!!stats.mass_view},'*');
+if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',massInspect:!!stats.mass_view,massCamera:!!stats.mass_view},'*');
 function selectHashPair(){
  const pair=new URLSearchParams(location.hash.slice(1)).get('pair');if(!pair)return;
  let i=chunks.findIndex(c=>c.pair_id===pair&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.pair_id===pair);
- if(i>=0){setSelected(i);showRevisionPair();}
+ if(i>=0){setSelected(i,false);showRevisionPair();}
+ else document.getElementById('pairScope').textContent='Brak geometrii tej pozycji w zapisanym podglądzie.';
 }
 window.addEventListener('hashchange',selectHashPair);selectHashPair();
 function reset(){scale=1;panX=panY=0;cameraTarget=clipBounds[0].map((v,k)=>(v+clipBounds[1][k])/2);fitScale=2.8/Math.max(...clipBounds[1].map((v,k)=>v-clipBounds[0][k]),.001);schedule();}document.getElementById('reset').onclick=reset;

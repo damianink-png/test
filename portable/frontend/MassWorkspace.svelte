@@ -1,9 +1,10 @@
 <script lang="ts">
-  import {Box, ChevronRight, Eye, Layers} from 'lucide-svelte';
+  import {Box, ChevronRight, Eye, Layers, Maximize} from 'lucide-svelte';
   import {asset, call} from './api';
   import {indexModel, selectionTotals, selectedCsv, type TreeRow, type MassModel} from './massSelection';
-  let {models,folder,partial=false,excluded=$bindable()}:{models:MassModel[];folder:string;partial?:boolean;excluded:Set<string>}=$props();
+  let {models,folder,onreport,partial=false,excluded=$bindable()}:{models:MassModel[];folder:string;onreport:()=>void;partial?:boolean;excluded:Set<string>}=$props();
   let active=$state(0), expanded=$state.raw(new Set<string>(["0/0"]));
+  let scene=$state<HTMLElement>(), maximized=$state(false), compact=$state(false);
   let picked=$state<number|null>(null), inspected=$state<number|null>(null), canInspect=$state(false);
   let viewer=$state<HTMLIFrameElement>(), url=$state(''), previewError=$state(''), ready=$state(false);
   const indexed=$derived(models.map(indexModel));
@@ -15,27 +16,36 @@
   $effect(()=>{
     const file=models[active]?.preview, currentFolder=folder;
     let live=true;
-    url=''; previewError=''; ready=false; picked=null; inspected=null; canInspect=false;
+    url=''; previewError=''; ready=false; picked=null; inspected=null; canInspect=false; compact=false;
     if(file) call<string>('artifact_path',{folder:currentFolder,name:file})
       .then(p=>{if(live)url=asset(p)}).catch(e=>{if(live)previewError=String(e)});
     return ()=>{live=false};
   });
   function receive(event:MessageEvent){
     if(!viewer || event.source!==viewer.contentWindow)return;
-    if(event.data?.type==='dscompare:ready'){ready=true;canInspect=event.data.massInspect===true;}
+    if(event.data?.type==='dscompare:ready'){ready=true;canInspect=event.data.massInspect===true;compact=event.data.massCamera===true;}
     if(event.data?.type==='dscompare:selected'){
       const id=event.data.record_index;
       picked=Number.isInteger(id) && id>=0 && id<current.leaves.length ? id : null;
     }
   }
   $effect(()=>{
-    if(ready && viewer) viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massSelection',
+    if(ready && viewer) viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massSelection',compactCamera:compact,
       excluded:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
   });
   function inspect(part:number|null){
     if(!canInspect || !viewer)return;
     inspected=part;
     viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massInspect',part},'*');
+  }
+  function camera(value:string){
+    viewer?.contentWindow?.postMessage({type:'dscompare:command',action:'massCamera',view:value},'*');
+  }
+  async function fullscreen(){
+    if(document.fullscreenElement){await document.exitFullscreen();return;}
+    if(maximized){maximized=false;return;}
+    try{if(!scene?.requestFullscreen)throw Error();await scene.requestFullscreen();}
+    catch{maximized=true;}
   }
   function toggle(row:TreeRow,include:boolean){
     const next=new Set(excluded);
@@ -61,36 +71,48 @@
   }
 </script>
 
-<svelte:window onmessage={receive}/>
-{#snippet branch(row:TreeRow)}
+<svelte:window onmessage={receive} onkeydown={e=>{if(e.key==='Escape')maximized=false}}/>
+<svelte:document onfullscreenchange={()=>maximized=!!document.fullscreenElement}/>
+{#snippet branch(row:TreeRow,depth=0)}
   {@const key=active+'/'+row.id}
   {@const selected=totals[active].count[row.end]-totals[active].count[row.first]}
   {@const open=expanded.has(key)}
   {@const leaf=row.children.length ? null : current.leaves[row.first]}
   <li><div class="node" class:inspected={leaf && inspected===leaf.part}>
-    {#if row.children.length}<button class="twisty" aria-label={(open?'Zwiń ':'Rozwiń ')+row.name} aria-expanded={open} onclick={()=>disclose(key)}><ChevronRight size={16} style={open?'transform:rotate(90deg)':''}/></button>{:else}<span class="spacer"></span>{/if}
-    <label><input type="checkbox" checked={selected===row.end-row.first} indeterminate={selected>0&&selected<row.end-row.first} onchange={e=>toggle(row,e.currentTarget.checked)}/><span>{row.name}</span></label>
+    <input type="checkbox" aria-label={row.name} checked={selected===row.end-row.first} indeterminate={selected>0&&selected<row.end-row.first} onchange={e=>toggle(row,e.currentTarget.checked)}/>
+    <div class="node-name" style:padding-left={Math.min(depth,5)*0.45+'rem'}>
+      {#if row.children.length}<button class="twisty" aria-label={(open?'Zwiń ':'Rozwiń ')+row.name} aria-expanded={open} onclick={()=>disclose(key)}><ChevronRight size={16} style={open?'transform:rotate(90deg)':''}/></button>{/if}
+      <span>{row.name+(leaf && current.repeated.has(row.name)?' · nr '+(leaf.part+1):'')}</span>
+    </div>
     <small>{format.format(row.children.length ? totals[active].kg[row.end]-totals[active].kg[row.first] : current.leaves[row.first].kg)} kg</small>
     {#if leaf && canInspect}<button class="eye" title={'Pokaż osobno w 3D · '+row.name+' · nr '+(leaf.part+1)} aria-label={'Pokaż w 3D '+row.name+' · nr '+(leaf.part+1)} aria-pressed={inspected===leaf.part} onclick={()=>inspect(leaf.part)}><Eye size={16}/></button>{:else if canInspect}<span class="eye-space"></span>{/if}
   </div>
   {#if row.children.length && open}
-    <ul>{#each row.children as child (child.id)}{@render branch(child)}{/each}</ul>
+    <ul>{#each row.children as child (child.id)}{@render branch(child,depth+1)}{/each}</ul>
   {/if}</li>
 {/snippet}
 <section class="panel mass-work" aria-label="Wybór części do obliczenia masy">
-  <header><div><h2>Masa zaznaczonych części</h2><strong>{format.format(totalKg)} kg</strong><span> · Wybrane bryły: {totalCount}</span></div>
-    <div class="actions"><button onclick={saveCsv}>Eksport wyboru CSV</button><button disabled={!excluded.size} onclick={()=>excluded=new Set()}>Zaznacz wszystkie</button></div></header>
+  <header><div><h2>Wybrane części we wszystkich plikach</h2><strong>{format.format(totalKg)} kg</strong><span> · Wybrane bryły: {totalCount}</span></div>
+    {#if models.length>1}<div><h2>Wybrane części w bieżącym modelu</h2><strong>{format.format(totals[active].kg.at(-1)??0)} kg</strong></div>{/if}
+    <div class="actions"><details class="mass-export"><summary>Eksportuj</summary><button onclick={onreport}>Otwórz pełne zestawienie HTML</button><button onclick={saveCsv}>Eksport wyboru CSV</button></details><button disabled={!excluded.size} onclick={()=>excluded=new Set()}>Zaznacz wszystkie</button></div></header>
   {#if models.length>1}<label class="picker">Model <select bind:value={active}>{#each models as m,i}<option value={i}>{i+1}. {m.name}</option>{/each}</select></label>{/if}
   <div class="mass-grid">
     <section class="tree-pane">
       <div class="pane-title"><Layers size={17}/><h3>Części złożenia</h3></div>
-      <div class="tree"><ul>{@render branch(current.root)}</ul></div>
+      <div class="tree"><div class="columns"><span>Wliczaj</span><span>Część</span><span>Masa</span><span>{canInspect?'Podgląd':''}</span></div><ul>{@render branch(current.root)}</ul></div>
     </section>
     {#if url}
-      <section class="scene">
-        <div class="pane-title"><Box size={17}/><h3>Podgląd 3D</h3>
-          {#if inspected!==null}<button class="restore" onclick={()=>inspect(null)}>Wróć do złożenia</button>{/if}</div>
-        <p class="part-caption" aria-live="polite">{inspected===null ? models[active].name : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</p>
+      <section class="scene" bind:this={scene} class:maximized>
+        <div class="pane-title"><Box size={17}/><h3 class="part-caption">{inspected===null ? models[active].name : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</h3>
+          <button class="restore" disabled={inspected===null} onclick={()=>inspect(null)}>Wróć do złożenia</button></div>
+        <div class="camera-tools">
+          {#if compact}<details><summary>Widok</summary><div>
+            {#each [['iso','Izometria'],['front','Przód'],['top','Góra'],['right','Bok'],['fitVisible','Dopasuj widoczne']] as [value,label]}
+             <button onclick={e=>{camera(value);e.currentTarget.closest('details')?.removeAttribute('open')}}>{label}</button>
+            {/each}
+          </div></details>{/if}
+          <button onclick={fullscreen}><Maximize size={14}/>{maximized?'Zakończ pełny ekran':'Pełny ekran'}</button>
+        </div>
         <iframe title="Podgląd 3D zaznaczonych części" sandbox="allow-scripts" src={url} bind:this={viewer}></iframe>
         {#if picked!==null}
           <div class="pick-actions">
@@ -113,10 +135,21 @@
   .part-caption{margin:.45rem .8rem;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
   .actions,.pick-actions{display:flex;flex-wrap:wrap;gap:.45rem}.pick-actions{padding:.45rem}
   iframe{display:block;width:100%;height:clamp(280px,48vh,460px);border:0;background:#111921}
-  ul{list-style:none;padding:0;margin:0}ul ul{margin-left:.5rem;padding-left:.5rem;border-left:1px solid var(--line)}
+  ul{list-style:none;padding:0;margin:0}ul ul{margin:0;padding:0}
   .node{min-height:34px;padding:.1rem .25rem;border-radius:4px}.node:hover{background:var(--hover)}.node.inspected{background:var(--soft);box-shadow:inset 2px 0 var(--accent)}
-  .node label{display:flex;align-items:center;gap:.45rem;min-width:0;overflow-wrap:anywhere;cursor:pointer}
-  .node input{width:auto;flex:none}.node small{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
-  .eye,.eye-space,.twisty,.spacer{width:26px;flex:none}.eye,.twisty{padding:3px;min-height:26px;display:grid;place-items:center}
+  .mass-work header{flex-wrap:wrap}.mass-export summary{cursor:pointer;padding:.5rem;border:1px solid var(--line);border-radius:7px}.mass-export[open] button{margin:.35rem .25rem 0 0}
+
+  .node,.columns{display:grid;grid-template-columns:3rem minmax(0,1fr) max-content 3.5rem;gap:.3rem;align-items:center}
+  .columns{position:sticky;top:0;background:var(--raised);font-size:.78rem;padding:.4rem .25rem;border-bottom:1px solid var(--line)}
+  .node-name{display:flex;align-items:center;gap:.25rem;overflow-wrap:anywhere;min-width:0}
+  .node input,.node .eye{justify-self:center}
+  .camera-tools,.camera-tools details div{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+  .camera-tools{padding:.35rem .65rem}.camera-tools summary{cursor:pointer;padding:.35rem}
+  .scene.maximized{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--surface)}
+  .scene.maximized iframe{flex:1;min-height:0}.pane-title{flex-wrap:wrap}.part-caption{flex:1;min-width:5rem}
+  .node small,.columns{color:var(--text)}
+
+  .node input{width:auto;flex:none}.node small{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+  .eye,.eye-space,.twisty{width:26px;flex:none}.eye,.twisty{padding:3px;min-height:26px;display:grid;place-items:center}
   .eye[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 </style>

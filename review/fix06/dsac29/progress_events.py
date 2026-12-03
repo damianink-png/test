@@ -9,12 +9,18 @@ class ProgressEvents:
     def __init__(self, path):
         self.path = path
         self.phase = 'Uruchamianie'
+        self.stage = 'import'
+        self.stage_started_ms = round(time.time() * 1000)
         self.durable_phases = os.environ.get('DSCOMPARE_DURABLE_PHASES', '') == '1'
 
     def __call__(self, message):
         message = str(message)
         stages = (
-            ('Wczytywanie', 'Import STEP'), ('Import ', 'Import STEP'),
+            ('Odczytywanie geometrii STEP', 'Import STEP'),
+            ('Obliczanie mas', 'Obliczanie masy'), ('Tworzenie podglądu 3D', 'Podgląd 3D'),
+            ('Wyrównanie:', 'Szukanie wyrównania'), ('Wyrównanie globalne', 'Szukanie wyrównania'),
+            ('Układ porównania:', 'Porównanie geometrii'), ('Po B-Rep:', 'Porównanie geometrii'),
+            ('Zapis modelu STEP', 'Eksport STEP'), ('Wczytywanie', 'Import STEP'), ('Import ', 'Import STEP'),
             ('Etap 1/3: sprawdzanie po wyrównaniu', 'Zgodność po wyrównaniu'),
             ('Etap 1/3: sprawdzanie', 'Zgodność położenia'),
             ('etap 2/3: przesunięte', 'Ruch części'), ('Etap transformacji', 'Ruch części'),
@@ -30,7 +36,20 @@ class ProgressEvents:
             if trigger in message:
                 self.phase = label
                 break
-        data = {'tekst': message, 'timestamp_ms': round(time.time() * 1000), 'phase': self.phase}
+        timestamp = round(time.time() * 1000)
+        if self.phase in ('Import STEP', 'Uruchamianie'):
+            stage = 'import'
+        elif self.phase in ('Zgodność położenia', 'Szukanie wyrównania', 'Weryfikacja wyrównania B-Rep'):
+            stage = 'align'
+        elif self.phase in ('Eksport STEP', 'Zestawienie BOM', 'Podgląd 3D', 'Finalizacja', 'Zakończono'):
+            stage = 'report'
+        else:
+            stage = 'compare'
+        if stage != self.stage:
+            self.stage_started_ms = timestamp
+            self.stage = stage
+        data = {'tekst': message, 'timestamp_ms': timestamp, 'phase': self.phase,
+                'stage': stage, 'stage_started_ms': self.stage_started_ms}
         # Only explicit completed/total stage counters are progress percentages.
         match = re.search(r'(?:Etap zgodności|Etap transformacji|Weryfikacja przesunięcia B-Rep|R17: geometria rewizji|Podgląd HTML|BOM: grupowanie):?\s*(\d+)/(\d+)', message)
         if match:

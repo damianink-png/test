@@ -37,7 +37,7 @@ def assemble(target):
         raise RuntimeError('CAD source syntax failed')
     info_path=target/'build_info.json'
     info=json.loads(info_path.read_text(encoding='utf-8-sig'))
-    info.update(revision=f'Portable {version} — drzewo porównania i podgląd poszczególnych części w analizie masy',
+    info.update(revision=f'Portable {version} — wyniki z przejściem do pary 3D, etapy analizy i podgląd masy',
                 portable_version=version,
                 source_commit=os.environ.get('GITHUB_SHA','local_uncommitted'),
                 source_assembly='portable/prepare_source.py + portable/assemble_engine.py')

@@ -8,18 +8,21 @@ export type MassLeaf = {part:number; kg:number; key:string};
 export function indexModel(model:MassModel, modelIndex:number) {
   const leaves:MassLeaf[] = [];
   const names = new Map<number,string>();
+  const labels = new Set<string>(), repeated = new Set<string>();
   let nextId = 0;
   function visit(node:MassNode):TreeRow {
     const id = nextId++, first = leaves.length;
     const children = 'children' in node ? node.children.map(visit) : [];
     if ('part' in node) {
+      if(labels.has(node.name)) repeated.add(node.name);
+      labels.add(node.name);
       names.set(node.part,node.name);
       leaves.push({part:node.part, kg:node.kg, key:modelIndex+'/'+node.part});
     }
     return {id, name:node.name, first, end:leaves.length, children};
   }
   const root = visit({name:model.name, children:model.nodes});
-  return {root, leaves, names};
+  return {root, leaves, names, repeated};
 }
 
 export function selectionTotals(leaves:MassLeaf[], excluded:Set<string>) {

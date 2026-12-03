@@ -58,4 +58,18 @@ fn result_artifact(state:&Runtime,folder:&Path,name:&str)->Result<PathBuf,String
 fn artifact_path(app:AppHandle,state:State<Runtime>,folder:String,name:String)->Result<String,String>{let p=result_artifact(&state,Path::new(&folder),&name)?;app.asset_protocol_scope().allow_directory(&folder,true).map_err(|e|e.to_string())?;Ok(p.to_string_lossy().into_owned())}
 #[tauri::command]
 fn open_artifact(app:AppHandle,state:State<Runtime>,folder:String,name:String)->Result<(),String>{let path=result_artifact(&state,Path::new(&folder),&name)?;app.opener().open_path(path.to_string_lossy().into_owned(),None::<&str>).map_err(|e|e.to_string())}
-fn main(){tauri::Builder::default().manage(Runtime::default()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).invoke_handler(tauri::generate_handler![environment,startup_ready,start_job,poll_job,cancel_job,answer_question,load_settings,save_settings,load_result,artifact_path,open_artifact]).setup(|app|{if let Some(window)=app.get_webview_window("main"){if let Some(monitor)=window.current_monitor()?{let scale=monitor.scale_factor();let area=monitor.work_area();let width=(area.size.width as f64/scale*0.92).min(1440.0);let height=(area.size.height as f64/scale*0.92).min(960.0);window.set_min_size(Some(tauri::LogicalSize::new(480.0_f64.min(width),360.0_f64.min(height))))?;window.set_size(tauri::LogicalSize::new(width,height))?;window.center()?;}}Ok(())}).build(tauri::generate_context!()).expect("DS Compare desktop startup").run(|app,event|{if let tauri::RunEvent::ExitRequested{..}=event{let state=app.state::<Runtime>();if let Ok(mut g)=state.job.lock(){if let Some(j)=g.as_mut(){let _=core::cancel(j);}};}});}
+#[tauri::command]
+fn progress_log(state:State<Runtime>,folder:String)->Result<String,String>{
+ use std::io::{BufRead,BufReader};
+ let path=core::artifact(&state,Path::new(&folder),"_POSTEP_V37.jsonl")?;
+ let file=fs::File::open(path).map_err(|e|e.to_string())?;
+ let mut log=String::new();
+ for line in BufReader::new(file).lines(){
+  let line=line.map_err(|e|e.to_string())?;
+  if let Ok(event)=serde_json::from_str::<Value>(&line){
+   if let Some(message)=event["tekst"].as_str(){log.push_str(message);log.push('\n');}
+  }
+ }
+ Ok(log)
+}
+fn main(){tauri::Builder::default().manage(Runtime::default()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).invoke_handler(tauri::generate_handler![environment,startup_ready,start_job,poll_job,cancel_job,answer_question,load_settings,save_settings,load_result,artifact_path,open_artifact,progress_log]).setup(|app|{if let Some(window)=app.get_webview_window("main"){if let Some(monitor)=window.current_monitor()?{let scale=monitor.scale_factor();let area=monitor.work_area();let width=(area.size.width as f64/scale*0.92).min(1440.0);let height=(area.size.height as f64/scale*0.92).min(960.0);window.set_min_size(Some(tauri::LogicalSize::new(480.0_f64.min(width),360.0_f64.min(height))))?;window.set_size(tauri::LogicalSize::new(width,height))?;window.center()?;}}Ok(())}).build(tauri::generate_context!()).expect("DS Compare desktop startup").run(|app,event|{if let tauri::RunEvent::ExitRequested{..}=event{let state=app.state::<Runtime>();if let Ok(mut g)=state.job.lock(){if let Some(j)=g.as_mut(){let _=core::cancel(j);}};}});}
