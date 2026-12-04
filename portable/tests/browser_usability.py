@@ -15,7 +15,7 @@ def rendered_preview(mass=False):
  for key in ('scene','stats'):
   data,_=json.JSONDecoder().raw_decode(fixture.split('const '+key+'=',1)[1].lstrip())
   if mass and key=='scene':
-   data=[dict(piece,role='B',status='SAME',part_index=i,record_index=i) for i,piece in enumerate(data[:2])]
+   data=[dict(piece,role='B',status='SAME',part_index=i,record_index=i) for i,piece in enumerate(data[:3])]
   if mass and key=='stats':data['mass_view']=True
   template=template.replace('/*__'+key.upper()+'__*/',json.dumps(data).replace('<',r'\u003c'))
  return template
@@ -62,17 +62,25 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();assert 'Wybierz model A' in page.locator('[data-drop-role=a]').inner_text()
  page.get_by_role('button',name='Masa części',exact=True).click();drop(['C:\\A.step','C:\\A.step','D:\\B.step'],'mass');assert page.locator('.file-list li').count()==2
  page.get_by_role('button',name='Oblicz masę',exact=True).click()
- page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Tuleja',group:4,part:0,kg:40},{name:'Tuleja',group:4,part:1,kg:4.931862}]}]}}}")
+ page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Wspornik',children:[{name:'Tuleja',group:4,part:0,kg:40},{name:'Tuleja',group:4,part:2,kg:3.931862}]},{name:'Pokrywa',part:1,kg:1}]}]}}}")
  page.get_by_label('Wynik obliczenia masy').wait_for();assert '44,932' in page.get_by_label('Wynik obliczenia masy').inner_text()
  work=page.get_by_role('region',name='Wybór części do obliczenia masy')
+ frame=page.frame_locator('.scene iframe')
+ def inspected_parts():
+  return frame.locator('body').evaluate('()=>Array.from(massInspect)')
+ branch=work.get_by_role('button',name='Pokaż podzłożenie w 3D · Wspornik')
+ branch.click()
+ frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
+ assert inspected_parts()==[0,2] and branch.get_attribute('aria-pressed')=='true'
+ assert work.locator('.part-caption').inner_text()=='Wspornik · 2 szt.'
+ work.get_by_role('button',name='Rozwiń Wspornik').click()
  copies=work.get_by_role('checkbox',name='Tuleja',exact=True)
  copies.first.uncheck()
  assert copies.last.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
  assert work.get_by_role('checkbox',name='Uchwyt.step',exact=True).evaluate('n=>n.indeterminate')
  # An excluded occurrence remains inspectable independently of the mass selection.
  work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 1').click()
- frame=page.frame_locator('.scene iframe')
- frame.locator('#treeCount').get_by_text('1/2',exact=True).wait_for(state='attached')
+ frame.locator('#treeCount').get_by_text('1/3',exact=True).wait_for(state='attached')
  assert work.locator('.part-caption').inner_text()=='Tuleja · nr 1'
  assert work.locator('.node-name').get_by_text('Tuleja · nr 1',exact=True).count()==1
  work.get_by_text('Widok',exact=True).click()
@@ -83,15 +91,19 @@ with sync_playwright() as p:
  assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
  work.get_by_role('button',name='Pokaż całe złożenie').click()
  assert not copies.first.is_checked()
- frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
+ frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached')
  work.get_by_role('button',name='Tylko wliczane').click()
- frame.locator('#treeCount').get_by_text('1/2',exact=True).wait_for(state='attached')
+ frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
+ branch.click()
+ frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
+ assert inspected_parts()==[0,2]
+ assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
  work.get_by_role('button',name='Zaznacz wszystkie').click()
  assert copies.first.is_checked()
- work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 2').click()
- assert work.locator('.part-caption').inner_text()=='Tuleja · nr 2'
+ work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 3').click()
+ assert work.locator('.part-caption').inner_text()=='Tuleja · nr 3'
  work.get_by_role('button',name='Pokaż całe złożenie').click()
- frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
+ frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached')
  work.get_by_label('Grupuj powtarzające się części').check()
  work.get_by_role('button',name='Rozwiń Tuleja',exact=True).click()
  work.get_by_role('button',name='Materiał Tuleja · grupa').click()

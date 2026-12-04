@@ -7,7 +7,7 @@ HEX = {
     # Full CHANGED bodies are amber until verified material regions exist.
     # Verified Common/Cut regions have independent semantic colors.
     'CHANGED':'#F5B82E', 'CHANGED_NEW':'#F5B82E', 'CHANGED_OLD':'#F9D886',
-    'CHANGED_COMMON':'#7D899A', 'CHANGED_ADDED':'#168BFF', 'CHANGED_REMOVED':'#FF4050',
+    'CHANGED_COMMON':'#7D899A', 'CHANGED_ADDED':'#20D6BF', 'CHANGED_REMOVED':'#FF4050',
     'UNCERTAIN':'#E879C3', 'UNCERTAIN_NEW':'#E879C3', 'UNCERTAIN_OLD':'#F4C4E3',
 }
 

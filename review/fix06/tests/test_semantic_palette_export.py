@@ -23,7 +23,7 @@ EXPECTED = {
     'SAME': '#249B60', 'RENAMED': '#249B60',
     'ADDED': '#168BFF', 'REMOVED': '#F28C28',
     'MOVED': '#A855F7', 'CHANGED_COMMON': '#7D899A',
-    'CHANGED_ADDED': '#168BFF', 'CHANGED_REMOVED': '#FF4050',
+    'CHANGED_ADDED': '#20D6BF', 'CHANGED_REMOVED': '#FF4050',
 }
 
 
@@ -32,7 +32,7 @@ def test_palette_semantics_and_custom_overrides():
         assert HEX[key] == color
         assert REVISION_COLORS[key] == tuple(int(color[n:n+2], 16)/255 for n in (1, 3, 5))
     assert COLORS['SAME'] == COLORS['RENAMED']
-    assert MATERIAL_COLORS['CHANGED_ADDED'] == COLORS['ADDED']
+    assert MATERIAL_COLORS['CHANGED_ADDED'] != COLORS['ADDED']
     assert MATERIAL_COLORS['CHANGED_REMOVED'] != COLORS['REMOVED']
     assert MATERIAL_COLORS['CHANGED_COMMON'] != MATERIAL_COLORS['CHANGED_ADDED']
     assert MATERIAL_COLORS['CHANGED_COMMON'] != MATERIAL_COLORS['CHANGED_REMOVED']
@@ -90,7 +90,7 @@ def test_verified_changed_regions_match_step_html_table_and_transparency(tmp_pat
         assert item['alpha'] == (0.4 if role == 'A' else 1.0)
     report = (tmp_path/'RAPORT.html').read_text(encoding='utf-8')
     assert 'Materiał dodany' in report and 'Materiał usunięty' in report
-    assert 'background:#168bff' in report and 'background:#ff4050' in report
+    assert all('background:'+color in report for color in ('#168bff','#20d6bf','#ff4050'))
     step = inspect_step_colors(str(tmp_path/'POROWNANIE_KOLORY.step'))
     step_products=(tmp_path/'POROWNANIE_KOLORY.step').read_text(encoding='latin-1')
     for polish_name in ('WSPOLNA_GEOMETRIA','MATERIAL_DODANY','MATERIAL_USUNIETY'):

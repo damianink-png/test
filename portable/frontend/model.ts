@@ -1,6 +1,6 @@
-export type Settings={tolerance:number;density:number;output:string;preview:boolean;step:boolean;bom:boolean;bomCsv:boolean;fastBom:boolean;align:boolean;oldAlpha:number;schema:string;verify:string;flat:boolean;bodyColors:boolean;diffStep:boolean;maxSolids:number;palette:Record<string,string>;theme:'dark'|'light'};
+export type Settings={tolerance:number;density:number;output:string;preview:boolean;step:boolean;bom:boolean;bomCsv:boolean;fastBom:boolean;align:boolean;oldAlpha:number;schema:string;verify:string;flat:boolean;bodyColors:boolean;diffStep:boolean;maxSolids:number;paletteVersion?:number;palette:Record<string,string>;theme:'dark'|'light'};
 export const paletteKeys=['same','changed_common','changed_added','changed_removed','added','removed','moved_old','moved','uncertain_old','uncertain_new'] as const;
-export const defaults:Settings={tolerance:.01,density:7850,output:'',preview:true,step:true,bom:true,bomCsv:false,fastBom:false,align:true,oldAlpha:.4,schema:'AP214IS',verify:'auto',flat:false,bodyColors:false,diffStep:false,maxSolids:20000,palette:{same:'#249b60',changed_common:'#7d899a',changed_added:'#168bff',changed_removed:'#ff4050',added:'#168bff',removed:'#f28c28',moved_old:'#d1aafa',moved:'#a855f7',uncertain_old:'#f4c4e3',uncertain_new:'#e879c3'},theme:'dark'};
+export const defaults:Settings={tolerance:.01,density:7850,output:'',preview:true,step:true,bom:true,bomCsv:false,fastBom:false,align:true,oldAlpha:.4,schema:'AP214IS',verify:'auto',flat:false,bodyColors:false,diffStep:false,maxSolids:20000,paletteVersion:2,palette:{same:'#249b60',changed_common:'#7d899a',changed_added:'#20d6bf',changed_removed:'#ff4050',added:'#168bff',removed:'#f28c28',moved_old:'#d1aafa',moved:'#a855f7',uncertain_old:'#f4c4e3',uncertain_new:'#e879c3'},theme:'dark'};
 export type Decision={token:string;material_unverified:boolean;rotation_deg?:number;surface_anchor_count?:number;surface_parts_a?:number;surface_parts_b?:number;unresolved?:boolean;unrelated?:boolean;search_failed?:boolean;search_budget_exhausted?:boolean;reason:string;translation_mm:number[];unverified_A:number;unverified_B:number};
 export type Job={id:string;folder:string;running:boolean;cancelled:boolean;events:string[];progress?:{timestamp_ms?:number;stage_started_ms?:number;stage?:string;tekst?:string;phase?:string;completed?:number;total?:number;checks?:number};question:Decision|null;result:Record<string,unknown>|null;summary:Summary|null;error:string|null};
 export type Row={a_index:number|null;b_index:number|null;status:string;name_a?:string;name_b?:string;note?:string;[key:string]:unknown};
@@ -12,15 +12,19 @@ export const paletteLabels:Record<string,string>={same:'Bez zmian',changed_commo
 // Migrate legacy values only when they were customized, retaining separate A/B
 // and Common/Cut controls and ignoring retired full-body CHANGED setting.
 const legacyPalette:Record<string,string>={same:'#94a3b8',moved:'#0072b2',changed:'#e69f00',added:'#009e73',removed:'#d55e00',uncertain:'#cc79a7'};
-export function restorePalette(stored?:Record<string,string>):Record<string,string>{
+export function restorePalette(stored?:Record<string,string>,version=1):Record<string,string>{
  const palette={...defaults.palette};
  if(!stored)return palette;
+ const previousBlue=defaults.palette.added;
+ const tenLayers=!!stored.changed_added;
  const common=stored.changed_common??stored.CHANGED_COMMON??stored.common;
  const isCustomized=(key:string,value:string)=>value.toLowerCase()!==(legacyPalette[key]||defaults.palette[key]||'').toLowerCase();
  for(const key of paletteKeys){
   const value=stored[key];
   if(typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)){
-   if(isCustomized(key,value))palette[key]=value;
+   if(version<2 && key==='changed_added' && value.toLowerCase()===previousBlue &&
+      (typeof stored.added!=='string' || stored.added.toLowerCase()===previousBlue))continue;
+   if(version>=2 || tenLayers || isCustomized(key,value))palette[key]=value;
   }
  }
  if(typeof common==='string'&&/^#[0-9a-f]{6}$/i.test(common)&&!stored.changed_common)palette.changed_common=common;
@@ -28,6 +32,7 @@ export function restorePalette(stored?:Record<string,string>):Record<string,stri
  // whole added/removed parts. Preserve customized selections on upgrade.
  for(const [oldKey,newKey] of [['added','changed_added'],['removed','changed_removed'],['moved','moved_old'],['uncertain','uncertain_old'],['uncertain','uncertain_new']] as const){
   const value=stored[oldKey];
+  if(oldKey==='added' && typeof value==='string' && value.toLowerCase()===previousBlue)continue;
   if(!stored[newKey]&&typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)&&isCustomized(oldKey,value))palette[newKey]=value;
  }
  return palette;

@@ -8,6 +8,7 @@
   let whole=$state(false), editing=$state<TreeRow|null>(null), materialName=$state(''), density=$state<number|undefined>();
   let scene=$state<HTMLElement>(), maximized=$state(false), compact=$state(false);
   let picked=$state<number|null>(null), inspected=$state<number|null>(null), canInspect=$state(false);
+  let inspectedBranch=$state<{id:string;name:string;count:number;bundle:boolean}|null>(null), canInspectBranch=$state(false);
   let viewer=$state<HTMLIFrameElement>(), url=$state(''), previewError=$state(''), ready=$state(false);
   const indexed=$derived(models.map((m,i)=>indexModel(m,i,view.grouped)));
   const totals=$derived(indexed.map(m=>selectionTotals(m.leaves,excluded,base.density,view.overrides)));
@@ -38,14 +39,14 @@
   $effect(()=>{
     const file=models[active]?.preview, currentFolder=folder;
     let live=true;
-    url=''; previewError=''; ready=false; whole=false;editing=null; picked=null; inspected=null; canInspect=false; compact=false;
+    url=''; previewError=''; ready=false; whole=false;editing=null; picked=null; inspected=null; inspectedBranch=null; canInspectBranch=false; canInspect=false; compact=false;
     if(file) call<string>('artifact_path',{folder:currentFolder,name:file})
       .then(p=>{if(live)url=asset(p)}).catch(e=>{if(live)previewError=String(e)});
     return ()=>{live=false};
   });
   function receive(event:MessageEvent){
     if(!viewer || event.source!==viewer.contentWindow)return;
-    if(event.data?.type==='dscompare:ready'){ready=true;canInspect=event.data.massInspect===true;compact=event.data.massCamera===true;}
+    if(event.data?.type==='dscompare:ready'){ready=true;canInspect=event.data.massInspect===true;canInspectBranch=event.data.massInspectBranch===true;compact=event.data.massCamera===true;}
     if(event.data?.type==='dscompare:selected'){
       const id=event.data.record_index;
       picked=Number.isInteger(id) && id>=0 && id<current.leaves.length ? id : null;
@@ -57,11 +58,19 @@
   });
   function inspect(part:number|null){
     if(!canInspect || !viewer)return;
-    inspected=part;
+    inspected=part; inspectedBranch=null; picked=null;
     viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massInspect',part},'*');
   }
+  function inspectBranch(row:TreeRow){
+    const target=viewer?.contentWindow;
+    if(!canInspectBranch || !target)return;
+    const parts=current.leaves.slice(row.first,row.end).map(leaf=>leaf.part);
+    inspected=null; picked=null;
+    inspectedBranch={id:row.id,name:row.name,count:parts.length,bundle:!!row.bundle};
+    target.postMessage({type:'dscompare:command',action:'massInspect',parts},'*');
+  }
   function assembly(all:boolean){
-    whole=all; inspected=null; picked=null;
+    whole=all; inspected=null; inspectedBranch=null; picked=null;
     const target=viewer?.contentWindow;
     target?.postMessage({type:'dscompare:command',action:'massSelection',compactCamera:compact,
       excluded:all?[]:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
@@ -109,7 +118,7 @@
   {@const open=row===current.root ? !view.expanded.has(key) : view.expanded.has(key)}
   {@const leaf=row.children.length ? null : current.leaves[row.first]}
   {@const assigned=leaf && view.overrides.get(leaf.key)}
-  <li><div class="node" class:inspected={leaf && inspected===leaf.part}>
+  <li><div class="node" class:inspected={leaf ? inspected===leaf.part : inspectedBranch?.id===row.id}>
     <input type="checkbox" aria-label={row.name} checked={selected===row.end-row.first} indeterminate={selected>0&&selected<row.end-row.first} onchange={e=>toggle(row,e.currentTarget.checked)}/>
     <div class="node-name" style:padding-left={Math.min(depth,5)*0.45+'rem'}>
       {#if row.children.length}<button class="twisty" aria-label={(open?'Zwiń ':'Rozwiń ')+row.name} aria-expanded={open} onclick={()=>disclose(key)}><ChevronRight size={16} style={open?'transform:rotate(90deg)':''}/></button>{/if}
@@ -117,7 +126,11 @@
     </div>
     {#if leaf || row.bundle}<button class="edit-material" disabled={!(base.density>0)} title={base.density>0?'Zmień materiał lub gęstość':'Brak gęstości bazowej w tym wyniku'} aria-label={'Materiał '+row.name+(leaf?' · nr '+(leaf.part+1):' · grupa')} onclick={()=>edit(row)}><Pencil size={14}/></button>{:else}<span></span>{/if}
     <small>{format.format(row.children.length ? totals[active].kg[row.end]-totals[active].kg[row.first] : massKg(current.leaves[row.first],base.density,view.overrides))} kg</small>
-    {#if leaf && canInspect}<button class="eye" title={'Pokaż osobno w 3D · '+row.name+' · nr '+(leaf.part+1)} aria-label={'Pokaż w 3D '+row.name+' · nr '+(leaf.part+1)} aria-pressed={inspected===leaf.part} onclick={()=>inspect(leaf.part)}><Eye size={16}/></button>{:else if canInspect}<span class="eye-space"></span>{/if}
+    {#if leaf && canInspect}<button class="eye" title={'Pokaż osobno w 3D · '+row.name+' · nr '+(leaf.part+1)} aria-label={'Pokaż w 3D '+row.name+' · nr '+(leaf.part+1)} aria-pressed={inspected===leaf.part} onclick={()=>inspect(leaf.part)}><Eye size={16}/></button>
+    {:else if canInspectBranch && row.children.length && row!==current.root}
+      {@const label=(row.bundle?'Pokaż grupę w 3D · ':'Pokaż podzłożenie w 3D · ')+row.name}
+      <button class="eye" title={label} aria-label={label} aria-pressed={inspectedBranch?.id===row.id} onclick={()=>inspectBranch(row)}><Eye size={16}/></button>
+    {:else if canInspect}<span class="eye-space"></span>{/if}
   </div>
   {#if row.children.length && open}
     <ul>{#each row.children as child (child.id)}{@render branch(child,depth+1)}{/each}</ul>
@@ -131,7 +144,7 @@
   <div class="mass-grid">
     <section class="tree-pane">
       <div class="pane-title"><Layers size={17}/><h3>Części złożenia</h3></div>
-      <label class="group-parts"><input type="checkbox" bind:checked={view.grouped} onchange={()=>editing=null}/>Grupuj powtarzające się części</label>
+      <label class="group-parts"><input type="checkbox" bind:checked={view.grouped} onchange={()=>{editing=null;if(inspectedBranch?.bundle)assembly(whole)}}/>Grupuj powtarzające się części</label>
       {#if editing}
       <form class="material-editor" onsubmit={e=>{e.preventDefault();applyMaterial()}}>
         <strong>{editing.name} · {editing.end-editing.first} szt.</strong>
@@ -145,7 +158,7 @@
     </section>
     {#if url}
       <section class="scene" bind:this={scene} class:maximized>
-        <div class="pane-title"><Box size={17}/><h3 class="part-caption">{inspected===null ? models[active].name+(whole?' · całe złożenie':'') : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</h3>
+        <div class="pane-title"><Box size={17}/><h3 class="part-caption">{inspectedBranch ? inspectedBranch.name+' · '+inspectedBranch.count+' szt.' : inspected===null ? models[active].name+(whole?' · całe złożenie':'') : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</h3>
           <button class="restore" disabled={!ready} onclick={()=>assembly(true)}>Pokaż całe złożenie</button>{#if whole && excluded.size}<button onclick={()=>assembly(false)}>Tylko wliczane</button>{/if}</div>
         <div class="camera-tools">
           {#if compact}<details><summary>Widok</summary><div>

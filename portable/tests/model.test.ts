@@ -10,14 +10,14 @@ it('shows exactly ten independently editable categories in five related pairs',(
  expect(Object.keys(paletteLabels)).toEqual(keys);
  expect(paletteLabels.changed_common).toBe('Bez zmian w detalu');
  expect(defaults.palette.changed_common).toBe('#7d899a');
- expect(defaults.palette.changed_added).toBe('#168bff');
+ expect(defaults.palette.changed_added).toBe('#20d6bf');
  expect(defaults.palette.changed_removed).toBe('#ff4050');expect(defaults.palette.removed).toBe('#f28c28');
  expect(defaults.oldAlpha).toBe(0.4);
  expect(keys.map(k=>k.toUpperCase())).toContain('CHANGED_COMMON');
 });
 it('migrates legacy colors without losing custom A/B or Common/Cut overrides',()=>{
  const p=restorePalette({added:'#009e73',changed:'#e69f00',removed:'#123456',same:'#94a3b8',common:'#aabbcc',uncertain:'#a1b2c3'});
- expect(p.added).toBe('#168bff');expect(p.changed_added).toBe('#168bff');
+ expect(p.added).toBe('#168bff');expect(p.changed_added).toBe('#20d6bf');
  expect(p.removed).toBe('#123456');expect(p.changed_removed).toBe('#123456');
  expect(p.same).toBe('#249b60');expect(p.changed_common).toBe('#aabbcc');
  expect(p.uncertain_old).toBe('#a1b2c3');expect(p.uncertain_new).toBe('#a1b2c3');
@@ -25,6 +25,14 @@ it('migrates legacy colors without losing custom A/B or Common/Cut overrides',()
  expect(custom.added).toBe('#123456');expect(custom.changed_added).toBe('#abcdef');
  expect(custom.moved_old).toBe('#123456');expect(custom.uncertain_old).toBe('#654321');
  expect(custom.uncertain_new).toBe('#111111');
+});
+
+it('upgrades the shared default blue once and preserves explicit colors after upgrade',()=>{
+ const old={...defaults.palette,changed_added:'#168BFF'};
+ expect(restorePalette(old)).toEqual(defaults.palette);
+ expect(restorePalette(old,defaults.paletteVersion).changed_added).toBe('#168BFF');
+ expect(restorePalette({added:'#168bff'}).changed_added).toBe('#20d6bf');
+ expect(restorePalette({added:'#123456'}).changed_added).toBe('#123456');
 });
 
 it('presents a verified rotation without inventing a translation or hiding unresolved state',()=>{const q={token:'t',material_unverified:false,reason:'',unverified_A:0,unverified_B:0,translation_mm:[0,0,0],rotation_deg:30};expect(hasPlacement(q)).toBe(true);expect(hasTranslation(q)).toBe(false);expect(hasPlacement({...q,unresolved:true})).toBe(false);expect(hasPlacement({...q,rotation_deg:0})).toBe(false);});
