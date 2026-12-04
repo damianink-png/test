@@ -4,6 +4,7 @@ import html
 import json
 from pathlib import Path
 from .import_cache import load_step_persistent as load_step
+from .name_encoding import repair_polish_name
 from .report import _bill, write_csv, geometry_groups
 
 CSV_HEADERS = ['Nazwa części', 'Ilość', 'Objętość jednej sztuki [mm³]',
@@ -20,11 +21,11 @@ def mass_tree(solids, density, groups=()):
         for entry, name in getattr(solid, 'mass_ancestry', ()):
             path += (entry,)
             if path not in branches:
-                branch = {'name': name, 'children': []}
+                branch = {'name': repair_polish_name(name), 'children': []}
                 children.append(branch)
                 branches[path] = branch['children']
             children = branches[path]
-        leaf = {'name': solid.name, 'part': index, 'kg': solid.volume * density * 1e-9}
+        leaf = {'name': repair_polish_name(solid.name), 'part': index, 'kg': solid.volume * density * 1e-9}
         if index in group_by_part:
             leaf['group'] = group_by_part[index]
         children.append(leaf)

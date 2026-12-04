@@ -10,6 +10,10 @@ import unicodedata
 # UTF-8 byte sequences accidentally interpreted as Windows-1252.
 _UTF8_MOJIBAKE = re.compile(r"(?:Å[‚¼º¹]|Ä[…‡™„†]|Ã[³±]|Å[›º])")
 
+# Some STEP readers return the C1 control code instead of its CP1252 glyph.
+_LATIN1_PAIRS = {c.encode("utf-8").decode("latin-1"): c for c in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"}
+_LATIN1_CONTROL = re.compile(r"[ÄÅ][\x80-\x9f]")
+
 # CP1250 bytes interpreted as ISO-8859-1 or Windows-1252.
 # Only apply this table when a strong sign of a mistaken encoding exists.
 _CP1250 = {
@@ -22,6 +26,7 @@ _CP1250 = {
 
 def repair_polish_name(value: str) -> str:
     name = unicodedata.normalize("NFC", str(value))
+    name = _LATIN1_CONTROL.sub(lambda m: _LATIN1_PAIRS.get(m[0], m[0]), name)
     if _UTF8_MOJIBAKE.search(name):
         try:
             decoded = name.encode("cp1252").decode("utf-8")

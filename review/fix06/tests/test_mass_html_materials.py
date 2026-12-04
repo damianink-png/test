@@ -26,6 +26,8 @@ def test_step_name_mojibake_repair_is_conservative():
     assert repair_polish_name("B154001037_P³yta dolna") == "B154001037_Płyta dolna"
     assert repair_polish_name("Uchwyt ko³a") == "Uchwyt koła"
     assert repair_polish_name("PÅ‚yta") == "Płyta"
+    assert repair_polish_name("SworzeÅ\x84") == "Sworzeń"
+    assert repair_polish_name("PÅ\x82yta 30 mm³") == "Płyta 30 mm³"
     assert repair_polish_name("Aluminium 300 mm³") == "Aluminium 300 mm³"
     assert repair_polish_name("Płyta nośna") == "Płyta nośna"
     assert repair_polish_name("P�yta") == "P�yta"  # irrecoverable data is not guessed
