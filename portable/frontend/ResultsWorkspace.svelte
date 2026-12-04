@@ -20,21 +20,27 @@
  });
  const pageSize=50;
  const alignment=$derived(summary.alignment as {applied?:boolean;translation_B_to_A_mm?:number[]}|undefined);
- let pending=0, recordToFocus:number|null=null;
+ let reusable=false,pending=0, recordToFocus:number|null=null;
  async function output(name:string){try{await call('open_artifact',{folder,name});}catch(e){onerror(e);}}
  function choose(status:string){filter=status;query='';page=0;}
  async function showPair(index:number){
    const request=++pending;
    try{
+    if(reusable && viewer?.contentWindow && dialog){
+      dialog.showModal();
+      viewer.contentWindow.postMessage({type:'dscompare:command',action:'select',record_index:index,pair:true},'*');
+      return;
+    }
     const path=await call<string>('artifact_path',{folder,name:'PODGLAD_KOLOROW_3D.html'});
     if(request!==pending||!dialog?.isConnected)return;
     recordToFocus=index;
-    frame=asset(path)+'#pair=PAIR_'+String(index).padStart(6,'0');
+    frame=asset(path)+'#pair=PAIR_'+String(index).padStart(6,'0')+'&embedded=1';
     await tick();dialog?.showModal();
    }catch(e){onerror(e);}
  }
  function configure(e:MessageEvent){
    if(!viewer || e.source!==viewer.contentWindow || e.data?.type!=='dscompare:ready')return;
+   reusable=e.data.reusePairs===true;
    const target=viewer.contentWindow;
    target?.postMessage({type:'dscompare:command',action:'configure',embedded:true},'*');
    // Older self-contained previews reset their camera after processing the URL fragment.
@@ -56,12 +62,12 @@
  </div>
  <div class="result-actions"><button class="primary" disabled={!summary.preview_3d} onclick={()=>output('PODGLAD_KOLOROW_3D.html')}><Box size={16}/>Otwórz podgląd 3D</button>
  <button disabled={!all.length} onclick={()=>choose('ALL')}>Wszystkie pozycje</button>
- <details class="export-menu"><summary>Eksportuj</summary><div>
+
  <button onclick={()=>output('RAPORT.html')}>Raport HTML / PDF</button><button onclick={()=>output('ZMIANY.csv')}>Zmiany CSV</button>
  <button disabled={summary.step_ready===false} onclick={()=>output('POROWNANIE_KOLORY.step')}>Kolorowy STEP</button>
  {#each ['A','B'] as role}<button disabled={summary.full_bom===false} onclick={()=>output('BOM_'+role+'.html')}>BOM {role} · HTML</button>
- {#if summary.bom_csv!==false}<button disabled={summary.full_bom===false} onclick={()=>output('BOM_'+role+'.csv')}>BOM {role} CSV</button>{/if}{/each}
- </div></details></div>
+ <button disabled={summary.bom_csv===false||summary.full_bom===false} onclick={()=>output('BOM_'+role+'.csv')}>BOM {role} CSV</button>{/each}
+ </div>
  {#if alignment?.applied}<details><summary>Widok po wyrównaniu B → A</summary><p>{(alignment.translation_B_to_A_mm||[]).map((v,i)=>'XYZ'[i]+' '+v.toLocaleString('pl',{maximumFractionDigits:4})+' mm').join(' · ')}</p></details>{/if}
 </section>
 {#if filter}<section class="panel matches">
@@ -85,7 +91,7 @@
  {:else}<p>Brak pozycji spełniających te warunki.</p>{/each}
  {#if rows.length>pageSize}<div class="result-actions"><button disabled={page===0} onclick={()=>page--}>Poprzednia</button><span>Strona {page+1} z {Math.ceil(rows.length/pageSize)}</span><button disabled={(page+1)*pageSize>=rows.length} onclick={()=>page++}>Następna</button></div>{/if}
 </section>{/if}
-<dialog class="pair-dialog" bind:this={dialog} onclose={()=>{frame='';pending++}} aria-label="Podgląd pozycji w 3D">
+<dialog class="pair-dialog" bind:this={dialog} onclose={()=>{if(!reusable)frame='';pending++}} aria-label="Podgląd pozycji w 3D">
  <div class="result-actions"><button onclick={()=>dialog?.close()}>Wróć do wyników</button></div>
  {#if frame}<iframe title="Podgląd pozycji w 3D" bind:this={viewer} src={frame} sandbox="allow-scripts"></iframe>{/if}
 </dialog>
@@ -96,8 +102,7 @@
  .revision-names>div{flex:1 1 11rem}.revision-names small,.match small{color:var(--muted)}
  .result-counts button{flex:1 1 7rem;align-items:flex-start;flex-direction:column;gap:.3rem}
  .result-counts b{font-size:1.35rem}.result-counts [aria-pressed=true]{border-color:var(--accent)}
- .result-actions h3{margin:0 auto 0 0}.export-menu summary{cursor:pointer;padding:.6rem;border:1px solid var(--line);border-radius:8px}
- .export-menu[open]{flex-basis:100%}.export-menu div{display:flex;gap:.45rem;flex-wrap:wrap;padding-top:.45rem}
+ .result-actions h3{margin:0 auto 0 0}
  .match{display:grid;grid-template-columns:repeat(2,minmax(0,1.3fr)) minmax(0,.8fr) auto;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding-top:.6rem}
  .match details{grid-column:1/-1}.match p,.match pre{overflow-wrap:anywhere}.match pre{white-space:pre-wrap;max-height:14rem;overflow:auto}
  .pair-dialog{width:min(96vw,1350px);height:90vh;padding:.65rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px}

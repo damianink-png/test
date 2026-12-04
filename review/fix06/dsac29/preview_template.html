@@ -117,9 +117,13 @@ let chunks=[],lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
 const meshDefinitions=new Map();
 for(const piece of scene){
  if(piece.mesh_data!==undefined){
-  const str=atob(piece.mesh_data),bytes=new Uint8Array(str.length);
-  for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
-  meshDefinitions.set(piece.mesh_id,{points:new Float32Array(bytes.buffer)});
+  let bytes;
+  if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(piece.mesh_data);
+  else{
+   const str=atob(piece.mesh_data);bytes=new Uint8Array(str.length);
+   for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+  }
+  meshDefinitions.set(piece.mesh_id,{points:new Float32Array(bytes.buffer),bounds:new Map()});
   delete piece.mesh_data;
  }
  const mesh=meshDefinitions.get(piece.mesh_id);
@@ -127,17 +131,26 @@ for(const piece of scene){
  const m=piece.matrix,local=mesh.points;
  if(!m||m.length!==12)throw Error('Nieprawidlowa macierz wystapienia '+piece.mesh_id);
  const c={...piece,mesh,center:[0,0,0],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
- // The first pass computes *only* bounds and centroid. A second per-instance
- // Float32Array and a separate GPU buffer are not necessary.
- for(let i=0;i<local.length;i+=3){
-  for(let k=0;k<3;k++){
-   const value=m[k*4]*local[i]+m[k*4+1]*local[i+1]+m[k*4+2]*local[i+2]+m[k*4+3];
-   lo[k]=Math.min(lo[k],value);hi[k]=Math.max(hi[k],value);
-   c.min[k]=Math.min(c.min[k],value);c.max[k]=Math.max(c.max[k],value);
-   c.center[k]+=value;
+ // Translation changes neither the oriented extents nor the relative centroid.
+ const orientation=[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]].join(',');
+ let bounds=mesh.bounds.get(orientation);
+ if(!bounds){
+  bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity],center:[0,0,0]};
+  for(let i=0;i<local.length;i+=3){
+   for(let k=0;k<3;k++){
+    const value=m[k*4]*local[i]+m[k*4+1]*local[i+1]+m[k*4+2]*local[i+2];
+    bounds.min[k]=Math.min(bounds.min[k],value);bounds.max[k]=Math.max(bounds.max[k],value);
+    bounds.center[k]+=value;
+   }
   }
+  for(let k=0;k<3;k++)bounds.center[k]/=local.length/3;
+  mesh.bounds.set(orientation,bounds);
  }
- for(let k=0;k<3;k++)c.center[k]/=local.length/3;
+ for(let k=0;k<3;k++){
+  const offset=m[k*4+3];
+  c.min[k]=bounds.min[k]+offset;c.max[k]=bounds.max[k]+offset;c.center[k]=bounds.center[k]+offset;
+  lo[k]=Math.min(lo[k],c.min[k]);hi[k]=Math.max(hi[k],c.max[k]);
+ }
  chunks.push(c);visible[piece.status]=true;itemVisible.push(true);
 }
 if(!chunks.length)throw Error('Brak brył w scenie HTML.');
@@ -156,7 +169,7 @@ for(const mesh of meshDefinitions.values()){
   for(let j=0;j<9;j++)normals[i+j]=n[j%3]/length;
  }
  mesh.buf=buffer(local);mesh.nbuf=buffer(normals);mesh.len=local.length/3;
- delete mesh.points;
+ delete mesh.points;delete mesh.bounds;
 }
 for(const c of chunks){
  const m=c.matrix,k=2/span;
@@ -337,7 +350,8 @@ document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.15,scale/1.3);sc
 
 
 let cameraTarget=[0,0,0],fitScale=1;
-if(!stats.mass_view)makeTree();
+const embeddedPair=window.parent!==window&&new URLSearchParams(location.hash.slice(1)).get('embedded')==='1';
+if(!stats.mass_view&&!embeddedPair)makeTree();
 setSelected(-1,false);
 window.addEventListener('message',event=>{
  if(event.source!==window.parent||!event.data||event.data.type!=='dscompare:command')return;
@@ -358,10 +372,11 @@ window.addEventListener('message',event=>{
   schedule();
  }else if(d.action==='select'&&Number.isInteger(d.record_index)){
   let i=chunks.findIndex(c=>c.record_index===d.record_index&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.record_index===d.record_index);
-  if(i>=0){setSelected(i);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
+  if(i>=0){setSelected(i,!embeddedPair);if(d.pair)showRevisionPair();else if(d.focus)focusSelected();}
+  else if(d.pair){showEverything();document.getElementById('pairScope').textContent='Brak geometrii tej pozycji w zapisanym podglądzie.';}
  }else if(d.action==='clear'){setSelected(-1,false);selectPreviewMode('all');}else if(d.action==='all')showEverything();else if(['changes','removed','material'].includes(d.action))selectPreviewMode(d.action);
 });
-if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',hashPairFit:true,massInspect:!!stats.mass_view,massCamera:!!stats.mass_view},'*');
+if(window.parent!==window)window.parent.postMessage({type:'dscompare:ready',hashPairFit:true,reusePairs:true,massInspect:!!stats.mass_view,massCamera:!!stats.mass_view},'*');
 function selectHashPair(){
  const pair=new URLSearchParams(location.hash.slice(1)).get('pair');if(!pair)return;
  let i=chunks.findIndex(c=>c.pair_id===pair&&c.role==='B');if(i<0)i=chunks.findIndex(c=>c.pair_id===pair);

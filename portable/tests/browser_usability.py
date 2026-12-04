@@ -62,7 +62,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();assert 'Wybierz model A' in page.locator('[data-drop-role=a]').inner_text()
  page.get_by_role('button',name='Masa części',exact=True).click();drop(['C:\\A.step','C:\\A.step','D:\\B.step'],'mass');assert page.locator('.file-list li').count()==2
  page.get_by_role('button',name='Oblicz masę',exact=True).click()
- page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Tuleja',part:0,kg:40},{name:'Tuleja',part:1,kg:4.931862}]}]}}}")
+ page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Tuleja',group:4,part:0,kg:40},{name:'Tuleja',group:4,part:1,kg:4.931862}]}]}}}")
  page.get_by_label('Wynik obliczenia masy').wait_for();assert '44,932' in page.get_by_label('Wynik obliczenia masy').inner_text()
  work=page.get_by_role('region',name='Wybór części do obliczenia masy')
  copies=work.get_by_role('checkbox',name='Tuleja',exact=True)
@@ -81,15 +81,32 @@ with sync_playwright() as p:
  work.locator('.scene.maximized').wait_for()
  work.get_by_role('button',name='Zakończ pełny ekran',exact=True).click()
  assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
- work.get_by_role('button',name='Wróć do złożenia').click()
+ work.get_by_role('button',name='Pokaż całe złożenie').click()
  assert not copies.first.is_checked()
+ frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
+ work.get_by_role('button',name='Tylko wliczane').click()
+ frame.locator('#treeCount').get_by_text('1/2',exact=True).wait_for(state='attached')
  work.get_by_role('button',name='Zaznacz wszystkie').click()
  assert copies.first.is_checked()
  work.get_by_role('button',name='Pokaż w 3D Tuleja · nr 2').click()
  assert work.locator('.part-caption').inner_text()=='Tuleja · nr 2'
- work.get_by_role('button',name='Wróć do złożenia').click()
+ work.get_by_role('button',name='Pokaż całe złożenie').click()
  frame.locator('#treeCount').get_by_text('2/2',exact=True).wait_for(state='attached')
- assert 'masa_calosci_kg' not in page.locator('main').inner_text();work.get_by_text('Eksportuj',exact=True).click();page.get_by_role('button',name='Otwórz pełne zestawienie HTML').click()
+ work.get_by_label('Grupuj powtarzające się części').check()
+ work.get_by_role('button',name='Rozwiń Tuleja',exact=True).click()
+ work.get_by_role('button',name='Materiał Tuleja · grupa').click()
+ work.locator('form select').select_option(label='Aluminium 6061')
+ work.get_by_role('button',name='Zastosuj',exact=True).click()
+ assert 'Tuleja · 2 szt.' in work.inner_text()
+ adjusted=work.locator('header strong').inner_text()
+ assert adjusted!='44,931862 kg'
+ page.get_by_role('button',name='Porównanie',exact=True).click()
+ page.get_by_role('button',name='Masa części',exact=True).click()
+ assert work.get_by_role('button',name='Zwiń Tuleja',exact=True).is_visible()
+ assert work.locator('header strong').inner_text()==adjusted
+ with page.expect_download() as downloaded:work.get_by_role('button',name='Eksport wyboru CSV').click()
+ assert ';2;"Aluminium 6061";2700' in downloaded.value.path().read_text(encoding='utf-8-sig')
+ assert 'masa_calosci_kg' not in page.locator('main').inner_text();page.get_by_role('button',name='Raport bazowy HTML').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='RAPORT_MASY.html')")
  page.screenshot(path=str(out/'mass-1280.png'))
  page.get_by_role('button',name='Otwórz wyniki',exact=True).click();assert page.get_by_role('heading',name='Wyniki porównania',exact=True).is_visible();assert page.get_by_label('Wyniki porównania').count()==1;assert page.locator('aside.rail nav button').count()==2;assert page.locator('iframe').count()==0
@@ -107,17 +124,22 @@ with sync_playwright() as p:
  assert canvas.screenshot()==opening, 'Opening a pair must already fit its visible geometry'
  pair.get_by_role('button',name='Pokaż wszystko',exact=True).click()
  assert pair.locator('#treeCount').inner_text()!='2/13'
+ pair.locator('#cad').evaluate("el=>el.dataset.loadedOnce='yes'")
  page.get_by_role('button',name='Wróć do wyników').click()
  assert page.locator('.match').count()==1
+ page.get_by_role('button',name='Pokaż parę A/B').click()
+ assert pair.locator('#cad').get_attribute('data-loaded-once')=='yes'
+ pair.get_by_text('Widok pary A/B · Do kontroli B',exact=True).wait_for()
+ page.get_by_role('button',name='Wróć do wyników').click()
  page.get_by_role('button',name='Zamknij listę').click()
- page.get_by_text('Eksportuj',exact=True).click()
+ assert page.get_by_text('Eksportuj',exact=True).count()==0
  page.get_by_role('button',name='BOM A · HTML',exact=True).click();assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='BOM_A.html')")
  page.get_by_role('button',name='BOM B · HTML',exact=True).click();assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='BOM_B.html')")
- assert page.locator('iframe').count()==0
+ assert page.locator('iframe:visible').count()==0
  page.screenshot(path=str(out/'results-1280.png'))
  page.get_by_role('button',name='Otwórz podgląd 3D').click()
  assert page.evaluate("window.__calls.some(c=>c.cmd==='open_artifact'&&c.args.name==='PODGLAD_KOLOROW_3D.html')")
- assert page.locator('iframe').count()==0;page.screenshot(path=str(out/'preview-link-1280.png'))
+ assert page.locator('iframe:visible').count()==0;page.screenshot(path=str(out/'preview-link-1280.png'))
  for width,height in [(1920,1080),(1366,768),(1024,600),(800,600),(640,480),(480,360)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(100)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),('preview overflow',width,page.evaluate('document.documentElement.scrollWidth'))

@@ -34,13 +34,28 @@ it('counts and exports individual occurrences across repeated names and separate
  const group={name:'Z',children:[{name:'=pin',kg:0.125,part:0},{name:'=pin',kg:0.375,part:1}]};
  const models=[{name:'A',nodes:[group]},{name:'B',nodes:[group]}];
  const excluded=new Set(['0/0','1/1']);
- expect(models.map(indexModel).map(m=>selectionTotals(m.leaves,excluded).kg.at(-1))).toEqual([0.375,0.125]);
+ expect(models.map((m,i)=>indexModel(m,i)).map(m=>selectionTotals(m.leaves,excluded).kg.at(-1))).toEqual([0.375,0.125]);
  const rows=selectedCsv(models,excluded).trim().split('\r\n');
- expect(rows).toHaveLength(4);expect(rows[1]).toContain(`"'=pin";2;0,375`);expect(rows[3]).toBe('Suma;;;;0,5');
+ expect(rows).toHaveLength(4);expect(rows[1]).toContain(`"'=pin";2;0,375`);expect(rows[3]).toBe('Suma;;;;0,5;;;');
 });
 
 it('keeps the original 3D pair ID in a saved subset of results',async()=>{
  const {indexedRows}=await import('../src/model');
  const rows=indexedRows({records:[{status:'UNCERTAIN',a_index:5,b_index:8,record_index:63}]});
  expect(rows[0].record_index).toBe(63);
+});
+
+it('packs verified sibling occurrences, splits materials in CSV and retains occurrence IDs',()=>{
+ const nodes=[{name:'Pin',part:3,kg:2,group:0},{name:'Pin',part:1,kg:2,group:0},
+  {name:'Pin',part:9,kg:2,group:1},{name:'Pin',part:4,kg:2,group:0}];
+ const model={name:'Z',nodes};
+ const {root,leaves}=indexModel(model,0,true);
+ expect(root.children.map(row=>row.end-row.first)).toEqual([3,1]);
+ const base={name:'Stal',density:8000};
+ const overrides=new Map([['0/1',{name:'Al',density:2800}]]);
+ const totals=selectionTotals(leaves,new Set(['0/9']),base.density,overrides);
+ expect(totals.kg.at(-1)).toBeCloseTo(4.7);expect(totals.allKg).toBeCloseTo(6.7);
+ const rows=selectedCsv([model],new Set(['0/9']),false,base,overrides,true).trim().split('\r\n');
+ expect(rows[1]).toContain(';4, 5;4;2;"Stal";8000');expect(rows[2]).toContain(';2;0,7;1;"Al";2800');
+ expect(rows.at(-1)).toBe('Suma;;;;4,7;;;');
 });

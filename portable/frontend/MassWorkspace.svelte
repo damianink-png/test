@@ -1,22 +1,44 @@
 <script lang="ts">
-  import {Box, ChevronRight, Eye, Layers, Maximize} from 'lucide-svelte';
+  import {Box, ChevronRight, Eye, Layers, Maximize, Pencil} from 'lucide-svelte';
   import {asset, call} from './api';
-  import {indexModel, selectionTotals, selectedCsv, type TreeRow, type MassModel} from './massSelection';
-  let {models,folder,onreport,partial=false,excluded=$bindable()}:{models:MassModel[];folder:string;onreport:()=>void;partial?:boolean;excluded:Set<string>}=$props();
-  let active=$state(0), expanded=$state.raw(new Set<string>(["0/0"]));
+  import {indexModel, selectionTotals, selectedCsv, massKg, newMassView, type Material, type TreeRow, type MassModel} from './massSelection';
+  let {models,folder,onreport,base,materials,view=$bindable(),adjustedMass=$bindable(),partial=false,excluded=$bindable()}:
+    {models:MassModel[];folder:string;onreport:()=>void;base:Material;materials:Material[];view:ReturnType<typeof newMassView>;adjustedMass:number|null;partial?:boolean;excluded:Set<string>}=$props();
+  const active=$derived(view.active);
+  let whole=$state(false), editing=$state<TreeRow|null>(null), materialName=$state(''), density=$state<number|undefined>();
   let scene=$state<HTMLElement>(), maximized=$state(false), compact=$state(false);
   let picked=$state<number|null>(null), inspected=$state<number|null>(null), canInspect=$state(false);
   let viewer=$state<HTMLIFrameElement>(), url=$state(''), previewError=$state(''), ready=$state(false);
-  const indexed=$derived(models.map(indexModel));
-  const totals=$derived(indexed.map(m=>selectionTotals(m.leaves,excluded)));
+  const indexed=$derived(models.map((m,i)=>indexModel(m,i,view.grouped)));
+  const totals=$derived(indexed.map(m=>selectionTotals(m.leaves,excluded,base.density,view.overrides)));
   const totalKg=$derived(totals.reduce((sum,m)=>sum+m.kg[m.kg.length-1],0));
   const totalCount=$derived(totals.reduce((sum,m)=>sum+m.count[m.count.length-1],0));
   const format=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:6});
   const current=$derived(indexed[active]);
+  $effect(()=>{adjustedMass=totals.reduce((sum,m)=>sum+m.allKg,0);});
+  function edit(row:TreeRow){
+    const material=view.overrides.get(current.leaves[row.first].key)??base;
+    editing=row;materialName=material.name;density=material.density;
+  }
+  function applyMaterial(reset=false){
+    if(!editing)return;
+    const updated=new Map(view.overrides);
+    let material:Material|undefined;
+    if(!reset){
+      if(typeof density!=='number' || !Number.isFinite(density) || density<=0 || density>25000)return;
+      material={name:materialName.trim()||'Własny',density};
+    }
+    for(let i=editing.first;i<editing.end;i++){
+      const key=current.leaves[i].key;
+      if(material)updated.set(key,material);
+      else updated.delete(key);
+    }
+    view.overrides=updated;editing=null;
+  }
   $effect(()=>{
     const file=models[active]?.preview, currentFolder=folder;
     let live=true;
-    url=''; previewError=''; ready=false; picked=null; inspected=null; canInspect=false; compact=false;
+    url=''; previewError=''; ready=false; whole=false;editing=null; picked=null; inspected=null; canInspect=false; compact=false;
     if(file) call<string>('artifact_path',{folder:currentFolder,name:file})
       .then(p=>{if(live)url=asset(p)}).catch(e=>{if(live)previewError=String(e)});
     return ()=>{live=false};
@@ -31,12 +53,20 @@
   }
   $effect(()=>{
     if(ready && viewer) viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massSelection',compactCamera:compact,
-      excluded:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
+      excluded:whole?[]:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
   });
   function inspect(part:number|null){
     if(!canInspect || !viewer)return;
     inspected=part;
     viewer.contentWindow?.postMessage({type:'dscompare:command',action:'massInspect',part},'*');
+  }
+  function assembly(all:boolean){
+    whole=all; inspected=null; picked=null;
+    const target=viewer?.contentWindow;
+    target?.postMessage({type:'dscompare:command',action:'massSelection',compactCamera:compact,
+      excluded:all?[]:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
+    if(canInspect)target?.postMessage({type:'dscompare:command',action:'massInspect',part:null},'*');
+    else target?.postMessage({type:'dscompare:command',action:'all'},'*');
   }
   function camera(value:string){
     viewer?.contentWindow?.postMessage({type:'dscompare:command',action:'massCamera',view:value},'*');
@@ -53,21 +83,21 @@
       const key=current.leaves[i].key;
       if(include)next.delete(key);else next.add(key);
     }
-    excluded=next;
+    whole=false;excluded=next;
   }
   function saveCsv(){
-    const href=URL.createObjectURL(new Blob([selectedCsv(models,excluded,partial)],{type:'text/csv;charset=utf-8'}));
+    const href=URL.createObjectURL(new Blob([selectedCsv(models,excluded,partial,base,view.overrides,view.grouped)],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');
     link.href=href; link.download='Masa_zaznaczonych_czesci.csv'; link.click();
     setTimeout(()=>URL.revokeObjectURL(href),30000);
   }
   function excludePicked(){
-    if(picked!==null){excluded=new Set([...excluded,active+'/'+picked]);picked=null;}
+    if(picked!==null){whole=false;excluded=new Set([...excluded,active+'/'+picked]);picked=null;}
   }
   function disclose(key:string){
-    const next=new Set(expanded);
+    const next=new Set(view.expanded);
     if(next.has(key))next.delete(key);else next.add(key);
-    expanded=next;
+    view.expanded=next;
   }
 </script>
 
@@ -76,15 +106,17 @@
 {#snippet branch(row:TreeRow,depth=0)}
   {@const key=active+'/'+row.id}
   {@const selected=totals[active].count[row.end]-totals[active].count[row.first]}
-  {@const open=expanded.has(key)}
+  {@const open=row===current.root ? !view.expanded.has(key) : view.expanded.has(key)}
   {@const leaf=row.children.length ? null : current.leaves[row.first]}
+  {@const assigned=leaf && view.overrides.get(leaf.key)}
   <li><div class="node" class:inspected={leaf && inspected===leaf.part}>
     <input type="checkbox" aria-label={row.name} checked={selected===row.end-row.first} indeterminate={selected>0&&selected<row.end-row.first} onchange={e=>toggle(row,e.currentTarget.checked)}/>
     <div class="node-name" style:padding-left={Math.min(depth,5)*0.45+'rem'}>
       {#if row.children.length}<button class="twisty" aria-label={(open?'Zwiń ':'Rozwiń ')+row.name} aria-expanded={open} onclick={()=>disclose(key)}><ChevronRight size={16} style={open?'transform:rotate(90deg)':''}/></button>{/if}
-      <span>{row.name+(leaf && current.repeated.has(row.name)?' · nr '+(leaf.part+1):'')}</span>
+      <span>{row.name+(row.bundle?' · '+(selected===row.end-row.first?'':selected+'/')+(row.end-row.first)+' szt.':leaf && current.repeated.has(row.name)?' · nr '+(leaf.part+1):'')}{#if assigned}<span class="material-value">{assigned.name} · {format.format(assigned.density)} kg/m³</span>{/if}</span>
     </div>
-    <small>{format.format(row.children.length ? totals[active].kg[row.end]-totals[active].kg[row.first] : current.leaves[row.first].kg)} kg</small>
+    {#if leaf || row.bundle}<button class="edit-material" disabled={!(base.density>0)} title={base.density>0?'Zmień materiał lub gęstość':'Brak gęstości bazowej w tym wyniku'} aria-label={'Materiał '+row.name+(leaf?' · nr '+(leaf.part+1):' · grupa')} onclick={()=>edit(row)}><Pencil size={14}/></button>{:else}<span></span>{/if}
+    <small>{format.format(row.children.length ? totals[active].kg[row.end]-totals[active].kg[row.first] : massKg(current.leaves[row.first],base.density,view.overrides))} kg</small>
     {#if leaf && canInspect}<button class="eye" title={'Pokaż osobno w 3D · '+row.name+' · nr '+(leaf.part+1)} aria-label={'Pokaż w 3D '+row.name+' · nr '+(leaf.part+1)} aria-pressed={inspected===leaf.part} onclick={()=>inspect(leaf.part)}><Eye size={16}/></button>{:else if canInspect}<span class="eye-space"></span>{/if}
   </div>
   {#if row.children.length && open}
@@ -94,17 +126,27 @@
 <section class="panel mass-work" aria-label="Wybór części do obliczenia masy">
   <header><div><h2>Wybrane części we wszystkich plikach</h2><strong>{format.format(totalKg)} kg</strong><span> · Wybrane bryły: {totalCount}</span></div>
     {#if models.length>1}<div><h2>Wybrane części w bieżącym modelu</h2><strong>{format.format(totals[active].kg.at(-1)??0)} kg</strong></div>{/if}
-    <div class="actions"><details class="mass-export"><summary>Eksportuj</summary><button onclick={onreport}>Otwórz pełne zestawienie HTML</button><button onclick={saveCsv}>Eksport wyboru CSV</button></details><button disabled={!excluded.size} onclick={()=>excluded=new Set()}>Zaznacz wszystkie</button></div></header>
-  {#if models.length>1}<label class="picker">Model <select bind:value={active}>{#each models as m,i}<option value={i}>{i+1}. {m.name}</option>{/each}</select></label>{/if}
+    <div class="actions"><button onclick={onreport}>Raport bazowy HTML</button><button onclick={saveCsv}>Eksport wyboru CSV</button><button disabled={!excluded.size} onclick={()=>excluded=new Set()}>Zaznacz wszystkie</button></div></header>
+  {#if models.length>1}<label class="picker">Model <select bind:value={view.active}>{#each models as m,i}<option value={i}>{i+1}. {m.name}</option>{/each}</select></label>{/if}
   <div class="mass-grid">
     <section class="tree-pane">
       <div class="pane-title"><Layers size={17}/><h3>Części złożenia</h3></div>
-      <div class="tree"><div class="columns"><span>Wliczaj</span><span>Część</span><span>Masa</span><span>{canInspect?'Podgląd':''}</span></div><ul>{@render branch(current.root)}</ul></div>
+      <label class="group-parts"><input type="checkbox" bind:checked={view.grouped} onchange={()=>editing=null}/>Grupuj powtarzające się części</label>
+      {#if editing}
+      <form class="material-editor" onsubmit={e=>{e.preventDefault();applyMaterial()}}>
+        <strong>{editing.name} · {editing.end-editing.first} szt.</strong>
+        <label>Materiał <select value={materials.some(m=>m.name===materialName&&m.density===density)?materialName:''} onchange={e=>{
+          const m=materials.find(m=>m.name===e.currentTarget.value);materialName=m?.name||'Własny';if(m)density=m.density;
+        }}><option value="">Własny</option>{#each materials as m}<option value={m.name}>{m.name}</option>{/each}</select></label>
+        <label>Gęstość [kg/m³] <input type="number" step="any" min="0.000001" max="25000" required bind:value={density} oninput={()=>materialName='Własny'}/></label>
+        <div class="actions"><button class="primary" type="submit">Zastosuj</button><button type="button" onclick={()=>applyMaterial(true)}>Przywróć bazowy</button><button type="button" onclick={()=>editing=null}>Anuluj</button></div>
+      </form>{/if}
+      <div class="tree"><div class="columns"><span>Wliczaj</span><span>Część</span><span title="Materiał i gęstość">Mat.</span><span>Masa</span><span>{canInspect?'Podgląd':''}</span></div><ul>{@render branch(current.root)}</ul></div>
     </section>
     {#if url}
       <section class="scene" bind:this={scene} class:maximized>
-        <div class="pane-title"><Box size={17}/><h3 class="part-caption">{inspected===null ? models[active].name : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</h3>
-          <button class="restore" disabled={inspected===null} onclick={()=>inspect(null)}>Wróć do złożenia</button></div>
+        <div class="pane-title"><Box size={17}/><h3 class="part-caption">{inspected===null ? models[active].name+(whole?' · całe złożenie':'') : (current.names.get(inspected) ?? 'Część')+' · nr '+(inspected+1)}</h3>
+          <button class="restore" disabled={!ready} onclick={()=>assembly(true)}>Pokaż całe złożenie</button>{#if whole && excluded.size}<button onclick={()=>assembly(false)}>Tylko wliczane</button>{/if}</div>
         <div class="camera-tools">
           {#if compact}<details><summary>Widok</summary><div>
             {#each [['iso','Izometria'],['front','Przód'],['top','Góra'],['right','Bok'],['fitVisible','Dopasuj widoczne']] as [value,label]}
@@ -137,10 +179,11 @@
   iframe{display:block;width:100%;height:clamp(280px,48vh,460px);border:0;background:#111921}
   ul{list-style:none;padding:0;margin:0}ul ul{margin:0;padding:0}
   .node{min-height:34px;padding:.1rem .25rem;border-radius:4px}.node:hover{background:var(--hover)}.node.inspected{background:var(--soft);box-shadow:inset 2px 0 var(--accent)}
-  .mass-work header{flex-wrap:wrap}.mass-export summary{cursor:pointer;padding:.5rem;border:1px solid var(--line);border-radius:7px}.mass-export[open] button{margin:.35rem .25rem 0 0}
+  .mass-work header{flex-wrap:wrap}.group-parts,.material-editor{padding:.55rem .7rem}.group-parts{display:flex;align-items:center;gap:.45rem}.group-parts input{width:auto}.material-editor{display:grid;gap:.4rem;background:var(--raised)}.material-editor label{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:.35rem}.material-editor input,.material-editor select{min-width:0;width:100%}.edit-material{padding:3px;min-height:26px}
 
-  .node,.columns{display:grid;grid-template-columns:3rem minmax(0,1fr) max-content 3.5rem;gap:.3rem;align-items:center}
+  .node,.columns{display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2rem max-content 3rem;gap:.3rem;align-items:center}
   .columns{position:sticky;top:0;background:var(--raised);font-size:.78rem;padding:.4rem .25rem;border-bottom:1px solid var(--line)}
+  .material-value{display:block;color:var(--muted);font-size:.77rem}
   .node-name{display:flex;align-items:center;gap:.25rem;overflow-wrap:anywhere;min-width:0}
   .node input,.node .eye{justify-self:center}
   .camera-tools,.camera-tools details div{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}

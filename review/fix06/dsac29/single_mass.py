@@ -9,10 +9,11 @@ from .report import _bill, write_csv, geometry_groups
 CSV_HEADERS = ['Nazwa części', 'Ilość', 'Objętość jednej sztuki [mm³]',
                'Masa jednej sztuki [kg]', 'Masa łączna [kg]', 'Ścieżka w złożeniu']
 
-def mass_tree(solids, density):
+def mass_tree(solids, density, groups=()):
     """Emit branches in STEP order, preserving distinct occurrence labels."""
     roots = []
     branches = {}
+    group_by_part = {part: group for group, parts in enumerate(groups) for part in parts}
     for index, solid in enumerate(solids):
         children = roots
         path = ()
@@ -23,7 +24,10 @@ def mass_tree(solids, density):
                 children.append(branch)
                 branches[path] = branch['children']
             children = branches[path]
-        children.append({'name': solid.name, 'part': index, 'kg': solid.volume * density * 1e-9})
+        leaf = {'name': solid.name, 'part': index, 'kg': solid.volume * density * 1e-9}
+        if index in group_by_part:
+            leaf['group'] = group_by_part[index]
+        children.append(leaf)
     return roots
 
 
@@ -81,7 +85,7 @@ table{{width:100%;border-collapse:collapse}}th,td{{border-bottom:1px solid #3442
     (folder/'RAPORT_MASY.html').write_text(page, encoding='utf-8')
     if progress: progress(f'Gotowe: {len(solids)} brył, {len(rows)} pozycji, {total:.3f} kg')
     if selection is not None:
-        selection['nodes'] = mass_tree(solids, density)
+        selection['nodes'] = mass_tree(solids, density, groups)
         if preview_path is not None:
             from .preview3d import create_preview
             from .compare import Record
