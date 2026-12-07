@@ -1,0 +1,58 @@
+name: Share exact FormaTranslate v0.17.0 Windows candidate via Gofile
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/transfer-formatranslate-v0.17.0-gofile.yml'
+permissions:
+  contents: read
+jobs:
+  share:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Download and verify official FormaTranslate release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outgoing
+          DEST="outgoing/FormaTranslate-0.17.0-windows-x86_64-candidate.zip"
+          curl -fLsS --retry 3 --retry-delay 4 --connect-timeout 35 --max-time 1200 \
+            "https://github.com/grebocheck/FormaTranslate/releases/download/v0.17.0/FormaTranslate-0.17.0-windows-x86_64-candidate.zip" -o "$DEST"
+          echo "1bd6bee6b39987e4b8c94454f83b572c2c26f8566381ea9ad647328c426c5ec7  $DEST" | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          dest=Path("outgoing/FormaTranslate-0.17.0-windows-x86_64-candidate.zip")
+          assert dest.stat().st_size == 1614075915, "GitHub release size mismatch"
+          with ZipFile(dest) as z:
+              files=[i for i in z.infolist() if not i.is_dir()]
+              assert files, "Empty ZIP"
+              print("Archive entries:", len(files))
+              assert z.testzip() is None, "ZIP CRC verification failed"
+          print("Verified original FormaTranslate ZIP; SHA256, size and ZIP CRC OK")
+          PY
+      - name: Upload verified release to Gofile
+        shell: bash
+        timeout-minutes: 32
+        run: |
+          set -euo pipefail
+          curl --fail-with-body -sSL --retry 2 --retry-delay 4 \
+            --connect-timeout 40 --max-time 1700 \
+            -X POST "https://upload.gofile.io/uploadfile" \
+            -F "file=@outgoing/FormaTranslate-0.17.0-windows-x86_64-candidate.zip" \
+            -o upload-response.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("upload-response.json").read_text())
+          assert data.get("status")=="ok", f"Gofile status: {data.get('status')}"
+          row=data["data"]
+          url=row.get("downloadPage")
+          assert url and url.startswith("https://gofile.io/d/"), "Missing Gofile share URL"
+          assert row.get("size")==1614075915, "Uploaded size mismatch"
+          print("Gofile download page:", url)
+          print("File bytes:", row["size"])
+          Path("/tmp/share-url.txt").write_text(url+"\n")
+          PY
+          echo "Gofile download: $(cat /tmp/share-url.txt)" >> "$GITHUB_STEP_SUMMARY"
