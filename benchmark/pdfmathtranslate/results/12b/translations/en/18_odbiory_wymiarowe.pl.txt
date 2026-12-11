@@ -1,0 +1,3 @@
+Zmierz przekątną ramy z odciążonym zespołem.
+Różnica między dwiema przekątnymi nie może przekraczać 4 mm.
+Jeśli tolerancja zostanie przekroczona, oznacz część i powiadom kontrolę jakości.

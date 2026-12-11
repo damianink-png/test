@@ -1,0 +1,3 @@
+Pozostawić naddatek na obróbkę skrawaniem na powierzchni podparcia.
+Powierzchnię podparcia obrobić po spawaniu.
+Chropowatość powierzchni tej powierzchni nie może przekroczyć Ra 3,2 µm.

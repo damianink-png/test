@@ -1,0 +1,3 @@
+Cynkowanie ogniowe musi spełniać wymagania EN ISO 1461.
+Należy zachować otwartość otworów wentylacyjnych i otworów odpływowych podczas galwanizacji.
+Powierzchnie gwintów należy chronić tylko w miejscach oznaczonych na rysunku.

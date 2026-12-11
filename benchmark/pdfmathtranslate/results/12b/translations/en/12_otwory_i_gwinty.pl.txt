@@ -1,0 +1,3 @@
+Wywiercić otwór przelotowy o średnicy 18 mm.
+Głębokość otworu nieprzelotowego ma wynosić 12 mm, mierzona od powierzchni A.
+Sprawdzić gwint M16×2 sprawdzianem przechodni i nieprzechodni.

@@ -1,0 +1,3 @@
+Zmierz przekątną ramy w niezacofanej konstrukcji.
+Różnica między obiema przekątnymi nie może przekraczać 4 mm.
+W przypadku przekroczenia tolerancji, oznacz część i poinformuj zapewnienie jakości.

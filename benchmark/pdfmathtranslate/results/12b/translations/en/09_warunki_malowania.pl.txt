@@ -1,0 +1,3 @@
+Zmierz punkt rosy przed nałożeniem płaszcza.
+Substrat powinien mieć temperaturę co najmniej 3 °C powyżej punktu rosy.
+Wstrzymaj nanoszenie płaszcza, gdy wilgotność względna przekroczy 85 %.

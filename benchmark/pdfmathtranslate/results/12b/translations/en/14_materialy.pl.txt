@@ -1,0 +1,3 @@
+Należy użyć stali o klasie S355J2 na ściany boczne i S355JR na wzmocnienia.
+Każda płyta musi być identyfikowalna do swojego numeru wytopu.
+Dołączyć świadectwo odbioru 3.1 zgodnie z EN 10204.

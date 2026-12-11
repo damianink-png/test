@@ -1,0 +1,3 @@
+Wyrównaj krawędzie uszkodzonego płaszcza przed naprawą.
+Nie nakładaj naprawczego płaszcza na goły stal, dopóki stal nie zostanie przygotowana.
+Zapisz numer partii i temperaturę otoczenia w momencie aplikacji.

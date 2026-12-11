@@ -1,0 +1,3 @@
+Wykonaj spawanie styku pasa metodą czołowego spawania pełnej penetracji.
+Wykonaj podspawanie w grani przed spawaniem od strony przeciwnej.
+Odstęp w grani wynosi 3 ± 1 mm.

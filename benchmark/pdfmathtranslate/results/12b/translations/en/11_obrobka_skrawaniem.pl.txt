@@ -1,0 +1,3 @@
+Należy pozostawić naddatek na obróbkę skrawaniem na powierzchni podłożenia.
+Należy wykonać obróbkę skrawaniem powierzchni podłożenia po spawaniu, a nie przed spawaniem.
+Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.

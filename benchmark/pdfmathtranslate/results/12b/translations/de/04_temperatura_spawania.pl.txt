@@ -1,0 +1,3 @@
+Należy zmierzyć temperaturę podgrzewania wstępnego materiału podstawowego w pobliżu obszaru łączenia.
+Temperatura międzyściegowa nie może przekroczyć 180 °C.
+Należy zarejestrować wartości pomiarowe w protokóle spawania przed wznowieniem prac.

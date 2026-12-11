@@ -1,0 +1,3 @@
+Zmierz temperaturę podgrzewania wstępnego na materiale podstawowym w pobliżu złącza.
+Temperatura międzyściegowa nie może przekraczać 180 °C.
+Zapisz pomiary w dzienniku spawania przed wznowieniem pracy.

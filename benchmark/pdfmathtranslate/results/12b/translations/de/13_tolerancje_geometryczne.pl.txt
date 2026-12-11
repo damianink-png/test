@@ -1,0 +1,3 @@
+Sprawdzić płaskość płyty podstawowej po wyżarzaniu odprężającym.
+Zmierzyć kąt prosty względem punktu odniesienia B.
+Odchylenie kąta powyżej 0,3° jest niedozwolone.

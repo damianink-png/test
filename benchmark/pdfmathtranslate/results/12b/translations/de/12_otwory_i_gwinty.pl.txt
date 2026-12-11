@@ -1,0 +1,3 @@
+Wykonaj otwór przelotowy o średnicy 18 mm.
+Głębokość otworu nieprzelotowego, mierzona od powierzchni A, musi wynosić 12 mm.
+Sprawdź gwint M16×2 za pomocą sprawdzianu trzpieniowego przechodni i nieprzechodni.

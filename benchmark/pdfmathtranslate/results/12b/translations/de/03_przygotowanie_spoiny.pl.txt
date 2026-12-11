@@ -1,0 +1,3 @@
+Usunąć łączenia punktowe, które nie wchodzą w skład ostatecznej spoina.
+Przed montażem sprawdzić kąt ścięcia na obu blachach.
+Utrzymywać powierzchnie łączące wolne od oleju i wilgoci.
