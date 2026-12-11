@@ -1,0 +1,7 @@
+﻿Język;Termin;Sugerowany odpowiednik;Różne dokumenty;Trafienia po zmianie;Regresje;Status
+en;base metal;materiał rodzimy;2;2;0;do weryfikacji
+en;heat input;energia wprowadzona do złącza;1;1;0;za mało dowodów
+en;primer;powłoka gruntująca;2;1;0;za mało dowodów
+en;topcoat;powłoka nawierzchniowa;1;1;0;za mało dowodów
+en;weld discontinuity;nieciągłość spoiny;2;1;0;za mało dowodów
+en;batch number;numer partii;1;0;0;za mało dowodów

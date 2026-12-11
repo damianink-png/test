@@ -1,0 +1,103 @@
+{
+  "scheduled": 2807,
+  "reported": 2807,
+  "missing": 0,
+  "status": {
+    "read-only": 355,
+    "read-error": 177,
+    "translated-sample": 883,
+    "download-error": 74,
+    "structure-only": 1297,
+    "xlsx-roundtrip-error": 21
+  },
+  "formats": {
+    "csv": {
+      "read-only": 24,
+      "translated-sample": 23,
+      "structure-only": 1
+    },
+    "xlsx": {
+      "read-error": 108,
+      "structure-only": 483,
+      "xlsx-roundtrip-error": 21,
+      "translated-sample": 176,
+      "read-only": 70
+    },
+    "pdf": {
+      "translated-sample": 397,
+      "download-error": 70,
+      "structure-only": 422,
+      "read-error": 8,
+      "read-only": 102
+    },
+    "fcmat": {
+      "translated-sample": 118,
+      "read-only": 86,
+      "download-error": 4
+    },
+    "xls": {
+      "translated-sample": 164,
+      "structure-only": 384,
+      "read-only": 70,
+      "read-error": 60
+    },
+    "xlsm": {
+      "translated-sample": 5,
+      "structure-only": 7,
+      "read-only": 3,
+      "read-error": 1
+    }
+  },
+  "families": {
+    "bom": {
+      "read-only": 23,
+      "read-error": 71,
+      "translated-sample": 20
+    },
+    "coating": {
+      "translated-sample": 15,
+      "download-error": 1
+    },
+    "industrial_requirements": {
+      "download-error": 65,
+      "translated-sample": 159
+    },
+    "materials": {
+      "translated-sample": 130,
+      "read-only": 86,
+      "download-error": 4
+    },
+    "pdf-fixture": {
+      "structure-only": 422,
+      "translated-sample": 164,
+      "read-error": 8,
+      "read-only": 102
+    },
+    "spreadsheet-fixture": {
+      "structure-only": 875,
+      "xlsx-roundtrip-error": 21,
+      "translated-sample": 348,
+      "read-only": 144,
+      "read-error": 98
+    },
+    "steel_requirements": {
+      "translated-sample": 24,
+      "download-error": 1
+    },
+    "welding": {
+      "translated-sample": 23,
+      "download-error": 3
+    }
+  },
+  "checks": {
+    "translations": 904,
+    "base_numbers": 1494,
+    "base_numbers_kept": 1321,
+    "base_standard_codes": 38,
+    "base_standard_codes_kept": 38,
+    "excel_roundtrip": 166,
+    "excel_formula_signature_equal": 166,
+    "excel_text_rewritten": 166,
+    "parallel_glossary_comparisons": 7
+  }
+}
