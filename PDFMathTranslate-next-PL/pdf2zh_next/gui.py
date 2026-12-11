@@ -10,7 +10,10 @@ import uuid
 import zipfile
 from enum import Enum
 from pathlib import Path
+from pathlib import PureWindowsPath
 from string import Template
+from urllib.parse import unquote
+from urllib.parse import urlsplit
 
 import chardet
 import gradio as gr
@@ -34,6 +37,8 @@ from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_METADAT
 from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_METADATA_MAP
 from pdf2zh_next.const import DEFAULT_CONFIG_DIR
 from pdf2zh_next.const import DEFAULT_CONFIG_FILE
+from pdf2zh_next.document_formats import PDF_EXTENSION
+from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
 from pdf2zh_next.high_level import TranslationError
 from pdf2zh_next.high_level import do_translate_async_stream
 from pdf2zh_next.i18n import LANGUAGES
@@ -375,8 +380,14 @@ def download_with_limit(url: str, save_path: str, size_limit: int = None) -> str
             un_used, params = cgi.parse_header(content)
             filename = params["filename"]
         except Exception:  # filename from url
-            filename = Path(url).name
-        filename = Path(filename).stem + ".pdf"
+            filename = unquote(urlsplit(response.url).path)
+        filename = PureWindowsPath(filename).name
+        if response.headers.get("Content-Type", "").partition(";")[0] == "application/pdf":
+            filename = f"{Path(filename).stem or 'document'}.pdf"
+        elif not Path(filename).suffix:
+            filename = f"{filename or 'document'}.pdf"
+        if Path(filename).suffix.lower() not in SUPPORTED_EXTENSIONS:
+            raise gr.Error(_("Unsupported document format: {extension}", extension=Path(filename).suffix))
         save_path = Path(save_path).resolve()
 
         # Use a unique destination path to avoid overwriting existing files
@@ -424,7 +435,9 @@ def _prepare_input_file(
 
             for f_in in inputs:
                 # Gradio provides file paths as NamedString or str in temp
-                src_path = Path(f_in.name if hasattr(f_in, "name") else f_in)
+                src_path = Path(f_in if isinstance(f_in, str | Path) else f_in.name)
+                if src_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+                    raise gr.Error(_("Unsupported document format: {extension}", extension=src_path.suffix))
                 # Use original filename without UUID prefix as requested, but avoid collisions
                 dest_name = src_path.name
                 dest_path = _get_unique_dest_path(output_dir, dest_name)
@@ -1087,7 +1100,10 @@ async def _run_translation_task(
     try:
         settings.basic.input_files = set()
         async for event in do_translate_async_stream(settings, file_path):
-            if event["type"] in (
+            if event["type"] == "document_progress":
+                done, total = event["completed"], event["total"]
+                progress(done / total, desc=task_prefix + _("Translating text ({done}/{total})", done=done, total=total))
+            elif event["type"] in (
                 "progress_start",
                 "progress_update",
                 "progress_end",
@@ -1105,6 +1121,10 @@ async def _run_translation_task(
                 logger.info(f"Progress: {progress_value}, {full_desc}")
                 progress(progress_value, desc=full_desc)
             elif event["type"] == "finish":
+                if "document_result" in event:
+                    mono_path = event["document_result"].translated_path
+                    token_usage = event.get("token_usage")
+                    break
                 # Extract result paths
                 result = event["translate_result"]
                 mono_path = result.mono_pdf_path
@@ -1174,7 +1194,7 @@ async def translate_files(
     progress=None,
 ):
     """
-    This function translates PDF files and yields updates incrementally.
+    Translate supported files and yield updates incrementally.
     """
     # Ensure there is a progress object
     if progress is None:
@@ -1234,7 +1254,7 @@ async def translate_files(
 
         return (
             current_res["mono"],
-            preview_path,
+            _pdf_preview_path(preview_path),
             current_res["dual"],
             current_res["glossary"],
             gr.update(visible=bool(current_res["mono"])),
@@ -1570,13 +1590,17 @@ def update_preview(selected_label, state):
 
     return (
         mono_path,  # Download Mono Button Value
-        preview_path,  # PDF Preview Value (Critical Fix: Always return this if found)
+        _pdf_preview_path(preview_path),
         dual_path,  # Download Dual Button Value
         glossary_path,  # Download Glossary Button Value
         gr.update(visible=bool(mono_path)),  # Mono Button Visibility
         gr.update(visible=bool(dual_path)),  # Dual Button Visibility
         gr.update(visible=bool(glossary_path)),  # Glossary Button Visibility
     )
+
+
+def _pdf_preview_path(path):
+    return path if path and Path(path).suffix.lower() == PDF_EXTENSION else None
 
 
 def on_file_upload(files, state):
@@ -2446,9 +2470,12 @@ with gr.Blocks(
                                 value="File",
                             )
                             file_input = gr.File(
-                                label=_("File(s)"),
+                                label=_("PDF, Excel, Word, PowerPoint, CSV or TXT"),
                                 file_count="multiple",
-                                file_types=[".pdf", ".PDF"],
+                                file_types=[
+                                    *SUPPORTED_EXTENSIONS,
+                                    *(suffix.upper() for suffix in SUPPORTED_EXTENSIONS),
+                                ],
                                 type="filepath",
                                 elem_classes=["input-file"],
                             )

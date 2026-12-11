@@ -1,0 +1,234 @@
+import csv
+import json
+from threading import Event
+from zipfile import ZipFile
+
+import pytest
+from lxml import etree
+from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.config.model import TranslationSettings
+from pdf2zh_next.config.translate_engine_model import OpenAISettings
+from pdf2zh_next.document_formats import translate_document_text
+from pdf2zh_next.document_translation import translate_document
+from pdf2zh_next.high_level import _get_glossaries
+from pdf2zh_next.high_level import _get_system_prompt
+
+XLS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+DRAW = "http://schemas.openxmlformats.org/drawingml/2006/main"
+PPT = "http://schemas.openxmlformats.org/presentationml/2006/main"
+OPC = "http://schemas.openxmlformats.org/package/2006/content-types"
+
+
+def _office_file(path, parts):
+    """Build the OPC parts read by the translator."""
+    overrides = "".join(
+        f'<Override PartName="/{part}" ContentType="{content_type}"/>'
+        for part, _, content_type in parts
+        if content_type
+    )
+    with ZipFile(path, "w") as archive:
+        archive.writestr(
+            "[Content_Types].xml", f'<Types xmlns="{OPC}">{overrides}</Types>'
+        )
+        for part, contents, _ in parts:
+            archive.writestr(part, contents)
+
+
+def _translated(values):
+    outputs = {
+        "Kehlnaht": "spoina pachwinowa",
+        "Durchgangsbohrung": "otwór przelotowy",
+        "Prüfbericht": "protokół badania",
+        "Stückliste": "wykaz części",
+        "Text": "=1+1",
+    }
+    return {
+        text: text[: len(text) - len(text.lstrip())]
+        + outputs[text.strip()]
+        + text[len(text.rstrip()) :]
+        for text in values
+        if text.strip() in outputs
+    }
+
+
+@pytest.mark.parametrize("suffix", [".xlsx", ".xlsm"])
+def test_excel_preserves_formulas_styles_and_package_parts(tmp_path, suffix):
+    source = tmp_path / f"Input{suffix}"
+    destination = tmp_path / f"Output{suffix}"
+    macro = suffix == ".xlsm"
+    sheet = (
+        f'<worksheet xmlns="{XLS}"><sheetData><row r="1">'
+        '<c r="A1" s="1" t="s"><v>0</v></c>'
+        '<c r="B1" s="2"><v>20</v></c>'
+        '<c r="C1" s="2"><f>B1*2</f><v>40</v></c>'
+        '<c r="D1" t="inlineStr"><is><t>Durchgangsbohrung</t></is></c>'
+        '<c r="E1" t="str"><f>&quot;Kehlnaht&quot;</f><v>Kehlnaht</v></c>'
+        '</row></sheetData><mergeCells><mergeCell ref="A2:D2"/></mergeCells></worksheet>'
+    )
+    strings = (
+        f'<sst xmlns="{XLS}"><si><r><rPr><b/></rPr><t>Kehl</t></r>'
+        "<r><rPr><b/></rPr><t>naht</t></r></si></sst>"
+    )
+    parts = [
+        (
+            "xl/workbook.xml",
+            b"<workbook />",
+            "application/vnd.ms-excel.sheet.macroEnabled.main+xml"
+            if macro
+            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            sheet,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml",
+        ),
+        (
+            "xl/sharedStrings.xml",
+            strings,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml",
+        ),
+        ("xl/styles.xml", b"<styles />", None),
+    ]
+    if macro:
+        parts.append(("xl/vbaProject.bin", b"unexecuted-vba-test-fixture", None))
+    _office_file(source, parts)
+    before = source.read_bytes()
+
+    translate_document_text(source, destination, _translated)
+
+    assert source.read_bytes() == before
+    ns = {"s": XLS}
+    with ZipFile(destination) as archive:
+        assert archive.read("xl/styles.xml") == b"<styles />"
+        if macro:
+            assert archive.read("xl/vbaProject.bin") == b"unexecuted-vba-test-fixture"
+        result = etree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+        assert result.findtext(".//s:c[@r='C1']/s:f", namespaces=ns) == "B1*2"
+        assert result.findtext(".//s:c[@r='B1']/s:v", namespaces=ns) == "20"
+        assert result.findtext(".//s:c[@r='E1']/s:v", namespaces=ns) == "Kehlnaht"
+        assert result.find(".//s:c[@r='A1']", ns).get("s") == "1"
+        assert (
+            result.findtext(".//s:c[@r='D1']/s:is/s:t", namespaces=ns)
+            == "otwór przelotowy"
+        )
+        shared = etree.fromstring(archive.read("xl/sharedStrings.xml"))
+        assert shared.findtext(".//s:t", namespaces=ns) == "spoina pachwinowa"
+        assert len(shared.findall(".//s:b", ns)) == 2
+
+
+def test_word_and_powerpoint_retain_fields_and_style(tmp_path):
+    docx = tmp_path / "Report.docx"
+    docx_out = tmp_path / "Report.pl.docx"
+    document = (
+        f'<w:document xmlns:w="{WORD}"><w:body><w:p>'
+        "<w:r><w:rPr><w:b/></w:rPr><w:t>Prüf</w:t></w:r>"
+        "<w:r><w:rPr><w:b/></w:rPr><w:t>bericht</w:t></w:r>"
+        '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+        "<w:r><w:instrText>PAGE</w:instrText></w:r>"
+        '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+        "<w:r><w:t>Kehlnaht</w:t></w:r>"
+        '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:body></w:document>'
+    )
+    _office_file(
+        docx,
+        [
+            (
+                "word/document.xml",
+                document,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+            )
+        ],
+    )
+    translate_document_text(docx, docx_out, _translated)
+    with ZipFile(docx_out) as archive:
+        root = etree.fromstring(archive.read("word/document.xml"))
+        ns = {"w": WORD}
+        assert root.findtext(".//w:t", namespaces=ns) == "protokół badania"
+        assert root.findtext(".//w:instrText", namespaces=ns) == "PAGE"
+        assert root.findall(".//w:t", ns)[-1].text == "Kehlnaht"
+        assert len(root.findall(".//w:b", ns)) == 2
+
+    pptx = tmp_path / "Slides.pptx"
+    pptx_out = tmp_path / "Slides.pl.pptx"
+    slide = (
+        f'<p:sld xmlns:p="{PPT}" xmlns:a="{DRAW}"><a:p>'
+        '<a:r><a:rPr b="1"/><a:t>Stückliste</a:t></a:r>'
+        '<a:fld type="slidenum"><a:t>1</a:t></a:fld></a:p></p:sld>'
+    )
+    _office_file(
+        pptx,
+        [
+            (
+                "ppt/presentation.xml",
+                b"<presentation />",
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+            ),
+            (
+                "ppt/slides/slide1.xml",
+                slide,
+                "application/vnd.openxmlformats-officedocument.presentationml.slide+xml",
+            ),
+        ],
+    )
+    translate_document_text(pptx, pptx_out, _translated)
+    with ZipFile(pptx_out) as archive:
+        root = etree.fromstring(archive.read("ppt/slides/slide1.xml"))
+        ns = {"a": DRAW}
+        assert root.findtext(".//a:r/a:t", namespaces=ns) == "wykaz części"
+        assert root.find(".//a:rPr", ns).get("b") == "1"
+        assert root.findtext(".//a:fld/a:t", namespaces=ns) == "1"
+
+
+def test_csv_and_txt_preserve_layout_and_keep_formulas(tmp_path):
+    source = tmp_path / "items.csv"
+    output = tmp_path / "items.pl.csv"
+    source.write_bytes('Kehlnaht;=2+2;12,5\r\n"Stückliste";Text;"a;b"\r\n'.encode())
+    translate_document_text(source, output, _translated)
+    with output.open(encoding="utf-8-sig", newline="") as stream:
+        assert list(csv.reader(stream, delimiter=";")) == [
+            ["spoina pachwinowa", "=2+2", "12,5"],
+            ["wykaz części", "'=1+1", "a;b"],
+        ]
+
+    source = tmp_path / "notes.txt"
+    output = tmp_path / "notes.pl.txt"
+    source.write_bytes("  Prüfbericht\r\n\r\nKehlnaht\n12,5".encode("utf-16"))
+    translate_document_text(source, output, _translated)
+    assert (
+        output.read_bytes()
+        == "  protokół badania\r\n\r\nspoina pachwinowa\n12,5".encode()
+    )
+
+
+def test_editable_files_use_the_matching_builtin_glossary(tmp_path):
+    settings = SettingsModel(
+        translation=TranslationSettings(lang_in="de", output=str(tmp_path)),
+        translate_engine_settings=OpenAISettings(openai_api_key="test-key"),
+    )
+    source = tmp_path / "notes.txt"
+    source.write_text("Kehlnaht\nKehlnaht\n12,5 mm\nS355JR", encoding="utf-8")
+    calls = []
+
+    class Model:
+        def llm_translate(self, prompt, rate_limit_params):
+            calls.append(prompt)
+            assert "spoina pachwinowa" in prompt
+            rows = json.loads(prompt.split("Input entries:\n", 1)[1])
+            assert rows == [{"id": 0, "text": "Kehlnaht"}]
+            return '{"translations":[{"id":0,"text":"spoina pachwinowa"}]}'
+
+    result = translate_document(
+        source,
+        settings=settings,
+        translator=Model(),
+        llm=True,
+        glossaries=_get_glossaries(settings),
+        style_prompt=_get_system_prompt(settings),
+        progress=lambda *_: None,
+        cancel=Event(),
+    )
+    assert result.translated_path.read_text(encoding="utf-8") == (
+        "spoina pachwinowa\nspoina pachwinowa\n12,5 mm\nS355JR"
+    )
+    assert len(calls) == 1

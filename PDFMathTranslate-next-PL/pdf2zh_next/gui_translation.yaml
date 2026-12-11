@@ -707,7 +707,7 @@ pl:
   '## File': '## Plik'
   '## File(s)': '## Pliki'
   '## PDF Output Options': '## Opcje wyjściowego PDF'
-  '## Preview': '## Podgląd'
+  '## Preview': '## Podgląd PDF'
   '## Processing...': '## Przetwarzanie…'
   '## Translated': '## Przetłumaczone pliki'
   '## Translation Options': '## Opcje tłumaczenia'
@@ -774,9 +774,9 @@ pl:
   Download All (ZIP): Pobierz wszystko (ZIP)
   Download All Dual (ZIP): Pobierz wersje dwujęzyczne (ZIP)
   Download All Glossaries (ZIP): Pobierz wszystkie słowniki (ZIP)
-  Download All Mono (ZIP): Pobierz wersje jednojęzyczne (ZIP)
+  Download All Mono (ZIP): Pobierz przetłumaczone pliki (ZIP)
   Download Translation (Dual): Pobierz wersję dwujęzyczną
-  Download Translation (Mono): Pobierz wersję jednojęzyczną
+  Download Translation (Mono): Pobierz tłumaczenie
   Download automatically extracted glossary: Pobierz słownik wykrytych terminów
   Dutch: Niderlandzki
   Effective only when a page range is specified.: Działa po podaniu zakresu stron.
@@ -830,8 +830,9 @@ pl:
   ModelScope model to use: Model ModelScope
   'Most API providers provide this parameter, such as OpenAI GPT-4: 500 RPM': Większość dostawców API podaje limit żądań na minutę (RPM).
   No Watermark: Bez znaku wodnego
-  No file input provided: Dodaj plik PDF.
-  No link input provided: Podaj link do pliku PDF.
+  No file input provided: Dodaj plik do tłumaczenia.
+  No link input provided: Podaj link do pliku.
+  'PDF, Excel, Word, PowerPoint, CSV or TXT': PDF, Excel, Word, PowerPoint, CSV lub TXT
   Non-formula line IoU threshold: Próg IoU dla linii poza wzorami
   Number of requests sent per second: Liczba żądań wysyłanych na sekundę
   OCR workaround (experimental, will auto enable Skip scanned detection in backend): Eksperymentalne obejście OCR (pomija wykrywanie skanów)
@@ -913,6 +914,8 @@ pl:
   Traditional Chinese - Hong Kong: Chiński tradycyjny (Hongkong)
   Traditional Chinese - Taiwan: Chiński tradycyjny (Tajwan)
   Translate: Tłumacz
+  'Translating text ({done}/{total})': Tłumaczenie tekstu ({done}/{total})
+  'Unsupported document format: {extension}': 'Format {extension} jest nieobsługiwany. Pliki XLS zapisz w Excelu jako XLSX.'
   Translate from: Język źródłowy
   Translate table text (experimental): Tłumacz tekst w tabelach (eksperymentalnie)
   Translate to: Język docelowy

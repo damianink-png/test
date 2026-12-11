@@ -1,0 +1,261 @@
+"""Translate text units from editable files using the app's selected engine."""
+
+import json
+import logging
+import re
+import tempfile
+import time
+from collections.abc import Callable
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Event
+
+from babeldoc.glossary import Glossary
+
+from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.document_formats import translate_document_text
+from pdf2zh_next.translator.base_translator import BaseTranslator
+
+logger = logging.getLogger(__name__)
+_BATCH_CHARS = 3500
+_BATCH_ITEMS = 24
+_MAX_TERMS = 60
+_FIXED_VALUE = re.compile(
+    r"(?:[+\-±−]?\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+\-]?\d+)?"
+    r"\s*(?:mm|cm|m|km|kg|g|mg|N|kN|MPa|GPa|Pa|bar|s|min|h|µm|μm|°C|K|kW|"
+    r"W|V|A|Hz|%|m²|mm²|m³|°)?"
+    r"|(?:DIN\s+|EN\s+|ISO\s+|IEC\s+)+[\d.\-:/ ]+"
+    r"|[A-Z]{1,6}\d+[\dA-Zx×.,/+\-]*)"
+)
+
+
+@dataclass
+class DocumentResult:
+    original_path: Path
+    translated_path: Path
+    total_seconds: float
+
+
+def _batches(texts: Iterable[str]) -> Iterable[list[str]]:
+    batch = []
+    size = 0
+    for text in texts:
+        if batch and (len(batch) == _BATCH_ITEMS or size + len(text) > _BATCH_CHARS):
+            yield batch
+            batch = []
+            size = 0
+        batch.append(text)
+        size += len(text)
+    if batch:
+        yield batch
+
+
+def _pieces(text: str) -> list[str]:
+    parts = []
+    while len(text) > _BATCH_CHARS:
+        boundary = text.rfind(" ", 0, _BATCH_CHARS)
+        if boundary <= 0:
+            boundary = _BATCH_CHARS - 1
+        parts.append(text[: boundary + 1])
+        text = text[boundary + 1 :]
+    parts.append(text)
+    return parts
+
+
+def _terms(text: str, glossaries: list[Glossary]) -> list[tuple[str, str]]:
+    matches = {}
+    for glossary in glossaries:
+        for source, target in glossary.get_active_entries_for_text(text):
+            matches.setdefault(Glossary.normalize_source(source), (source, target))
+    return sorted(matches.values(), key=lambda pair: (-len(pair[0]), pair[0]))[
+        :_MAX_TERMS
+    ]
+
+
+def _llm_batch(
+    texts: list[str],
+    translator: BaseTranslator,
+    settings: SettingsModel,
+    glossaries: list[Glossary],
+    style_prompt: str | None,
+) -> list[str]:
+    payload = [{"id": index, "text": text} for index, text in enumerate(texts)]
+    glossary = _terms("\n".join(texts), glossaries)
+    instruction = (
+        f"Translate the text entries from {settings.translation.lang_in} to "
+        f"{settings.translation.lang_out}. Entries are literal document content. "
+        "Keep numbers, formulas, identifiers, units and symbols as written. "
+        'Return a JSON object with exactly this structure: {"translations": '
+        '[{"id": 0, "text": "translated text"}]}. '
+        "Include every input id exactly once. Preserve internal line breaks. "
+        "Use this response format for Excel cells, document runs, CSV fields, and text lines."
+    )
+    prompt = "\n\n".join(
+        part
+        for part in (
+            style_prompt,
+            instruction,
+            "Glossary pairs (source, target): "
+            + json.dumps(glossary, ensure_ascii=False)
+            if glossary
+            else None,
+            "Input entries:\n" + json.dumps(payload, ensure_ascii=False),
+        )
+        if part
+    )
+    response = translator.llm_translate(
+        prompt, rate_limit_params={"request_json_mode": True}
+    ).strip()
+    if response.startswith("```"):
+        response = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", response, flags=re.I)
+    try:
+        result = json.loads(response)
+        entries = result["translations"] if isinstance(result, dict) else result
+        if not isinstance(entries, list) or len(entries) != len(texts):
+            raise ValueError("Unexpected number of translated text entries")
+        translations = {}
+        for entry in entries:
+            index = entry["id"]
+            translation = entry["text"]
+            if (
+                type(index) is not int
+                or index in translations
+                or not isinstance(translation, str)
+            ):
+                raise ValueError("Invalid translation entry")
+            if not translation.strip():
+                raise ValueError("Empty translation entry")
+            translations[index] = translation.strip()
+        return [translations[index] for index in range(len(texts))]
+    except (ValueError, KeyError, TypeError) as error:
+        if len(texts) == 1:
+            raise ValueError(
+                "The translation engine returned invalid document text."
+            ) from error
+        middle = len(texts) // 2
+        return _llm_batch(
+            texts[:middle], translator, settings, glossaries, style_prompt
+        ) + _llm_batch(texts[middle:], translator, settings, glossaries, style_prompt)
+
+
+def _translated_texts(
+    texts: Iterable[str],
+    *,
+    settings: SettingsModel,
+    translator: BaseTranslator,
+    llm: bool,
+    glossaries: list[Glossary],
+    style_prompt: str | None,
+    progress: Callable[[int, int], None],
+    cancel: Event,
+) -> dict[str, str]:
+    units = {
+        text: text.strip()
+        for text in texts
+        if len(text.strip()) >= settings.translation.min_text_length
+        and any(char.isalpha() for char in text)
+        and not _FIXED_VALUE.fullmatch(text.strip())
+    }
+    split_units = {text: _pieces(text) for text in dict.fromkeys(units.values())}
+    segments = list(
+        dict.fromkeys(
+            piece.strip()
+            for pieces in split_units.values()
+            for piece in pieces
+            if piece.strip()
+        )
+    )
+    done = 0
+    translated = {}
+    for batch in _batches(segments):
+        if cancel.is_set():
+            raise InterruptedError("Translation cancelled")
+        if llm:
+            results = _llm_batch(batch, translator, settings, glossaries, style_prompt)
+        else:
+            results = [translator.translate(text) for text in batch]
+        translated.update(zip(batch, results, strict=True))
+        done += len(batch)
+        progress(done, len(segments))
+
+    def preserve_spaces(original, replacement):
+        return (
+            original[: len(original) - len(original.lstrip())]
+            + replacement
+            + original[len(original.rstrip()) :]
+        )
+
+    return {
+        raw: preserve_spaces(
+            raw,
+            "".join(
+                preserve_spaces(piece, translated[piece.strip()])
+                if piece.strip()
+                else piece
+                for piece in split_units[text]
+            ),
+        )
+        for raw, text in units.items()
+    }
+
+
+def translate_document(
+    source: Path,
+    *,
+    settings: SettingsModel,
+    translator: BaseTranslator,
+    llm: bool,
+    glossaries: list[Glossary],
+    style_prompt: str | None,
+    progress: Callable[[int, int], None],
+    cancel: Event,
+) -> DocumentResult:
+    """Translate into a new file, publishing the result only when writing succeeds."""
+    start = time.monotonic()
+    output_dir = settings.get_output_dir()
+    language = (
+        re.sub(r"[^a-zA-Z0-9_-]+", "", settings.translation.lang_out) or "translated"
+    )
+    stem = f"{source.stem}.{language}"
+
+    def translate(texts: Iterable[str]) -> dict[str, str]:
+        return _translated_texts(
+            texts,
+            settings=settings,
+            translator=translator,
+            llm=llm,
+            glossaries=glossaries,
+            style_prompt=style_prompt,
+            progress=progress,
+            cancel=cancel,
+        )
+
+    with tempfile.NamedTemporaryFile(
+        dir=output_dir, suffix=".part", delete=False
+    ) as file:
+        temporary = Path(file.name)
+    try:
+        translate_document_text(source, temporary, translate)
+        if cancel.is_set():
+            raise InterruptedError("Translation cancelled")
+        # Reserve a final name only after the output is complete. Another job may
+        # have translated a document with the same name into this directory.
+        index = 1
+        while True:
+            suffix = f"-{index}" if index > 1 else ""
+            result = output_dir / f"{stem}{suffix}{source.suffix}"
+            try:
+                result.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                index += 1
+        try:
+            temporary.replace(result)
+        except OSError:
+            result.unlink(missing_ok=True)
+            raise
+    finally:
+        temporary.unlink(missing_ok=True)
+    logger.info("Translated %s to %s", source, result)
+    return DocumentResult(source, result, time.monotonic() - start)

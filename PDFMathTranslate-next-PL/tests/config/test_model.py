@@ -371,15 +371,15 @@ class TestCLIEnvSettingsModel:
         with pytest.raises(ValueError, match="File does not exist"):
             settings.validate_settings()
 
-        # Test non-PDF file
-        non_pdf = tmp_path / "test.txt"
-        non_pdf.touch()
+        # Test unsupported legacy spreadsheet
+        legacy_spreadsheet = tmp_path / "test.xls"
+        legacy_spreadsheet.touch()
         settings = CLIEnvSettingsModel(
             openai=True,
             openai_detail={"openai_api_key": "test-key"},
-            basic={"input_files": {str(non_pdf)}},
+            basic={"input_files": {str(legacy_spreadsheet)}},
         )
-        with pytest.raises(ValueError, match="File is not a PDF file"):
+        with pytest.raises(ValueError, match="Unsupported document format"):
             settings.validate_settings()
 
     def test_parse_pages(self):

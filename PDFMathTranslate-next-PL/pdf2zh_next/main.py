@@ -14,16 +14,18 @@ from pathlib import Path
 import babeldoc.assets.assets
 
 from pdf2zh_next.config import ConfigManager
+from pdf2zh_next.document_formats import PDF_EXTENSION
+from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
 from pdf2zh_next.high_level import do_translate_file_async
 
-__version__ = "2.10.2+pl.3"
+__version__ = "2.10.2+pl.4"
 
 logger = logging.getLogger(__name__)
 
 
 def find_all_files_in_directory(directory_path):
     """
-    Recursively search all PDF files in the given directory and return their paths as a list.
+    Recursively find supported documents in a directory.
 
     :param directory_path: str, the path to the directory to search
     :return: list of PDF file paths
@@ -39,7 +41,7 @@ def find_all_files_in_directory(directory_path):
     for root, _, files in os.walk(directory_path):
         for file in files:
             # Check if the file is a PDF
-            if file.lower().endswith(".pdf"):
+            if Path(file).suffix.lower() in SUPPORTED_EXTENSIONS:
                 # Append the full file path to the list
                 file_paths.append(Path(root) / file)
 
@@ -85,8 +87,13 @@ async def main() -> int:
         print(f"pdf2zh-next version: {__version__}")
         return 0
 
-    logger.info("Warmup babeldoc assets...")
-    babeldoc.assets.assets.warmup()
+    if settings.basic.warmup or any(
+        Path(file).suffix.lower() == PDF_EXTENSION for file in settings.basic.input_files
+    ):
+        logger.info("Warmup babeldoc assets...")
+        babeldoc.assets.assets.warmup()
+        if settings.basic.warmup:
+            return 0
 
     if settings.basic.gui:
         from pdf2zh_next.gui import setup_gui

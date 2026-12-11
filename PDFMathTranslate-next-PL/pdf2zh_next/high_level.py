@@ -8,6 +8,7 @@ import queue
 import threading
 import traceback
 from collections.abc import AsyncGenerator
+from contextlib import nullcontext
 from functools import partial
 from logging.handlers import QueueHandler
 from pathlib import Path
@@ -22,6 +23,10 @@ from babeldoc.main import create_progress_handler
 from rich.logging import RichHandler
 
 from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_METADATA_MAP
+from pdf2zh_next.document_formats import PDF_EXTENSION
+from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
+from pdf2zh_next.document_translation import translate_document
 from pdf2zh_next.technical import TECHNICAL_SYSTEM_PROMPT
 from pdf2zh_next.technical import bundled_glossary_for
 from pdf2zh_next.translator import get_term_translator
@@ -155,19 +160,59 @@ def _translate_wrapper(
                     exc_info=True,
                 )
 
-        config = create_babeldoc_config(settings, file)
+        config = (
+            create_babeldoc_config(settings, file)
+            if file.suffix.lower() == PDF_EXTENSION
+            else None
+        )
 
         def cancel_recv_thread():
             try:
                 pipe_cancel_message_recv.recv()
                 logger.debug("Cancel signal received in subprocess")
                 cancel_event.set()
-                config.cancel_translation()
+                if config is not None:
+                    config.cancel_translation()
             except Exception as e:
                 logger.error(f"Error in cancel_recv_thread: {e}")
 
         cancel_t = threading.Thread(target=cancel_recv_thread, daemon=True)
         cancel_t.start()
+
+        if config is None:
+            translator = get_translator(settings)
+            engine = TRANSLATION_ENGINE_METADATA_MAP[
+                settings.translate_engine_settings.translate_engine_type
+            ]
+
+            def report(completed, total):
+                pipe_progress_send.send(
+                    {"type": "document_progress", "completed": completed, "total": total}
+                )
+
+            result = translate_document(
+                file,
+                settings=settings,
+                translator=translator,
+                llm=engine.support_llm,
+                glossaries=_get_glossaries(settings) or [],
+                style_prompt=_get_system_prompt(settings),
+                progress=report,
+                cancel=cancel_event,
+            )
+            usage = {
+                name: getattr(getattr(translator, attr, None), "value", 0)
+                for name, attr in (
+                    ("total", "token_count"),
+                    ("prompt", "prompt_token_count"),
+                    ("completion", "completion_token_count"),
+                    ("cache_hit_prompt", "cache_hit_prompt_token_count"),
+                )
+            }
+            pipe_progress_send.send(
+                {"type": "finish", "document_result": result, "token_usage": {"main": usage}}
+            )
+            return
 
         async def translate_wrapper_async():
             try:
@@ -690,11 +735,12 @@ async def do_translate_async_stream(
 
     if not file.exists():
         raise FileNotFoundError(f"file {file} not found")
+    if file.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        raise ValueError(f"Unsupported document format: {file.suffix}")
 
-    # 开始翻译
     translate_func = partial(_translate_in_subprocess, settings, file)
 
-    if settings.basic.debug:
+    if settings.basic.debug and file.suffix.lower() == PDF_EXTENSION:
         babeldoc_config = create_babeldoc_config(settings, file)
         logger.debug("debug mode, translate in main process")
         translate_func = partial(babeldoc_translate, translation_config=babeldoc_config)
@@ -731,18 +777,6 @@ async def do_translate_async_stream(
 async def do_translate_file_async(
     settings: SettingsModel, ignore_error: bool = False
 ) -> int:
-    rich_pbar_config = BabelDOCConfig(
-        translator=None,
-        lang_in=None,
-        lang_out=None,
-        input_file=None,
-        font=None,
-        pages=None,
-        output_dir=None,
-        doc_layout_model=1,
-        use_rich_pbar=True,
-    )
-    progress_context, progress_handler = create_progress_handler(rich_pbar_config)
     input_files = settings.basic.input_files
     assert len(input_files) >= 1, "At least one input file is required"
     settings.basic.input_files = set()
@@ -751,11 +785,39 @@ async def do_translate_file_async(
 
     for file in input_files:
         logger.info(f"translate file: {file}")
-        # 开始翻译
+        is_pdf = Path(file).suffix.lower() == PDF_EXTENSION
+        progress_context = nullcontext()
+        progress_handler = None
+        if is_pdf:
+            rich_pbar_config = BabelDOCConfig(
+                translator=None,
+                lang_in=None,
+                lang_out=None,
+                input_file=None,
+                font=None,
+                pages=None,
+                output_dir=None,
+                doc_layout_model=1,
+                use_rich_pbar=True,
+            )
+            progress_context, progress_handler = create_progress_handler(rich_pbar_config)
+
         with progress_context:
             try:
                 async for event in do_translate_async_stream(settings, file):
-                    progress_handler(event)
+                    if event["type"] == "document_progress":
+                        logger.info(
+                            "Translated text entries: %d/%d",
+                            event["completed"],
+                            event["total"],
+                        )
+                        continue
+                    if "document_result" in event:
+                        result = event["document_result"]
+                        logger.info("Translated document: %s", result.translated_path)
+                        break
+                    if progress_handler is not None:
+                        progress_handler(event)
                     if settings.basic.debug:
                         logger.debug(event)
                     if event["type"] == "finish":

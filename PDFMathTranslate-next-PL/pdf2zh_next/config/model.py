@@ -13,6 +13,7 @@ from pdf2zh_next.config.translate_engine_model import (
 )
 from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_METADATA_MAP
 from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_SETTING_TYPE
+from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ class BasicSettings(BaseModel):
     """Basic application settings"""
 
     input_files: set[str] = Field(
-        default=set(), description="Input PDF files to process"
+        default=set(), description="Input documents to translate (PDF, XLSX, XLSM, DOCX, PPTX, CSV, TXT)"
     )
     debug: bool = Field(default=False, description="Enable debug mode")
     gui: bool = Field(default=False, description="Enable GUI mode")
@@ -331,8 +332,8 @@ class SettingsModel(BaseModel):
             file_path = Path(file.strip("\"'"))
             if not file_path.exists():
                 raise ValueError(f"File does not exist: {file}")
-            if not file_path.suffix.lower() == ".pdf":
-                raise ValueError(f"File is not a PDF file: {file}")
+            if file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+                raise ValueError(f"Unsupported document format: {file}")
 
         # Validate PDF output mode
         if self.pdf.no_dual and self.pdf.no_mono:
