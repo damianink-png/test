@@ -1,4 +1,4 @@
-PDFMathTranslate Next PL 2.10.2+pl.4 — wersja przenośna dla Windows x64
+PDFMathTranslate Next PL 2.10.2+pl.5 — wersja przenośna dla Windows x64
 
 1. Rozpakuj cały ZIP do folderu, w którym możesz zapisywać pliki.
 2. Otwórz PDFMathTranslate.exe. Polski interfejs uruchomi się w domyślnej przeglądarce.
@@ -15,6 +15,15 @@ Domyślna usługa tłumaczenia to SiliconFlow Free. Usługi online wymagają int
 a dla niektórych trzeba wpisać własny klucz API. Pierwsze tłumaczenie PDF może
 pobrać potrzebne modele i czcionki. Zamknięcie karty przeglądarki nie zatrzymuje
 lokalnego serwera. Ponowne otwarcie EXE wraca do działającego interfejsu.
+
+Gemma 3 4B i 12B
+1. Zainstaluj Ollama dla Windows z https://ollama.com/download/windows i uruchom ją.
+2. W PDFMathTranslate otwórz Ustawienia i wybierz usługę Ollama.
+3. Wybierz gemma3:4b albo gemma3:12b z listy Model Ollama.
+4. Kliknij Pobierz wybrany model Gemma, jeśli modelu jeszcze nie ma w Ollama.
+
+Ollama wymaga osobnej instalacji. Po pobraniu modelu tłumaczenie tym silnikiem
+odbywa się lokalnie. Profil techniczny dobiera wbudowany słownik także w Ollama.
 
 Kod źródłowy i licencja:
 https://github.com/damianink-png/test/tree/pdfmathtranslate-next-pl/PDFMathTranslate-next-PL

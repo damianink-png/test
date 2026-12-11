@@ -18,7 +18,7 @@ from pdf2zh_next.document_formats import PDF_EXTENSION
 from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
 from pdf2zh_next.high_level import do_translate_file_async
 
-__version__ = "2.10.2+pl.4"
+__version__ = "2.10.2+pl.5"
 
 logger = logging.getLogger(__name__)
 

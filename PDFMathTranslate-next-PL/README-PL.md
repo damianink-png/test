@@ -1,26 +1,34 @@
-# PDFMathTranslate Next 2.10.2+pl.4
+# PDFMathTranslate Next 2.10.2+pl.5
 
-Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Ten ZIP zawiera aplikację do tłumaczenia PDF, plików Office i tekstu, słowniki, plik instalacyjny WHL, plik startowy dla Windows oraz przykładowe PDF-y.
+Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.5)
 
 ## Uruchomienie
 
 **Windows x64**
 
-Zainstaluj 64-bitowego Pythona 3.10–3.13 z obsługą plików `.pyw` (zalecany Python 3.12). Rozpakuj cały ZIP do nowego katalogu, w którym możesz zapisywać pliki. Kliknij dwukrotnie **Uruchom PDFMathTranslate.pyw**.
+Rozpakuj cały przenośny ZIP do nowego katalogu, w którym możesz zapisywać pliki. Kliknij dwukrotnie **PDFMathTranslate.exe**. Python i biblioteki są w paczce.
 
-Przy pierwszym uruchomieniu aplikacja pobiera zależności w tle. Kiedy jest gotowa, otwiera domyślną przeglądarkę bez okna CMD. Kolejny dwuklik otwiera kartę działającej aplikacji. Serwer nasłuchuje na `127.0.0.1` i działa w tle także po zamknięciu karty. Jeśli start się nie powiedzie, komunikat wskaże plik `pdf2zh-start.log` w rozpakowanym katalogu. [Instalator Pythona dla Windows](https://www.python.org/downloads/windows/)
+Aplikacja otwiera domyślną przeglądarkę bez okna CMD. Kolejny dwuklik otwiera kartę działającej aplikacji. Serwer nasłuchuje na `127.0.0.1` i działa w tle także po zamknięciu karty. Jeśli start się nie powiedzie, komunikat wskaże plik `pdf2zh-start.log` w rozpakowanym katalogu.
 
 **Linux lub macOS**
 
-Otwórz terminal w katalogu zawierającym plik WHL i wykonaj poniższe polecenia.
+Otwórz terminal w katalogu kodu źródłowego i wykonaj poniższe polecenia.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install ./pdf2zh_next-2.10.2+pl.4-py3-none-any.whl
+.venv/bin/python -m pip install .
 .venv/bin/pdf2zh_next --gui
 ```
 
-Instalacja zależności i pobranie zasobów BabelDOC wymagają Internetu. Z kodu źródłowego aplikację można też zainstalować poleceniem `python -m pip install .`.
+Instalacja zależności i pobranie zasobów BabelDOC wymagają internetu.
+
+## Gemma 3 4B i 12B w Ollama
+
+1. Zainstaluj i uruchom Ollama. [Pobierz Ollama](https://ollama.com/download)
+2. W PDFMathTranslate otwórz **Ustawienia**, wybierz usługę **Ollama** i na liście **Model Ollama** wybierz `gemma3:4b` albo `gemma3:12b`. Domyślny adres lokalnego serwera to `http://localhost:11434`.
+3. Kliknij **Pobierz wybrany model Gemma**. Po zakończeniu pobierania możesz tłumaczyć tym modelem. Jeśli model jest już w Ollama, od razu przejdź do tłumaczenia.
+
+Modele pobierają się osobno do biblioteki Ollama. Pobierz tylko ten wariant, którego chcesz używać. W polu **Model Ollama** możesz nadal wpisać własny tag modelu. Profil techniczny dobiera słownik EN–PL lub DE–PL także w Ollama.
 
 ## Tłumaczenie dokumentacji technicznej
 

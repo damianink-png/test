@@ -838,6 +838,13 @@ pl:
   OCR workaround (experimental, will auto enable Skip scanned detection in backend): Eksperymentalne obejście OCR (pomija wykrywanie skanów)
   Ollama host: Adres serwera Ollama
   Ollama model to use: Model Ollama
+  Download selected Gemma model: Pobierz wybrany model Gemma
+  Select Gemma 3 4B or 12B to download the model.: Wybierz Gemmę 3 4B lub 12B, aby pobrać model.
+  Model downloads require Ollama running on this computer.: Aby pobrać model, uruchom Ollama na tym komputerze.
+  'Downloading {model} in Ollama': 'Trwa pobieranie {model} w Ollama'
+  'Model {model} is ready in Ollama.': 'Model {model} jest gotowy do użycia w Ollama.'
+  Open Ollama on this computer and try again.: Uruchom Ollama na tym komputerze i spróbuj ponownie.
+  'Ollama could not download {model}.': 'Ollama nie pobrała modelu {model}.'
   Only include translated pages in the output PDF.: Umieść w wynikowym PDF tylko przetłumaczone strony.
   OpenAI Compatible model to use: Model usługi zgodnej z OpenAI
   OpenAI model to use: Model OpenAI

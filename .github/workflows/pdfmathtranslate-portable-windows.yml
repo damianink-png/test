@@ -6,6 +6,9 @@ on:
     paths:
       - .github/workflows/pdfmathtranslate-portable-windows.yml
       - PDFMathTranslate-next-PL/script/windows-portable/**
+      - PDFMathTranslate-next-PL/pdf2zh_next/**
+      - PDFMathTranslate-next-PL/pyproject.toml
+      - PDFMathTranslate-next-PL/tests/test_ollama_gemma.py
       - PDFMathTranslate-next-PL/Uruchom PDFMathTranslate.pyw
   workflow_dispatch:
 
@@ -17,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.4-Windows-x64
-  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.4
+  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.5-Windows-x64
+  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.5
 
 jobs:
   build:
@@ -91,7 +94,7 @@ jobs:
           $runtime = Join-Path $package 'runtime/python.exe'
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
           & $runtime -I -X utf8 -c "import runpy, sys; runpy.run_path(sys.argv[1])" (Join-Path $package 'Uruchom PDFMathTranslate.pyw')
-          & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib (Join-Path $source 'tests/test_document_files.py') (Join-Path $source 'tests/test_steelwork_glossary.py')
+          & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib (Join-Path $source 'tests/test_document_files.py') (Join-Path $source 'tests/test_steelwork_glossary.py') (Join-Path $source 'tests/test_ollama_gemma.py')
 
           $addressFile = Join-Path $package '.pdf2zh-runtime/browser-url.txt'
           try {
@@ -141,7 +144,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-              --title 'PDFMathTranslate Next PL 2.10.2+pl.4 — Windows x64' \
-              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. Python i biblioteki są w paczce. Polski interfejs uruchamia się w przeglądarce bez okna CMD. Wbudowane słowniki EN–PL i DE–PL dobiera automatyczny profil techniczny.'
+              --title 'PDFMathTranslate Next PL 2.10.2+pl.5 — Windows x64' \
+              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. W ustawieniach usługi Ollama wybierzesz Gemmę 3 4B lub 12B i pobierzesz model z poziomu przeglądarki. Użycie Gemmy wymaga uruchomionej Ollama. Nadal można korzystać z SiliconFlow Free. Profil techniczny dobiera słowniki EN–PL i DE–PL.'
           fi
           printf 'ZIP: https://github.com/%s/releases/download/%s/%s.zip\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$PACKAGE_NAME" >> "$GITHUB_STEP_SUMMARY"

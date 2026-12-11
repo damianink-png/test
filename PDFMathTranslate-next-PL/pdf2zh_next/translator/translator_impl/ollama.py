@@ -7,11 +7,17 @@ from pdf2zh_next.translator.base_rate_limiter import BaseRateLimiter
 from pdf2zh_next.translator.base_translator import BaseTranslator
 from tenacity import before_sleep_log
 from tenacity import retry
-from tenacity import retry_if_exception_type
+from tenacity import retry_if_exception
 from tenacity import stop_after_attempt
 from tenacity import wait_exponential
 
 logger = logging.getLogger(__name__)
+
+
+def _is_retryable_ollama_error(error: Exception) -> bool:
+    return isinstance(error, ollama.ResponseError) and (
+        error.status_code == 429 or not 400 <= error.status_code < 500
+    )
 
 
 class OllamaTranslator(BaseTranslator):
@@ -41,7 +47,7 @@ class OllamaTranslator(BaseTranslator):
         self.completion_token_count = AtomicInteger()
 
     @retry(
-        retry=retry_if_exception_type(ollama.ResponseError),
+        retry=retry_if_exception(_is_retryable_ollama_error),
         stop=stop_after_attempt(100),
         wait=wait_exponential(multiplier=1, min=1, max=15),
         before_sleep=before_sleep_log(logger, logging.WARNING),
@@ -62,7 +68,7 @@ class OllamaTranslator(BaseTranslator):
         return message
 
     @retry(
-        retry=retry_if_exception_type(ollama.ResponseError),
+        retry=retry_if_exception(_is_retryable_ollama_error),
         stop=stop_after_attempt(100),
         wait=wait_exponential(multiplier=1, min=1, max=15),
         before_sleep=before_sleep_log(logger, logging.WARNING),

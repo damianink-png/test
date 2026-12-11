@@ -17,6 +17,8 @@ from urllib.parse import urlsplit
 
 import chardet
 import gradio as gr
+import httpx
+import ollama
 import requests
 import yaml
 from babeldoc import __version__ as babeldoc_version
@@ -27,6 +29,7 @@ from pdf2zh_next import __version__
 from pdf2zh_next.config import ConfigManager
 from pdf2zh_next.config.cli_env_model import CLIEnvSettingsModel
 from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.config.translate_engine_model import GEMMA_OLLAMA_MODELS
 from pdf2zh_next.config.translate_engine_model import GUI_PASSWORD_FIELDS
 from pdf2zh_next.config.translate_engine_model import GUI_SENSITIVE_FIELDS
 from pdf2zh_next.config.translate_engine_model import TERM_EXTRACTION_ENGINE_METADATA
@@ -112,6 +115,47 @@ def _gui_field_update(field, visible: bool, current_value=None):
     if "default_on_show" in gui_extra or gui_extra.get("preserve_current_value"):
         update_kwargs["value"] = _gui_field_value(field, current_value)
     return gr.update(**update_kwargs)
+
+
+def _download_gemma_model(model: str, host: str, progress=gr.Progress()) -> None:
+    if model not in GEMMA_OLLAMA_MODELS:
+        raise gr.Error(_("Select Gemma 3 4B or 12B to download the model."))
+
+    local_only = _("Model downloads require Ollama running on this computer.")
+    try:
+        address = urlsplit((host or "").strip())
+    except ValueError as error:
+        raise gr.Error(local_only) from error
+    if (
+        address.scheme not in {"http", "https"}
+        or address.hostname not in {"localhost", "127.0.0.1", "::1"}
+        or address.username is not None
+    ):
+        raise gr.Error(local_only)
+
+    progress(0, desc=_("Downloading {model} in Ollama", model=model))
+    try:
+        with ollama.Client(
+            host=address.geturl(),
+            timeout=httpx.Timeout(120, connect=3),
+            follow_redirects=False,
+            trust_env=False,
+        ) as client:
+            for update in client.pull(model, stream=True):
+                if update.status == "success":
+                    gr.Info(_("Model {model} is ready in Ollama.", model=model))
+                    return
+                if update.total and update.completed is not None:
+                    progress(
+                        (update.completed, update.total),
+                        desc=_("Downloading {model} in Ollama", model=model),
+                    )
+    except (ConnectionError, httpx.ConnectError, httpx.ConnectTimeout) as error:
+        raise gr.Error(_("Open Ollama on this computer and try again.")) from error
+    except (ollama.ResponseError, httpx.TransportError) as error:
+        logger.warning("Ollama download failed for %s: %s", model, error)
+        raise gr.Error(_("Ollama could not download {model}.", model=model)) from error
+    raise gr.Error(_("Ollama could not download {model}.", model=model))
 
 
 # The following variables associate strings with specific languages
@@ -2653,6 +2697,9 @@ with gr.Blocks(
                                             label=_(field.description) if field.description else None,
                                             choices=gui_extra["choices"],
                                             value=_gui_field_value(field, value),
+                                            allow_custom_value=gui_extra.get(
+                                                "allow_custom_value", False
+                                            ),
                                             interactive=True,
                                             visible=field_visible,
                                         )
@@ -2718,6 +2765,23 @@ with gr.Blocks(
                                     detail_visibility_dependency_inputs[field_name] = field_input
                                     __gui_service_arg_names.append(field_name)
                                     translation_engine_arg_inputs.append(field_input)
+                                if service_name == "Ollama" and not disable_gui_sensitive_input:
+                                    download_gemma_button = gr.Button(
+                                        _("Download selected Gemma model"), visible=visible
+                                    )
+                                    download_gemma_button.click(
+                                        _download_gemma_model,
+                                        inputs=[
+                                            detail_visibility_dependency_inputs["ollama_model"],
+                                            detail_visibility_dependency_inputs["ollama_host"],
+                                        ],
+                                    )
+                                    service.change(
+                                        lambda selected: gr.update(visible=selected == "Ollama"),
+                                        inputs=service,
+                                        outputs=download_gemma_button,
+                                        queue=False,
+                                    )
                     with gr.Group() as rate_limit_settings:
                         rate_limit_mode = gr.Radio(
                             choices=[
@@ -2876,6 +2940,9 @@ with gr.Blocks(
                                                 label=_(field.description) if field.description else None,
                                                 choices=gui_extra["choices"],
                                                 value=_gui_field_value(field, value),
+                                                allow_custom_value=gui_extra.get(
+                                                    "allow_custom_value", False
+                                                ),
                                                 interactive=True,
                                                 visible=field_visible,
                                             )

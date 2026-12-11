@@ -263,6 +263,9 @@ class DeepSeekSettings(BaseModel):
 GUI_PASSWORD_FIELDS.append("deepseek_api_key")
 
 
+GEMMA_OLLAMA_MODELS = ("gemma3:4b", "gemma3:12b")
+
+
 class OllamaSettings(BaseModel):
     """Ollama API settings"""
 
@@ -271,7 +274,18 @@ class OllamaSettings(BaseModel):
         default="yes", description="Whether the translator supports LLM"
     )
 
-    ollama_model: str = Field(default="gemma2", description="Ollama model to use")
+    ollama_model: str = Field(
+        default=GEMMA_OLLAMA_MODELS[0],
+        description="Ollama model to use",
+        json_schema_extra={
+            "gui": {
+                "widget": "dropdown",
+                "choices": list(GEMMA_OLLAMA_MODELS),
+                "allow_custom_value": True,
+                "preserve_current_value": True,
+            },
+        },
+    )
     ollama_host: str | None = Field(
         default="http://localhost:11434", description="Ollama host"
     )
