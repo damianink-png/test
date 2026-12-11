@@ -1,0 +1,111 @@
+name: Compare Hy-MT3 7B and TranslateGemma 12B
+
+on:
+  push:
+    branches: [pdfmathtranslate-translator-comparison]
+    paths:
+      - .github/workflows/pdfmathtranslate-translator-comparison.yml
+      - benchmark/specialized-translators/run.py
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [hy-mt3-7b, translategemma-12b]
+    env:
+      OLLAMA_HOST: 127.0.0.1:11435
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_CONTEXT_LENGTH: '2048'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            benchmark/pdfmathtranslate
+            benchmark/specialized-translators
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Run Hy-MT3 7B Q4_K_M on the fixed sample
+        if: matrix.engine == 'hy-mt3-7b'
+        run: |
+          llama_build=b13171
+          archive="$RUNNER_TEMP/llama.tar.gz"
+          weights="$RUNNER_TEMP/Hy-MT3-7B-Q4_K_M.gguf"
+          curl --retry 2 -fsSL --max-time 120 \
+            "https://github.com/ggml-org/llama.cpp/releases/download/$llama_build/llama-$llama_build-bin-ubuntu-x64.tar.gz" -o "$archive"
+          printf '%s  %s\n' 9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          curl --retry 2 -fsSL --max-time 580 \
+            'https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf' -o "$weights"
+          printf '%s  %s\n' e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9 "$weights" | sha256sum --check
+          "$RUNNER_TEMP/llama-$llama_build/llama-server" -m "$weights" --host 127.0.0.1 --port 11436 -c 2048 -t 4 -tb 4 -ngl 0 -np 1 > "$RUNNER_TEMP/hy-server.log" 2>&1 &
+          model_pid=$!
+          trap 'kill "$model_pid" || true; tail -30 "$RUNNER_TEMP/hy-server.log"' EXIT
+          for i in {1..40}; do
+            if curl -fsS http://127.0.0.1:11436/health; then break; fi
+            sleep 1
+          done
+          python benchmark/specialized-translators/run.py --engine hy-mt3-7b --output results/hy-mt3-7b.jsonl
+      - name: Run TranslateGemma 12B on the fixed sample
+        if: matrix.engine == 'translategemma-12b'
+        env:
+          OLLAMA_MODELS: ${{ runner.temp }}/ollama-models
+        run: |
+          archive="$RUNNER_TEMP/ollama-linux-amd64.tar.zst"
+          curl --retry 2 -fsSL --max-time 250 \
+            'https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst' -o "$archive"
+          printf '%s  %s\n' cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ollama"
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP/ollama" \
+            --exclude='lib/ollama/cuda*' --exclude='lib/ollama/vulkan*'
+          rm "$archive"
+          ollama_cli="$RUNNER_TEMP/ollama/bin/ollama"
+          "$ollama_cli" serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          model_pid=$!
+          trap 'kill "$model_pid" || true; tail -30 "$RUNNER_TEMP/ollama.log"' EXIT
+          for i in {1..30}; do
+            if curl -fsS "http://$OLLAMA_HOST/api/version"; then break; fi
+            sleep 1
+          done
+          "$ollama_cli" pull translategemma:12b > "$RUNNER_TEMP/ollama-pull.log" 2>&1 || { tail -c 3000 "$RUNNER_TEMP/ollama-pull.log"; exit 1; }
+          "$ollama_cli" show translategemma:12b
+          python benchmark/specialized-translators/run.py --engine translategemma-12b --output results/translategemma-12b.jsonl
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: translation-${{ matrix.engine }}
+          path: results/${{ matrix.engine }}.jsonl
+          if-no-files-found: warn
+          retention-days: 7
+
+  save-comparison:
+    needs: compare
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: pdfmathtranslate-translator-comparison
+          sparse-checkout: benchmark/specialized-translators
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: translation-*
+          path: benchmark/specialized-translators/results
+          merge-multiple: true
+      - name: Save reproducible model outputs in the benchmark branch
+        run: |
+          git add benchmark/specialized-translators/results
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save paired Hy-MT3 and TranslateGemma sample translations'
+          git push origin HEAD:refs/heads/pdfmathtranslate-translator-comparison
