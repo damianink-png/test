@@ -62,9 +62,9 @@ class TestTranslationSettings:
     def test_default_values(self):
         """Test default values of TranslationSettings"""
         settings = TranslationSettings()
-        assert settings.min_text_length == 5
+        assert settings.min_text_length == 2
         assert settings.lang_in == "en"
-        assert settings.lang_out == "zh"
+        assert settings.lang_out == "pl"
         assert settings.output is None
         assert settings.qps == 4
         assert settings.ignore_cache is False

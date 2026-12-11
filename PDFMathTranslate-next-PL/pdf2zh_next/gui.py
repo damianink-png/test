@@ -39,6 +39,7 @@ from pdf2zh_next.high_level import do_translate_async_stream
 from pdf2zh_next.i18n import LANGUAGES
 from pdf2zh_next.i18n import gettext as _
 from pdf2zh_next.i18n import update_current_languages
+from pdf2zh_next.technical import bundled_glossary_for
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +60,6 @@ def get_translation_dic(file_path: Path):
 __gui_service_arg_names = []
 __gui_term_service_arg_names = []
 LLM_support_index_map = {}
-STEELWORK_GLOSSARY = Path(__file__).with_name("assets") / "steelwork-en-pl.csv"
 
 
 def _field_gui_extra(field) -> dict:
@@ -309,7 +309,7 @@ for display_name, code in lang_map.items():
         default_lang_to = display_name
         break
 else:
-    default_lang_to = "Simplified Chinese"  # Fallback
+    default_lang_to = "Polish"  # Fallback
 
 # Available translation services
 # This will eventually be dynamically determined based on available translators
@@ -653,7 +653,7 @@ def _build_translate_settings(
 
     # Map UI language selections to language codes
     source_lang = lang_map.get(lang_from, "auto")
-    target_lang = lang_map.get(lang_to, "zh")
+    target_lang = lang_map.get(lang_to, "pl")
 
     # Set up page selection
     if page_range == "Range" and page_input:
@@ -674,6 +674,10 @@ def _build_translate_settings(
     translate_settings.report_interval = 0.2
     translate_settings.translation.lang_in = source_lang
     translate_settings.translation.lang_out = target_lang
+    if "technical_profile" in ui_inputs:
+        translate_settings.translation.disable_technical_profile = not ui_inputs[
+            "technical_profile"
+        ]
     translate_settings.translation.output = str(output_dir)
     translate_settings.translation.ignore_cache = ignore_cache
 
@@ -925,20 +929,10 @@ def _decode_glossary(file: bytes) -> str:
         return file.decode(chardet.detect(file)["encoding"] or "utf-8")
 
 
-def _can_use_steelwork_glossary(service, lang_from, lang_to):
-    return (
-        LLM_support_index_map.get(service, False)
-        and lang_map.get(lang_from) == "en"
-        and lang_map.get(lang_to) == "pl"
-    )
-
-
-def _build_glossary_list(glossary_file, service_name=None, *, use_steelwork=False):
+def _build_glossary_list(glossary_file, service_name=None):
     if not LLM_support_index_map.get(service_name, False):
         return None
     glossary_list = []
-    if use_steelwork:
-        glossary_list.append(str(STEELWORK_GLOSSARY))
     for file in glossary_file or []:
         try:
             content = _decode_glossary(file)
@@ -962,7 +956,7 @@ def build_ui_inputs(*args):
             service, lang_from, lang_to, page_range, page_input,
             no_mono, no_dual, dual_translate_first, use_alternating_pages_dual, watermark_output_mode,
             rate_limit_mode, rpm_input, concurrent_threads_input, custom_qps_input, custom_pool_max_workers_input,
-            prompt, min_text_length, rpc_doclayout, custom_system_prompt_input, glossary_file, steelwork_glossary,
+            prompt, min_text_length, rpc_doclayout, custom_system_prompt_input, glossary_file, technical_profile,
             save_auto_extracted_glossary, enable_auto_term_extraction, primary_font_family, skip_clean,
             disable_rich_text_translate, enhance_compatibility, split_short_lines, short_line_split_factor,
             translate_table_text, skip_scanned_detection, max_pages_per_part, formular_font_pattern,
@@ -997,7 +991,7 @@ def build_ui_inputs(*args):
         "rpc_doclayout",
         "custom_system_prompt_input",
         "glossary_file",  # will be converted to glossaries
-        "steelwork_glossary",
+        "technical_profile",
         "save_auto_extracted_glossary",
         "enable_auto_term_extraction",
         "primary_font_family",
@@ -1040,14 +1034,7 @@ def build_ui_inputs(*args):
         ui_inputs[param_name] = arg_value
 
     ui_inputs["glossaries"] = _build_glossary_list(
-        ui_inputs["glossary_file"],
-        ui_inputs["service"],
-        use_steelwork=(
-            ui_inputs["steelwork_glossary"]
-            and _can_use_steelwork_glossary(
-                ui_inputs["service"], ui_inputs["lang_from"], ui_inputs["lang_to"]
-            )
-        ),
+        ui_inputs["glossary_file"], ui_inputs["service"]
     )
 
     # Add translation engine args (main translator + term translator detail settings)
@@ -2501,10 +2488,10 @@ with gr.Blocks(
                                     min_width=100,
                                 )
 
-                            steelwork_glossary = gr.Checkbox(
-                                label=_("Steel fabrication glossary (EN → PL)"),
-                                info=_("Applies to English-to-Polish translation with a glossary-compatible LLM."),
-                                value=False,
+                            technical_profile = gr.Checkbox(
+                                label=_("Automatic technical profile (EN/DE → PL)"),
+                                info=_("Uses the glossary for the selected source language and instructions for technical documents with a glossary-compatible LLM."),
+                                value=not settings.translation.disable_technical_profile,
                                 interactive=False,
                             )
 
@@ -3502,16 +3489,28 @@ with gr.Blocks(
 
         lang_selector.change(on_lang_selector_change, lang_selector)
 
-        def update_steelwork_glossary(service_name, source, target):
-            if _can_use_steelwork_glossary(service_name, source, target):
-                return gr.update(interactive=True)
-            return gr.update(interactive=False, value=False)
+        def technical_profile_available(service_name, source, target):
+            return (
+                bundled_glossary_for(
+                    service_name, lang_map.get(source, ""), lang_map.get(target, "")
+                )
+                is not None
+            )
+
+        def update_technical_profile(service_name, source, target, enabled):
+            available = technical_profile_available(service_name, source, target)
+            term_update = (
+                gr.update(interactive=False, value=False)
+                if available and enabled
+                else gr.update(interactive=True)
+            )
+            return gr.update(interactive=available), term_update
 
         gr.on(
-            [service.change, lang_from.change, lang_to.change],
-            update_steelwork_glossary,
-            inputs=[service, lang_from, lang_to],
-            outputs=steelwork_glossary,
+            [service.change, lang_from.change, lang_to.change, technical_profile.input],
+            update_technical_profile,
+            inputs=[service, lang_from, lang_to, technical_profile],
+            outputs=[technical_profile, enable_auto_term_extraction],
             queue=False,
         )
 
@@ -3724,7 +3723,7 @@ with gr.Blocks(
             rpc_doclayout,
             custom_system_prompt_input,
             glossary_file,
-            steelwork_glossary,
+            technical_profile,
             save_auto_extracted_glossary,
             # New advanced translation options
             enable_auto_term_extraction,
@@ -3893,7 +3892,7 @@ with gr.Blocks(
                 loaded_lang_to_code = fresh_settings.translation.lang_out
                 loaded_lang_to = next(
                     (k for k, v in lang_map.items() if v == loaded_lang_to_code),
-                    "Simplified Chinese",
+                    "Polish",
                 )
                 updates.append(gr.update(value=loaded_lang_from))
                 updates.append(gr.update(value=loaded_lang_to))
@@ -3951,20 +3950,27 @@ with gr.Blocks(
                 updates.append(
                     gr.update(visible=llm_support)
                 )  # glossary_file visibility
+                profile_enabled = not fresh_settings.translation.disable_technical_profile
+                profile_available = technical_profile_available(
+                    selected_service, loaded_lang_from, loaded_lang_to
+                )
+                profile_active = profile_enabled and profile_available
                 updates.append(
-                    update_steelwork_glossary(
-                        selected_service, loaded_lang_from, loaded_lang_to
-                    )
+                    gr.update(value=profile_enabled, interactive=profile_available)
                 )
                 updates.append(
                     gr.update(
                         value=fresh_settings.translation.save_auto_extracted_glossary
                     )
                 )
-                # enable_auto_term_extraction is the inverse of no_auto_extract_glossary
+                term_engine_enabled = (
+                    not profile_active
+                    and not fresh_settings.translation.no_auto_extract_glossary
+                )
                 updates.append(
                     gr.update(
-                        value=not fresh_settings.translation.no_auto_extract_glossary
+                        value=term_engine_enabled,
+                        interactive=not profile_active,
                     )
                 )
                 primary_font_display = (
@@ -4028,9 +4034,6 @@ with gr.Blocks(
                     gr.update(value=fresh_settings.pdf.skip_formula_offset_calculation)
                 )
                 # Term extraction engine basic settings
-                term_engine_enabled = (
-                    not fresh_settings.translation.no_auto_extract_glossary
-                )
                 selected_term_service = "Follow main translation engine"
                 for term_metadata in TERM_EXTRACTION_ENGINE_METADATA:
                     term_flag_name = f"term_{term_metadata.cli_flag_name}"
@@ -4151,7 +4154,7 @@ with gr.Blocks(
                 )  # glossary_table visibility
                 updates.append(
                     gr.update(
-                        visible=fresh_settings.translation.no_auto_extract_glossary
+                        visible=not term_engine_enabled
                     )
                 )  # term_disabled_info visibility
 
@@ -4204,70 +4207,6 @@ with gr.Blocks(
             js="""
             () => {
                 'use strict';
-
-            // Fix PDF worker URL - replace jsdelivr CDN with GitHub raw URL
-            function fixPDFWorkerURL() {
-                try {
-                    var originalWorkerSrc = 'https://cdn.jsdelivr.net/gh/freddyaboulton/gradio-pdf@main/pdf.worker.min.mjs';
-                    var newWorkerSrc = 'https://raw.githubusercontent.com/freddyaboulton/gradio-pdf/main/pdf.worker.min.mjs';
-                    
-                    // Method 1: Override PDF.js GlobalWorkerOptions if available
-                    if (typeof window !== 'undefined') {
-                        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-                            window.pdfjsLib.GlobalWorkerOptions.workerSrc = newWorkerSrc;
-                        }
-                        
-                        // Method 2: Use MutationObserver to intercept script execution
-                        var observer = new MutationObserver(function(mutations) {
-                            mutations.forEach(function(mutation) {
-                                mutation.addedNodes.forEach(function(node) {
-                                    if (node.nodeType === 1) { // Element node
-                                        if (node.tagName === 'SCRIPT') {
-                                            if (node.textContent && node.textContent.indexOf(originalWorkerSrc) !== -1) {
-                                                var escapedUrl = originalWorkerSrc.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-                                                node.textContent = node.textContent.replace(new RegExp(escapedUrl, 'g'), newWorkerSrc);
-                                            }
-                                        }
-                                        // Also check for inline scripts in the node
-                                        var scripts = node.querySelectorAll && node.querySelectorAll('script');
-                                        if (scripts) {
-                                            for (var i = 0; i < scripts.length; i++) {
-                                                if (scripts[i].textContent && scripts[i].textContent.indexOf(originalWorkerSrc) !== -1) {
-                                                    var escapedUrl2 = originalWorkerSrc.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-                                                    scripts[i].textContent = scripts[i].textContent.replace(new RegExp(escapedUrl2, 'g'), newWorkerSrc);
-                                                }
-                                            }
-                                        }
-                                    }
-                                });
-                            });
-                        });
-                        observer.observe(document.body || document.documentElement, {
-                            childList: true,
-                            subtree: true
-                        });
-                        
-                        // Method 3: Intercept fetch requests for the worker file
-                        var originalFetch = window.fetch;
-                        window.fetch = function() {
-                            var url = arguments[0];
-                            if (typeof url === 'string' && url.indexOf(originalWorkerSrc) !== -1) {
-                                arguments[0] = url.replace(originalWorkerSrc, newWorkerSrc);
-                            }
-                            return originalFetch.apply(this, arguments);
-                        };
-                    }
-                } catch (e) {
-                    console.warn('Failed to fix PDF worker URL:', e);
-                }
-            }
-            
-            // Run fix immediately and also on DOM ready
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', fixPDFWorkerURL);
-            } else {
-                fixPDFWorkerURL();
-            }
 
             function adjustPDFCanvasScale() {
                     var previewContainers = document.querySelectorAll('.pdf-preview-fixed');

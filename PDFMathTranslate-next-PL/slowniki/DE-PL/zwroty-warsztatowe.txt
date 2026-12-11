@@ -1,0 +1,650 @@
+# 01 Konstrukcje stalowe, spawanie, montaż i skrawanie
+Stahlbau|konstrukcje stalowe
+Stahltragwerk|stalowy ustrój nośny
+Stahlkonstruktion|konstrukcja stalowa
+geschweißte Stahlkonstruktion|spawana konstrukcja stalowa
+geschweißte Baugruppe|zespół spawany
+Schweißbaugruppe|zespół spawany
+Schweißkonstruktion|konstrukcja spawana
+Tragkonstruktion|konstrukcja nośna
+Tragwerksplanung|projektowanie konstrukcji nośnych
+Fachwerkträger|dźwigar kratowy
+Fachwerkbinder|wiązar kratowy
+Obergurt|pas górny
+Untergurt|pas dolny
+Gurtblech|blacha pasa
+Stegblech|blacha środnika
+Blechträger|blachownica
+Kranbahnträger|belka podsuwnicowa
+Rundhohlprofil|okrągły kształtownik zamknięty
+Rechteckhohlprofil|prostokątny kształtownik zamknięty
+Quadrathohlprofil|kwadratowy kształtownik zamknięty
+Fußplatte|blacha podstawy
+Grundplatte der Stütze|blacha podstawy słupa
+Stirnplattenanschluss|połączenie na blachę czołową
+Stirnplatte|blacha czołowa
+Knotenblech|blacha węzłowa
+Anschlussblech|blacha przyłączeniowa
+Laschenstoß|styk nakładkowy
+Stegstoß|styk środnika
+Gurtstoß|styk pasa
+Versteifungsblech|blacha usztywniająca
+Aussteifungsrippe|żebro usztywniające
+Auflagersteife|żebro podporowe
+Quersteife|żebro poprzeczne
+Längssteife|żebro podłużne
+Diagonalstrebe|stężenie ukośne
+Kreuzverband|stężenie krzyżowe
+Lastabtrag|przekazywanie obciążeń
+Biegedrillknicken|zwichrzenie
+lokales Beulen|wyboczenie miejscowe
+Grenzzustand der Tragfähigkeit|stan graniczny nośności
+Grenzzustand der Gebrauchstauglichkeit|stan graniczny użytkowalności
+Werkstattzeichnung|rysunek warsztatowy
+Montagezeichnung|rysunek montażowy
+Übersichtszeichnung|rysunek zestawieniowy
+Bestandszeichnung|rysunek powykonawczy
+Zusammenbauzeichnung|rysunek złożeniowy
+Stückliste|wykaz części
+Zuschnittliste|wykaz elementów do cięcia
+Schnittliste|wykaz elementów do cięcia
+Blechzuschnitt|wykrawanie blachy
+Schachtelplan|plan rozmieszczenia detali do rozkroju
+Blechdicke|grubość blachy
+Nenndicke|grubość nominalna
+Korrosionszuschlag|naddatek na korozję
+Stahlgüte|gatunek stali
+Werkstoffnummer|numer materiału
+Werkstoffbezeichnung|oznaczenie materiału
+Baustahl|stal konstrukcyjna
+nichtrostender Stahl|stal nierdzewna
+wetterfester Baustahl|stal konstrukcyjna trudno rdzewiejąca
+niedriglegierter Stahl|stal niskostopowa
+Vergütungsstahl|stal do ulepszania cieplnego
+Streckgrenze|granica plastyczności
+obere Streckgrenze|górna granica plastyczności
+untere Streckgrenze|dolna granica plastyczności
+Dehngrenze|umowna granica plastyczności
+Zugfestigkeit|wytrzymałość na rozciąganie
+Bruchdehnung|wydłużenie po zerwaniu
+Kohlenstoffäquivalent|równoważnik węgla
+Schmelzennummer|numer wytopu
+Schmelznummer|numer wytopu
+Walzrichtung|kierunek walcowania
+Wärmebehandlung|obróbka cieplna
+Warmwalzen|walcowanie na gorąco
+Kaltwalzen|walcowanie na zimno
+Normalglühen|wyżarzanie normalizujące
+Spannungsarmglühen|wyżarzanie odprężające
+Weichglühen|wyżarzanie zmiękczające
+Lösungsglühen|przesycanie
+Einsatzhärten|utwardzanie warstwy nawęglonej
+Induktionshärten|hartowanie indukcyjne
+Vergüten|ulepszanie cieplne
+Abschrecken und Anlassen|hartowanie i odpuszczanie
+Einhärtungstiefe|głębokość warstwy zahartowanej
+Schweißnaht|spoina
+Kehlnaht|spoina pachwinowa
+Stumpfnaht|spoina czołowa
+I-Naht|spoina czołowa typu I
+V-Naht|spoina czołowa typu V
+Doppel-V-Naht|spoina czołowa typu X
+durchgeschweißte Naht|spoina z pełnym przetopem
+voll durchgeschweißte Naht|spoina z pełnym przetopem
+teilweise durchgeschweißte Naht|spoina z niepełnym przetopem
+beidseitige Kehlnaht|dwustronna spoina pachwinowa
+umlaufende Schweißnaht|spoina obwodowa
+unterbrochene Schweißnaht|spoina przerywana
+durchgehende Schweißnaht|spoina ciągła
+Dichtnaht|spoina uszczelniająca
+Heftnaht|spoina sczepna
+Lochnaht|spoina otworowa
+Schlitznaht|spoina szczelinowa
+Werkstattnaht|spoina warsztatowa
+Baustellenschweißung|spawanie na budowie
+Montageschweißnaht|spoina montażowa
+Schweißstoß|złącze spawane
+Stumpfstoß|złącze doczołowe
+Überlappstoß|złącze zakładkowe
+Eckstoß|złącze narożne
+T-Stoß|złącze teowe
+Kreuzstoß|złącze krzyżowe
+Schweißfuge|rowek spawalniczy
+Fugenöffnungswinkel|kąt rozwarcia rowka spawalniczego
+Flankenwinkel|kąt ukosowania
+Steghöhe an der Schweißfuge|wysokość progu rowka spawalniczego
+Wurzelspalt|odstęp w grani
+Wurzelsteg|próg rowka spawalniczego
+Nahtvorbereitung|przygotowanie złącza do spawania
+Schweißkantenvorbereitung|przygotowanie krawędzi do spawania
+Nahtflanke|ścianka rowka spawalniczego
+Schweißnahtdicke|grubość spoiny
+Kehlnahtdicke|grubość gardzieli spoiny pachwinowej
+Nahtdicke a|grubość gardzieli a
+Schenkellänge|długość ramienia spoiny
+Schenkellänge der Kehlnaht|długość ramienia spoiny pachwinowej
+Nahtlänge|długość spoiny
+wirksame Nahtlänge|efektywna długość spoiny
+Nahtüberhöhung|nadlew spoiny
+Nahtübergang|przejście spoiny w materiał podstawowy
+Wurzelüberhöhung|nadlew grani
+Nahtwurzel|grań spoiny
+Nahtoberfläche|lico spoiny
+Wurzellage|ścieg graniowy
+Fülllage|ścieg wypełniający
+Decklage|ścieg licowy
+Schweißraupe|ścieg spoiny
+Strichraupe|ścieg prosty
+Pendelraupe|ścieg zakosowy
+Schweißbad|jeziorko spawalnicze
+Schmelzlinie|linia wtopienia
+Schmelzzone|strefa stopienia
+Wärmeeinflusszone|strefa wpływu ciepła
+Wärmeeinflußzone|strefa wpływu ciepła
+Grundwerkstoff|materiał podstawowy
+Schweißzusatz|spoiwo
+Schweißzusatzwerkstoff|materiał dodatkowy do spawania
+Schweißgut|metal spoiny
+Drahtelektrode|drut elektrodowy
+Fülldraht|drut proszkowy
+Massivdraht|drut lity
+umhüllte Stabelektrode|elektroda otulona
+Schutzgas|gaz osłonowy
+Formiergas|gaz osłonowy grani
+Wurzelschutzgas|gaz osłonowy grani
+Schweißbadsicherung|podkładka spawalnicza
+keramische Schweißbadsicherung|ceramiczna podkładka spawalnicza
+Lichtbogenlänge|długość łuku spawalniczego
+Lichtbogenspannung|napięcie łuku
+Schweißstrom|natężenie prądu spawania
+Drahtvorschubgeschwindigkeit|prędkość podawania drutu
+Schweißgeschwindigkeit|prędkość spawania
+Streckenenergie|energia liniowa spawania
+Wärmeeinbringung|doprowadzanie ciepła
+Vorwärmtemperatur|temperatura podgrzewania wstępnego
+Mindestvorwärmtemperatur|minimalna temperatura podgrzewania wstępnego
+Zwischenlagentemperatur|temperatura międzyściegowa
+Wärmenachbehandlung|obróbka cieplna po spawaniu
+Schweißfolge|kolejność spawania
+Schweißreihenfolge|kolejność spawania
+Schweißverzug|odkształcenie spawalnicze
+Winkelschrumpfung|odkształcenie kątowe wskutek skurczu
+Schrumpfspannung|naprężenie skurczowe
+Eigenspannung|naprężenie własne
+Schweißeignung|spawalność
+Schweißbarkeit|spawalność
+Schweißanweisung|instrukcja technologiczna spawania
+vorläufige Schweißanweisung|wstępna instrukcja technologiczna spawania
+Schweißverfahrensprüfung|badanie technologii spawania
+Bericht über die Qualifizierung des Schweißverfahrens|protokół kwalifikowania technologii spawania
+Schweißerprüfung|egzamin kwalifikacyjny spawacza
+Schweißerprüfbescheinigung|świadectwo egzaminu kwalifikacyjnego spawacza
+Schweißaufsicht|nadzór spawalniczy
+Schweißaufsichtsperson|koordynator spawalniczy
+Schweißnahtplan|mapa spoin
+Schweißnahtnummer|numer identyfikacyjny spoiny
+Schweißprotokoll|protokół spawania
+Schweißpositionsnummer|numer pozycji spawalniczej
+Schweißposition|pozycja spawania
+Pfeilseite|strona wskazana strzałką
+Gegenseite der Verbindung|przeciwna strona złącza
+Schweißnahtsymbol|symbol spoiny
+Metall-Aktivgasschweißen|spawanie MAG
+Metall-Inertgasschweißen|spawanie MIG
+Metallschutzgasschweißen|spawanie elektrodą topliwą w osłonie gazu
+Wolfram-Inertgasschweißen|spawanie TIG
+WIG-Schweißen|spawanie TIG
+MAG-Schweißen|spawanie MAG
+MIG-Schweißen|spawanie MIG
+Lichtbogenhandschweißen|ręczne spawanie łukowe elektrodą otuloną
+Unterpulverschweißen|spawanie łukiem krytym
+Bolzenschweißen|spawanie łukowe kołków
+Widerstandspunktschweißen|zgrzewanie rezystancyjne punktowe
+Brennschneiden|cięcie tlenowe
+Plasmaschneiden|cięcie plazmowe
+Laserstrahlschneiden|cięcie laserowe
+Wasserstrahlschneiden|cięcie strumieniem wody
+Fugenhobeln|żłobienie rowka
+Wurzel ausarbeiten|usunąć grań przed podspawaniem
+Wurzel bis auf gesundes Metall ausarbeiten|usunąć grań do zdrowego metalu
+Wurzellage reinigen|oczyścić ścieg graniowy
+Schlacke zwischen den Lagen entfernen|usuwać żużel pomiędzy ściegami
+Schweißspritzer entfernen|usunąć odpryski spawalnicze
+Schweißschlacke und Spritzer entfernen|usunąć żużel i odpryski spawalnicze
+Naht bündig schleifen|zeszlifować spoinę na równo z powierzchnią
+umlaufend schweißen|spawać dookoła
+beidseitig schweißen|spawać po obu stronach
+vor dem Schweißen heften|sczepić przed spawaniem
+Wurzelspalt vor dem Heften prüfen|sprawdzić odstęp w grani przed sczepianiem
+Zwischenlagentemperatur vor jeder Lage prüfen|sprawdzać temperaturę międzyściegową przed każdym ściegiem
+Schweißparameter dokumentieren|rejestrować parametry spawania
+Kehlnaht prüfen|sprawdzić spoinę pachwinową
+Fehlstellen ausschleifen|usunąć niezgodności przez szlifowanie
+Reparatur nach freigegebener Schweißanweisung|naprawa zgodnie z zatwierdzoną instrukcją technologiczną spawania
+Reparaturstelle erneut prüfen|ponownie skontrolować miejsce naprawy
+Anlaufblech|płytka nabiegowa
+Auslaufblech|płytka wybiegowa
+Flammrichten|prostowanie płomieniowe
+Schweißvorrichtung|przyrząd spawalniczy
+Schweißdrehtisch|stół obrotowy do spawania
+Aufspannvorrichtung|przyrząd do mocowania przedmiotu
+Anschlagöse|ucho do podnoszenia
+Anschlagpunkt|punkt podnoszenia
+Ankerbolzen|śruba kotwiąca
+Fundamentschraube|śruba fundamentowa
+Unterlegscheibe|podkładka pod śrubę lub nakrętkę
+gehärtete Unterlegscheibe|podkładka hartowana
+Sicherungsmutter|nakrętka zabezpieczająca
+vorgespannte Schraubenverbindung|sprężane połączenie śrubowe
+nicht vorgespannte Schraubenverbindung|niesprężane połączenie śrubowe
+gleitfeste Verbindung|połączenie cierne odporne na poślizg
+Vorspannkraft|siła sprężenia
+Anziehdrehmoment|moment dokręcania
+Drehmomentschlüssel|klucz dynamometryczny
+Lochleibung|docisk do ścianki otworu
+Randabstand der Bohrung|odległość otworu od krawędzi
+Schraubenloch|otwór na śrubę
+Langloch|otwór podłużny
+Durchgangsbohrung|otwór przelotowy
+Sackloch|otwór nieprzelotowy
+Bohrungsabstand|rozstaw otworów
+Bohrbild|układ otworów
+Passbohrung|otwór pasowany
+Passstift|kołek ustalający
+Passfeder|wpust
+Passfedernut|rowek wpustowy
+Übermaßpassung|pasowanie ciasne
+Spielpassung|pasowanie luźne
+Übergangspassung|pasowanie mieszane
+Presssitz|połączenie wciskowe
+Schrumpfsitz|połączenie skurczowe
+Probezusammenbau|montaż próbny
+Montagereihenfolge|kolejność montażu
+Montagetoleranz|tolerancja montażowa
+Montagespiel|luz montażowy
+Ausgleichsblech|podkładka wyrównawcza
+schwindarmer Vergussmörtel|zaprawa podlewkowa o ograniczonym skurczu
+schwindfreier Vergussmörtel|zaprawa podlewkowa bezskurczowa
+Fußplatten untergießen|wykonać podlewkę pod blachami podstawy
+Schrauben über Kreuz anziehen|dokręcać śruby na krzyż
+mit vorgeschriebenem Drehmoment anziehen|dokręcić do wymaganego momentu
+Gewinde vor der Montage reinigen|oczyścić gwinty przed montażem
+Fügeflächen sauber halten|utrzymywać powierzchnie styku w czystości
+Spanen|obróbka skrawaniem
+spanende Bearbeitung|obróbka skrawaniem
+Bearbeitungszugabe|naddatek na obróbkę skrawaniem
+Bearbeitungsaufmaß|naddatek na obróbkę skrawaniem
+Schruppbearbeitung|obróbka zgrubna
+Schlichtbearbeitung|obróbka wykańczająca
+Fertigbearbeitung|obróbka wykańczająca
+Zwischenbearbeitung|obróbka pośrednia
+Drehbearbeitung|obróbka tokarska
+Längsdrehen|toczenie wzdłużne
+Plandrehen|toczenie czołowe
+Außendrehen|toczenie zewnętrzne
+Innendrehen|toczenie wewnętrzne
+Gewindedrehen|toczenie gwintu
+Einstechen|toczenie rowka
+Abstechen|przecinanie na tokarce
+Drehfutter|uchwyt tokarski
+Dreibackenfutter|uchwyt trójszczękowy
+Spannzangenfutter|uchwyt z tulejką zaciskową
+Planscheibe|tarcza tokarska
+Reitstock|konik tokarki
+mitlaufende Körnerspitze|kieł obrotowy
+feste Lünette|podtrzymka stała
+Wendeschneidplatte|wymienna płytka skrawająca
+Hartmetallschneidplatte|płytka skrawająca z węglików spiekanych
+Schneidkantenradius|promień zaokrąglenia krawędzi skrawającej
+Eckenradius der Schneidplatte|promień naroża płytki skrawającej
+Spanbrecher|łamacz wiórów
+Aufbauschneide|narost na ostrzu
+Werkzeugverschleiß|zużycie narzędzia
+Werkzeugstandzeit|trwałość narzędzia
+Werkzeugkorrektur|korekcja narzędzia
+Werkzeuglängenkorrektur|kompensacja długości narzędzia
+Werkstücknullpunkt|punkt zerowy przedmiotu obrabianego
+Schnittgeschwindigkeit|prędkość skrawania
+Spindeldrehzahl|prędkość obrotowa wrzeciona
+Vorschub pro Zahn|posuw na ząb
+Vorschub je Umdrehung|posuw na obrót
+Schnitttiefe|głębokość skrawania
+Kühlschmierstoff|ciecz chłodząco-smarująca
+Planfräsen|frezowanie czołowe
+Umfangsfräsen|frezowanie obwodowe
+Gleichlauffräsen|frezowanie współbieżne
+Gegenlauffräsen|frezowanie przeciwbieżne
+Nutfräsen|frezowanie rowków
+Gewindefräsen|frezowanie gwintu
+Gewindeschneiden|nacinanie gwintu
+Kernlochdurchmesser|średnica otworu pod gwint
+Gewindesteigung|skok gwintu
+Gewindetiefe|głębokość gwintu
+Gewindeauslauf|wybieg gwintu
+Gewindefreistich|rowek wybiegowy gwintu
+Innengewinde|gwint wewnętrzny
+Außengewinde|gwint zewnętrzny
+Feingewinde|gwint drobnozwojny
+Linksgewinde|gwint lewy
+Gewindeeinsatz|wkładka gwintowa
+Gewindewalzen|walcowanie gwintu
+Ausdrehkopf|głowica wytaczarska
+Bohrstange|wytaczak
+Tieflochbohren|wiercenie głębokich otworów
+Kegelsenkung|pogłębienie stożkowe
+Zylindersenkung|pogłębienie walcowe
+Aufreiben|rozwiercanie
+Reibahle|rozwiertak
+Planschleifen|szlifowanie płaszczyzn
+Rundschleifen|szlifowanie powierzchni walcowych
+spitzenloses Schleifen|szlifowanie bezkłowe
+Schleifbrand|przypalenie szlifierskie
+Schleifscheibe abrichten|obciągnąć ściernicę
+Honen|gładzenie
+Läppen|docieranie
+Rändeln|radełkowanie
+Walzglätten|nagniatanie rolkowe
+Biegeradius|promień gięcia
+Biegezugabe|naddatek na gięcie
+Biegelinie|linia gięcia
+Rückfederung beim Biegen|sprężynowanie przy gięciu
+Abkantpresse|prasa krawędziowa
+Bohrung aufreiben|rozwiercić otwór
+im Zusammenbau bohren|wiercić w złożeniu
+nach dem Schweißen bearbeiten|obrobić po spawaniu
+in einer Aufspannung bearbeiten|obrobić w jednym zamocowaniu
+beide Flächen in einer Aufspannung bearbeiten|obrobić obie powierzchnie w jednym zamocowaniu
+alle Kanten entgraten|usunąć zadziory ze wszystkich krawędzi
+scharfe Kanten brechen|stępić ostre krawędzie
+Bohrung nicht durchbohren|nie przewiercać otworu na wylot
+Bohrungstiefe kontrollieren|sprawdzić głębokość otworu
+Bearbeitungszugabe kontrollieren|sprawdzić naddatek na obróbkę skrawaniem
+Anlageflächen schützen|zabezpieczyć powierzchnie przylegania
+alle Maße in Millimetern|wszystkie wymiary w milimetrach
+wenn nicht anders angegeben|jeżeli nie określono inaczej
+soweit nicht anders angegeben|jeżeli nie określono inaczej
+Zeichnung nicht maßstäblich|rysunek bez skali
+Maße nicht aus der Zeichnung abgreifen|nie odczytywać wymiarów ze skali rysunku
+
+# 02 Przygotowanie powierzchni i powłoki
+Oberflächenvorbereitung|przygotowanie powierzchni
+Strahlen mit Strahlmitteln|czyszczenie strumieniowo-ścierne
+Druckluftstrahlen|obróbka strumieniowo-ścierna sprężonym powietrzem
+Trockenstrahlen|obróbka strumieniowo-ścierna na sucho
+Nassstrahlen|obróbka strumieniowo-ścierna na mokro
+Sandstrahlen|piaskowanie
+Kugelstrahlen|śrutowanie kulistym ścierniwem
+Sweep-Strahlen|lekkie omiecenie strumieniowo-ścierne
+Strahlmittel|ścierniwo
+Strahlkabine|komora do obróbki strumieniowo-ściernej
+Strahlmittelrückstände|pozostałości ścierniwa
+Vorbereitungsgrad|stopień przygotowania powierzchni
+Reinheitsgrad|stopień oczyszczenia
+Norm-Reinheitsgrad|normowy stopień oczyszczenia
+Rostgrad|stopień skorodowania
+Zunder|zgorzelina
+Walzzunder|zgorzelina walcownicza
+Flugrost|rdza nalotowa
+Kantenverrundung|zaokrąglanie krawędzi
+Kantenradius|promień zaokrąglenia krawędzi
+Oberflächenprofil|profil powierzchni
+Rauheitsprofil|profil chropowatości
+Rauheitsvergleichsmuster|wzorzec porównawczy chropowatości
+lösliche Salze|rozpuszczalne sole
+lösliche Salzverunreinigungen|zanieczyszczenie rozpuszczalnymi solami
+Bresle-Verfahren|metoda Bresle’a
+Staubbelastung der Oberfläche|zapylenie powierzchni
+Untergrundtemperatur|temperatura podłoża
+relative Luftfeuchtigkeit|wilgotność względna powietrza
+Taupunkt|punkt rosy
+Taupunktabstand|różnica temperatury podłoża i punktu rosy
+Beschichtungssystem|system powłokowy
+Korrosionsschutz|ochrona antykorozyjna
+Korrosivitätskategorie|kategoria korozyjności
+Schutzdauer|okres trwałości ochrony
+Grundbeschichtung|warstwa gruntująca
+Zwischenbeschichtung|warstwa pośrednia
+Deckbeschichtung|warstwa nawierzchniowa
+Decklack|farba nawierzchniowa
+Haftgrund|grunt sczepny
+Grundierung|gruntowanie
+zinkreiche Grundierung|farba gruntująca bogata w cynk
+Zinkstaubgrundierung|farba gruntująca z pyłem cynkowym
+Epoxidharzgrundierung|epoksydowa farba gruntująca
+Epoxidharzbeschichtung|powłoka epoksydowa
+Polyurethan-Deckbeschichtung|poliuretanowa powłoka nawierzchniowa
+dämmschichtbildende Beschichtung|powłoka pęczniejąca
+Brandschutzbeschichtung|powłoka ogniochronna
+Kantenvorlage|wyprawka malarska na krawędziach
+Kantenflucht|cofanie się powłoki na krawędziach
+Voranstrich an Kanten und Schweißnähten|malowanie wyprawkowe krawędzi i spoin
+Mischungsverhältnis|proporcja mieszania
+Induktionszeit|czas dojrzewania mieszaniny
+Topfzeit|czas przydatności mieszaniny do użycia
+Verarbeitungszeit|czas przydatności do nakładania
+Überarbeitungsintervall|odstęp przed nałożeniem kolejnej warstwy
+Mindestüberarbeitungszeit|minimalny czas przed nałożeniem kolejnej warstwy
+Aushärtezeit|czas utwardzania
+Volumenfestkörper|objętościowa zawartość części stałych
+theoretische Ergiebigkeit|wydajność teoretyczna farby
+Airless-Spritzen|natrysk hydrodynamiczny
+Druckluftspritzen|natrysk pneumatyczny
+Spritzdüse|dysza natryskowa
+Spritznebel|mgła natryskowa
+Nassschichtdicke|grubość mokrej powłoki
+Nassfilmdicke|grubość mokrej powłoki
+Trockenschichtdicke|grubość suchej powłoki
+Trockenfilmdicke|grubość suchej powłoki
+Sollschichtdicke|wymagana grubość powłoki
+Soll-Trockenschichtdicke|nominalna grubość suchej powłoki
+Gesamttrockenschichtdicke|całkowita grubość suchej powłoki
+Mindesttrockenschichtdicke|minimalna grubość suchej powłoki
+Nassfilmkamm|grzebień do pomiaru grubości mokrej powłoki
+Schichtdickenmessgerät|miernik grubości powłoki
+Abreißprüfung|badanie metodą odrywania
+Haftzugprüfung|badanie przyczepności metodą odrywania
+Gitterschnittprüfung|badanie metodą siatki nacięć
+Porenprüfung|badanie nieciągłości powłoki
+Blasenbildung|pęcherzenie powłoki
+Unterrostung|korozja podpowłokowa
+Abblättern der Beschichtung|łuszczenie się powłoki
+Kreidung der Beschichtung|kredowanie powłoki
+Orangenhaut|efekt skórki pomarańczowej
+Läuferbildung|tworzenie zacieków
+Salzsprühnebelprüfung|badanie w rozpylonej solance
+neutraler Salzsprühnebel|obojętna mgła solna
+Feuerverzinken|cynkowanie ogniowe
+Feuerverzinkung|cynkowanie ogniowe
+Stückverzinkung|cynkowanie jednostkowe
+Spritzverzinken|cynkowanie natryskowe
+Zinkschicht|powłoka cynkowa
+Entlüftungsbohrung zum Verzinken|otwór odpowietrzający do cynkowania
+Ablaufbohrung zum Verzinken|otwór odpływowy do cynkowania
+Weißrost|biała korozja cynku
+thermisches Spritzen|natryskiwanie cieplne
+Pulverbeschichtung|malowanie proszkowe
+Duplex-System|system duplex obejmujący cynkowanie i malowanie
+Oberfläche vor dem Strahlen entfetten|odtłuścić powierzchnię przed obróbką strumieniowo-ścierną
+Oberfläche vor dem Beschichten reinigen|oczyścić powierzchnię przed nałożeniem powłoki
+scharfe Kanten vor der Beschichtung abrunden|zaokrąglić ostre krawędzie przed nałożeniem powłoki
+Strahlmittelreste entfernen|usunąć pozostałości ścierniwa
+Taupunkt vor der Beschichtung prüfen|sprawdzić punkt rosy przed malowaniem
+nicht auf feuchtem Untergrund beschichten|nie nakładać powłoki na wilgotne podłoże
+Gewinde vor dem Lackieren abdecken|zamaskować gwinty przed malowaniem
+bearbeitete Flächen abdecken|zamaskować powierzchnie obrobione skrawaniem
+Trockenschichtdicke messen|zmierzyć grubość suchej powłoki
+Nassschichtdicke messen|zmierzyć grubość mokrej powłoki
+Aushärtezeit einhalten|przestrzegać czasu utwardzania
+Mischungsverhältnis einhalten|przestrzegać proporcji mieszania
+beschädigte Beschichtung ausbessern|naprawić uszkodzoną powłokę
+Technisches Merkblatt|karta techniczna produktu
+Sicherheitsdatenblatt|karta charakterystyki
+Beschichtungsprotokoll|protokół nakładania powłoki
+
+# 03 Kontrola jakości, metrologia i normy
+zerstörungsfreie Prüfung|badanie nieniszczące
+zerstörungsfreie Prüfungen|badania nieniszczące
+Sichtprüfung|badanie wizualne
+visuelle Prüfung|badanie wizualne
+Magnetpulverprüfung|badanie magnetyczno-proszkowe
+Farbeindringprüfung|badanie penetracyjne barwne
+Eindringprüfung|badanie penetracyjne
+Ultraschallprüfung|badanie ultradźwiękowe
+Durchstrahlungsprüfung|badanie radiograficzne
+Röntgenprüfung|badanie rentgenowskie
+Wirbelstromprüfung|badanie metodą prądów wirowych
+Dichtheitsprüfung|badanie szczelności
+hydrostatische Druckprüfung|próba hydrostatyczna
+Prüfumfang|zakres kontroli
+Prüfbereich|obszar badania
+Prüfempfindlichkeit|czułość badania
+Eindringdauer|czas wnikania penetrantu
+Entwicklungsdauer beim Eindringverfahren|czas wywoływania wskazań w badaniu penetracyjnym
+Prüfbericht|protokół badania
+Prüfprotokoll|protokół badania
+Prüfbescheinigung|dokument kontroli
+Abnahmeprüfzeugnis|świadectwo odbioru
+Abnahmeprüfzeugnis 3.1|świadectwo odbioru 3.1
+Abnahmeprüfzeugnis 3.2|świadectwo odbioru 3.2
+Konformitätserklärung|deklaracja zgodności
+Leistungserklärung|deklaracja właściwości użytkowych
+werkseigene Produktionskontrolle|zakładowa kontrola produkcji
+Ausführungsklasse|klasa wykonania
+Ausführungsspezifikation|specyfikacja wykonania
+Qualitätsstufe|poziom jakości
+Bewertungsgruppe|poziom jakości według niezgodności spawalniczych
+Zulässigkeitsgrenze|granica dopuszczalności
+Abnahmekriterien|kryteria odbioru
+Annahmekriterien|kryteria akceptacji
+Schweißnahtunregelmäßigkeit|niezgodność spawalnicza
+Bindefehler|brak wtopienia
+Flankenbindefehler|brak wtopienia w ściankę rowka
+Wurzelbindefehler|brak wtopienia w grani
+ungenügende Durchschweißung|niepełny przetop
+mangelnde Durchschweißung|brak przetopu
+Einbrandkerbe|podtopienie spoiny
+Schlackeneinschluss|wtrącenie żużla
+Wolframeinschluss|wtrącenie wolframu
+Gaspore|pęcherz gazowy
+Porennest|skupisko pęcherzy gazowych
+Porenzeile|pasmo pęcherzy gazowych
+Wurzelrückfall|wklęśnięcie grani
+Durchbrand|przepalenie
+Endkraterriss|pęknięcie kraterowe
+Längsriss|pęknięcie podłużne
+Querriss|pęknięcie poprzeczne
+Wurzelriss|pęknięcie graniowe
+wasserstoffinduzierte Rissbildung|pękanie indukowane wodorem
+lamellares Reißen|pękanie lamelarne
+Kantenversatz|przesunięcie brzegów złącza
+Winkelversatz|przesunięcie kątowe brzegów złącza
+Kerbschlagbiegeversuch|próba udarności Charpy’ego
+Kerbschlagarbeit|energia łamania
+Zugversuch|próba rozciągania
+Biegeversuch|próba zginania
+Härteprüfung nach Vickers|pomiar twardości metodą Vickersa
+Härteverlauf|przebieg twardości
+Makroschliff|zgład do badań makroskopowych
+Maßprüfung|kontrola wymiarowa
+Maßprotokoll|protokół kontroli wymiarowej
+Maßtoleranz|tolerancja wymiarowa
+Allgemeintoleranzen|tolerancje ogólne
+wesentliche Toleranzen|tolerancje podstawowe
+funktionale Toleranzen|tolerancje funkcjonalne
+Toleranzfeld|pole tolerancji
+Toleranzzone|pole tolerancji
+Grenzabmaß|odchyłka graniczna
+oberes Abmaß|odchyłka górna
+unteres Abmaß|odchyłka dolna
+Geradheitstoleranz|tolerancja prostoliniowości
+Ebenheitstoleranz|tolerancja płaskości
+Rechtwinkligkeitstoleranz|tolerancja prostopadłości
+Parallelitätstoleranz|tolerancja równoległości
+Rundheitstoleranz|tolerancja okrągłości
+Zylindrizitätstoleranz|tolerancja walcowości
+Positionstoleranz|tolerancja pozycji
+Gesamtrundlauf|bicie całkowite
+Radialrundlauf|bicie promieniowe
+Planlauf|bicie osiowe
+Bezugsfläche|powierzchnia odniesienia
+Bezugsachse|oś bazowa
+Bezugssystem|układ baz odniesienia
+Höchstmaß|górny wymiar graniczny
+Mindestmaß|dolny wymiar graniczny
+Oberflächenrauheit|chropowatość powierzchni
+arithmetischer Mittenrauwert|średnie arytmetyczne odchylenie profilu chropowatości
+gemittelte Rautiefe|średnia głębokość chropowatości
+Messschieber|suwmiarka
+Bügelmessschraube|mikrometr zewnętrzny
+Messuhr|czujnik zegarowy
+Endmaß|płytka wzorcowa
+Fühlerlehre|szczelinomierz
+Grenzlehrdorn|sprawdzian trzpieniowy przechodni i nieprzechodni
+Gewindelehrdorn|sprawdzian trzpieniowy do gwintów
+Gewindelehrring|sprawdzian pierścieniowy do gwintów
+Koordinatenmessgerät|współrzędnościowa maszyna pomiarowa
+Messunsicherheit|niepewność pomiaru
+Kalibrierschein|świadectwo wzorcowania
+Prüfmittelüberwachung|nadzór nad wyposażeniem pomiarowym
+Erstmusterprüfung|kontrola pierwszej sztuki
+Qualitätsprüfplan|plan kontroli jakości
+Prüf- und Inspektionsplan|plan kontroli i badań
+Haltepunkt|punkt zatrzymania prac
+Meldepunkt zur Prüfung|punkt zgłoszenia do kontroli
+Abweichungsbericht|raport niezgodności
+Korrekturmaßnahme|działanie korygujące
+Ursachenanalyse|analiza przyczyny źródłowej
+Sonderfreigabe|zgoda na odstępstwo
+Endabnahme|odbiór końcowy
+Nachprüfung|kontrola ponowna
+Rückverfolgbarkeit|identyfikowalność
+alle Maße nach dem Schweißen prüfen|sprawdzić wszystkie wymiary po spawaniu
+Maßabweichungen dokumentieren|odnotować odchyłki wymiarowe
+Kennzeichnung vor dem Zuschnitt übertragen|przenieść oznaczenie identyfikacyjne przed cięciem
+Magnetpulverprüfung durchführen|przeprowadzić badanie magnetyczno-proszkowe
+Prüfergebnisse dokumentieren|udokumentować wyniki badań
+vor dem Lackieren prüfen|przeprowadzić kontrolę przed malowaniem
+zur Fertigung freigegeben|zatwierdzono do wykonania
+EN 1090-1|EN 1090-1
+EN 1090-2|EN 1090-2
+EN 10204|EN 10204
+EN ISO 5817|EN ISO 5817
+EN ISO 3834|EN ISO 3834
+EN ISO 8501-1|EN ISO 8501-1
+EN ISO 12944|EN ISO 12944
+EN ISO 13920|EN ISO 13920
+EN ISO 17638|EN ISO 17638
+EN ISO 19840|EN ISO 19840
+
+# 04 Elektrotechnika i energia
+Schutzleiter|przewód ochronny
+Schutzpotentialausgleich|ochronne połączenie wyrównawcze
+Isolationswiderstand|rezystancja izolacji
+Isolationswiderstand messen|zmierzyć rezystancję izolacji
+Bemessungsspannung|napięcie znamionowe
+Bemessungsstrom|prąd znamionowy
+Klemmenplan|plan zacisków
+Schaltschrank|szafa sterownicza
+Speicherprogrammierbare Steuerung|programowalny sterownik logiczny
+Frequenzumrichter|przemiennik częstotliwości
+Drehstrommotor|silnik trójfazowy
+
+# 05 Transport i okrętownictwo
+Schienenfahrzeug|pojazd szynowy
+Radlenker|kierownica torowa
+Gleissteifigkeit|sztywność toru
+Schiffsrumpf|kadłub statku
+Querschott|gródź poprzeczna
+Hebevorgang|operacja podnoszenia
+Lastaufnahmemittel|osprzęt do podnoszenia
+
+# 06 Instalacje, środowisko i BHP
+Absauganlage|instalacja odciągowa
+Schweißrauchabsaugung|odciąg dymów spawalniczych
+Atemschutzgerät|sprzęt ochrony dróg oddechowych
+persönliche Schutzausrüstung|środki ochrony indywidualnej
+Rohrleitungsisometrie|izometria rurociągu
+Rohrhalterung|podpora rurociągu
+Rohrleitungsprüfung|badanie rurociągu
+Druckbehälter|zbiornik ciśnieniowy
+betriebliche Gefährdungsbeurteilung|ocena zagrożeń w miejscu pracy

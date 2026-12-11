@@ -83,14 +83,14 @@ class TranslationSettings(BaseModel):
     """Translation related settings"""
 
     min_text_length: int = Field(
-        default=5, description="Minimum text length to translate"
+        default=2, description="Minimum text length to translate"
     )
     rpc_doclayout: str | None = Field(
         default=None,
         description="RPC service host address for document layout analysis",
     )
     lang_in: str = Field(default="en", description="Source language code")
-    lang_out: str = Field(default="zh", description="Target language code")
+    lang_out: str = Field(default="pl", description="Target language code")
     output: str | None = Field(
         default=None, description="Output directory for translated files"
     )
@@ -103,6 +103,10 @@ class TranslationSettings(BaseModel):
     glossaries: str | None = Field(
         default=None,
         description="Glossary file list.",
+    )
+    disable_technical_profile: bool = Field(
+        default=False,
+        description="Disable the bundled EN/DE-to-Polish glossary and technical translation instructions",
     )
     save_auto_extracted_glossary: bool = Field(
         default=False, description="save automatically extracted glossary"

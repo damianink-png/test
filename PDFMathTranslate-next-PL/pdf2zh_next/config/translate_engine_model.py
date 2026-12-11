@@ -35,12 +35,12 @@ def _clean_url(value: str | None) -> str | None:
     cleaned = value.strip().rstrip("/")
     # Remove /chat/completions suffix for OpenAI-compatible APIs
     cleaned = re.sub(r"/chat/completions/?$", "", cleaned)
-    return cleaned.rstrip("/")
+    return cleaned.rstrip("/") or None
 
 
 def _check_if_positive_float(value: str | None, field: str = "Value") -> str | None:
     """Check if a string can be parsed as a positive float"""
-    if value is None:
+    if not value:
         return None
 
     try:

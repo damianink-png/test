@@ -13,10 +13,6 @@ def main(address_file: Path) -> None:
         "--gui",
         "--ui-lang",
         "pl",
-        "--lang-in",
-        "en",
-        "--lang-out",
-        "pl",
     ]
 
     from pdf2zh_next.gui import demo

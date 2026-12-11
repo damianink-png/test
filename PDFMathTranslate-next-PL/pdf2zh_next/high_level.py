@@ -22,6 +22,8 @@ from babeldoc.main import create_progress_handler
 from rich.logging import RichHandler
 
 from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.technical import TECHNICAL_SYSTEM_PROMPT
+from pdf2zh_next.technical import bundled_glossary_for
 from pdf2zh_next.translator import get_term_translator
 from pdf2zh_next.translator import get_translator
 from pdf2zh_next.utils import asynchronize
@@ -517,15 +519,49 @@ async def _translate_in_subprocess(
                 raise cb.error
 
 
-def _get_glossaries(settings: SettingsModel) -> list[Glossary] | None:
-    glossaries = []
-    if not settings.translation.glossaries:
+def _get_technical_glossary(settings: SettingsModel) -> Path | None:
+    translation = settings.translation
+    if translation.disable_technical_profile:
         return None
-    for file in settings.translation.glossaries.split(","):
-        glossaries.append(
-            Glossary.from_csv(Path(file), target_lang_out=settings.translation.lang_out)
-        )
-    return glossaries
+    return bundled_glossary_for(
+        getattr(settings.translate_engine_settings, "translate_engine_type", None),
+        translation.lang_in,
+        translation.lang_out,
+    )
+
+
+def _get_glossaries(settings: SettingsModel) -> list[Glossary] | None:
+    translation = settings.translation
+    files = translation.glossaries.split(",") if translation.glossaries else []
+    glossaries = [
+        Glossary.from_csv(Path(file), target_lang_out=translation.lang_out)
+        for file in files
+    ]
+    if bundled_csv := _get_technical_glossary(settings):
+        bundled = Glossary.from_csv(bundled_csv, target_lang_out="pl")
+        overrides = {
+            term for glossary in glossaries for term in glossary.normalized_lookup
+        }
+        if overrides.intersection(bundled.normalized_lookup):
+            bundled = Glossary(
+                bundled.name,
+                [
+                    entry
+                    for entry in bundled.entries
+                    if Glossary.normalize_source(entry.source) not in overrides
+                ],
+            )
+        glossaries.append(bundled)
+    return glossaries or None
+
+
+def _get_system_prompt(settings: SettingsModel) -> str | None:
+    custom_prompt = settings.translation.custom_system_prompt
+    if _get_technical_glossary(settings) is None:
+        return custom_prompt
+    if custom_prompt:
+        return f"{custom_prompt}\n\n{TECHNICAL_SYSTEM_PROMPT}"
+    return TECHNICAL_SYSTEM_PROMPT
 
 
 def create_babeldoc_config(settings: SettingsModel, file: Path) -> BabelDOCConfig:
@@ -535,23 +571,30 @@ def create_babeldoc_config(settings: SettingsModel, file: Path) -> BabelDOCConfi
     if translator is None:
         raise ValueError("No translator found")
 
-    if (
-        settings.term_extraction_engine_settings == settings.translate_engine_settings
-        and settings.translation.term_qps == settings.translation.qps
-    ):
-        term_extraction_translator = translator
-        if recommended_qps := getattr(translator, "pdf2zh_next_recommended_qps", None):
-            settings.translation.term_qps = recommended_qps
-            logger.info(f"Updated term qps to {recommended_qps}")
-        if recommended_pool_max_workers := getattr(
-            translator, "pdf2zh_next_recommended_pool_max_workers", None
+    # BabelDOC can replace user glossaries with automatically extracted terms.
+    auto_extract_glossary = (
+        not settings.translation.no_auto_extract_glossary
+        and _get_technical_glossary(settings) is None
+    )
+    term_extraction_translator = None
+    if auto_extract_glossary:
+        if (
+            settings.term_extraction_engine_settings == settings.translate_engine_settings
+            and settings.translation.term_qps == settings.translation.qps
         ):
-            settings.translation.term_pool_max_workers = recommended_pool_max_workers
-            logger.info(
-                f"Updated term pool max workers to {recommended_pool_max_workers}"
-            )
-    else:
-        term_extraction_translator = get_term_translator(settings)
+            term_extraction_translator = translator
+            if recommended_qps := getattr(translator, "pdf2zh_next_recommended_qps", None):
+                settings.translation.term_qps = recommended_qps
+                logger.info(f"Updated term qps to {recommended_qps}")
+            if recommended_pool_max_workers := getattr(
+                translator, "pdf2zh_next_recommended_pool_max_workers", None
+            ):
+                settings.translation.term_pool_max_workers = recommended_pool_max_workers
+                logger.info(
+                    f"Updated term pool max workers to {recommended_pool_max_workers}"
+                )
+        else:
+            term_extraction_translator = get_term_translator(settings)
 
     # 设置分割策略
     split_strategy = None
@@ -611,11 +654,11 @@ def create_babeldoc_config(settings: SettingsModel, file: Path) -> BabelDOCConfi
         table_model=table_model,
         skip_scanned_detection=settings.pdf.skip_scanned_detection,
         ocr_workaround=settings.pdf.ocr_workaround,
-        custom_system_prompt=settings.translation.custom_system_prompt,
+        custom_system_prompt=_get_system_prompt(settings),
         glossaries=_get_glossaries(settings),
         auto_enable_ocr_workaround=settings.pdf.auto_enable_ocr_workaround,
         pool_max_workers=settings.translation.pool_max_workers,
-        auto_extract_glossary=not settings.translation.no_auto_extract_glossary,
+        auto_extract_glossary=auto_extract_glossary,
         primary_font_family=settings.translation.primary_font_family,
         only_include_translated_page=settings.pdf.only_include_translated_page,
         # BabelDOC v0.5.1 new options

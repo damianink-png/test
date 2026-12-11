@@ -732,7 +732,7 @@ pl:
   All translations complete!: Ukończono tłumaczenie wszystkich plików.
   AnythingLLM API Key: Klucz API AnythingLLM
   AnythingLLM url: Adres URL AnythingLLM
-  Applies to English-to-Polish translation with a glossary-compatible LLM.: Działa przy tłumaczeniu z angielskiego na polski silnikiem LLM obsługującym słowniki.
+  Automatic technical profile (EN/DE → PL): Automatyczny profil techniczny (EN/DE → PL)
   Auto: Automatycznie
   Auto Term Extraction: Automatyczne wykrywanie terminów
   Auto enable OCR workaround (enable automatic OCR workaround for heavily scanned documents): Włączaj obejście OCR automatycznie dla dokumentów zawierających głównie
@@ -891,7 +891,8 @@ pl:
   Spanish: Hiszpański
   Split threshold factor for short lines: Współczynnik progu podziału krótkich wierszy
   Starting translation...: Rozpoczynanie tłumaczenia…
-  Steel fabrication glossary (EN → PL): Słownik konstrukcji stalowych (EN → PL)
+  Uses the glossary for the selected source language and instructions for technical documents with a glossary-compatible LLM.: Dobiera słownik do wybranego języka
+    źródłowego i dodaje instrukcje dla dokumentacji technicznej. Wymaga silnika LLM obsługującego słowniki.
   Swedish: Szwedzki
   Temperature for Aliyun DashScope service: Temperatura w Aliyun DashScope
   Temperature for OpenAI Compatible service: Temperatura w usługi zgodnej z OpenAI

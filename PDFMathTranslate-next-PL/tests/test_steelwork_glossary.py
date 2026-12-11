@@ -1,9 +1,17 @@
 import csv
 import sys
+from unittest.mock import Mock
 
+import pytest
+from pdf2zh_next import high_level
 from pdf2zh_next.config.model import SettingsModel
 from pdf2zh_next.config.model import TranslationSettings
+from pdf2zh_next.config.translate_engine_model import OpenAISettings
 from pdf2zh_next.high_level import _get_glossaries
+from pdf2zh_next.high_level import _get_system_prompt
+from pdf2zh_next.technical import BUNDLED_GLOSSARIES
+from pdf2zh_next.technical import TECHNICAL_SYSTEM_PROMPT
+from pdf2zh_next.technical import bundled_glossary_for
 
 
 def _gui(monkeypatch):
@@ -13,63 +21,127 @@ def _gui(monkeypatch):
     return gui
 
 
+def _settings(source="en", target="pl", **options):
+    return SettingsModel(
+        translation=TranslationSettings(lang_in=source, lang_out=target, **options),
+        translate_engine_settings=OpenAISettings(openai_api_key="test-key"),
+    )
+
+
 def test_polish_catalogue_is_available_in_gui(monkeypatch):
     gui = _gui(monkeypatch)
     catalogue = gui.get_translation_dic(gui.translation_file_path)
 
     assert ("Polski", "pl") in gui.LANGUAGES
     assert catalogue["pl"]["Translate"] == "Tłumacz"
-    assert catalogue["pl"]["Steel fabrication glossary (EN → PL)"].startswith("Słownik")
-
-
-def test_bundled_glossary_matches_steelwork_terms(monkeypatch):
-    gui = _gui(monkeypatch)
-    path = gui._build_glossary_list(None, "OpenAI", use_steelwork=True)
-    settings = SettingsModel(
-        translation=TranslationSettings(glossaries=path, lang_out="pl"),
-        translate_engine_settings=None,
+    assert catalogue["pl"]["Automatic technical profile (EN/DE → PL)"].startswith(
+        "Automatyczny profil"
     )
 
-    with gui.STEELWORK_GLOSSARY.open(encoding="utf-8", newline="") as file:
+
+@pytest.mark.parametrize(
+    ("source", "target", "count", "sample", "expected"),
+    [
+        (
+            "en",
+            "pl",
+            7453,
+            "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2.",
+            {
+                "fillet weld": "spoina pachwinowa",
+                "dry film thickness": "grubość suchej powłoki",
+                "machining allowance": "naddatek na obróbkę skrawaniem",
+                "EN 1090-2": "EN 1090-2",
+            },
+        ),
+        (
+            "de-DE",
+            "pl-PL",
+            5460,
+            "Kehlnaht mit Trockenschichtdicke und Bearbeitungszugabe. "
+            "Magnetpulverprüfung nach EN ISO 17638. Wärmeeinflusszone berücksichtigen.",
+            {
+                "Kehlnaht": "spoina pachwinowa",
+                "Trockenschichtdicke": "grubość suchej powłoki",
+                "Bearbeitungszugabe": "naddatek na obróbkę skrawaniem",
+                "Magnetpulverprüfung": "badanie magnetyczno-proszkowe",
+                "Wärmeeinflusszone": "strefa wpływu ciepła",
+                "EN ISO 17638": "EN ISO 17638",
+            },
+        ),
+    ],
+)
+def test_builtin_glossary_is_selected_without_files(
+    source, target, count, sample, expected
+):
+    (glossary,) = _get_glossaries(_settings(source, target))
+    assert len(glossary.entries) == count
+    matches = dict(glossary.get_active_entries_for_text(sample))
+    assert expected.items() <= matches.items()
+
+
+def test_glossary_profile_requires_a_compatible_service_and_language_pair():
+    assert bundled_glossary_for("OpenAI", "en", "pl") == BUNDLED_GLOSSARIES["en"]
+    assert bundled_glossary_for("OpenAI", "de", "pl") == BUNDLED_GLOSSARIES["de"]
+    assert bundled_glossary_for("Google", "en", "pl") is None
+    assert bundled_glossary_for("OpenAI", "fr", "pl") is None
+    assert bundled_glossary_for("OpenAI", "pl", "en") is None
+    assert _get_glossaries(_settings(disable_technical_profile=True)) is None
+
+
+def test_manual_glossary_and_custom_prompt_are_kept(tmp_path):
+    custom_file = tmp_path / "custom.csv"
+    custom_file.write_text(
+        "source,target,tgt_lng\nfillet weld,termin użytkownika,pl\n", encoding="utf-8"
+    )
+    settings = _settings(glossaries=str(custom_file), custom_system_prompt="/no_think")
+    custom, builtin = _get_glossaries(settings)
+    assert custom.entries[0].target == "termin użytkownika"
+    assert len(builtin.entries) == 7452
+    assert "fillet weld" not in builtin.normalized_lookup
+    assert _get_system_prompt(settings) == f"/no_think\n\n{TECHNICAL_SYSTEM_PROMPT}"
+    settings.translation.disable_technical_profile = True
+    assert len(_get_glossaries(settings)) == 1
+    assert _get_system_prompt(settings) == "/no_think"
+
+
+def test_technical_profile_gives_the_bundled_glossary_priority(monkeypatch, tmp_path):
+    settings = _settings("de", "pl")
+    settings.pdf.translate_table_text = False
+    babeldoc_config = Mock()
+    term_translator = Mock()
+    monkeypatch.setattr(high_level, "get_translator", lambda _: object())
+    monkeypatch.setattr(high_level, "get_term_translator", term_translator)
+    monkeypatch.setattr(high_level, "BabelDOCConfig", babeldoc_config)
+
+    high_level.create_babeldoc_config(settings, tmp_path / "test.pdf")
+
+    kwargs = babeldoc_config.call_args.kwargs
+    assert kwargs["auto_extract_glossary"] is False
+    assert kwargs["custom_system_prompt"] == TECHNICAL_SYSTEM_PROMPT
+    assert kwargs["glossaries"][0].name == "technical-de-pl"
+    term_translator.assert_not_called()
+
+
+def test_openai_can_use_the_profile_with_optional_url_and_timeout_left_blank():
+    settings = OpenAISettings(
+        openai_api_key="test-key", openai_base_url="", openai_timeout=""
+    )
+    settings.validate_settings()
+
+    assert settings.openai_base_url is None
+    assert settings.openai_timeout is None
+
+
+def test_full_glossary_csv_can_be_uploaded_and_read(monkeypatch):
+    gui = _gui(monkeypatch)
+    path = BUNDLED_GLOSSARIES["de"]
+    with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    (glossary,) = _get_glossaries(settings)
-    assert len(glossary.entries) == len(rows) >= 750
-    assert all(row["source"] and row["target"] and row["tgt_lng"] == "pl" for row in rows)
-
-    matches = dict(
-        glossary.get_active_entries_for_text(
-            "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2 "
-            "execution class. Perform magnetic particle testing."
-        )
+    assert len(rows) == 5460
+    assert all(
+        row["source"] and row["target"] and row["tgt_lng"] == "pl" for row in rows
     )
-    assert matches == {
-        "fillet weld": "spoina pachwinowa",
-        "dry film thickness": "grubość suchej powłoki",
-        "machining allowance": "naddatek na obróbkę skrawaniem",
-        "magnetic particle testing": "badania magnetyczno-proszkowe",
-        "execution class": "klasa wykonania",
-        "EN 1090-2": "EN 1090-2",
-    }
-
-    settings.translation.lang_out = "de"
-    (glossary,) = _get_glossaries(settings)
-    assert glossary.entries == []
-
-
-def test_glossary_preset_requires_a_compatible_service_and_language_pair(monkeypatch):
-    gui = _gui(monkeypatch)
-
-    assert gui._can_use_steelwork_glossary("OpenAI", "English", "Polish")
-    assert not gui._can_use_steelwork_glossary("Google", "English", "Polish")
-    assert not gui._can_use_steelwork_glossary("OpenAI", "German", "Polish")
-    assert not gui._can_use_steelwork_glossary("OpenAI", "Polish", "English")
-    assert gui._build_glossary_list(None, "OpenAI") is None
-
-
-def test_upload_previews_the_same_glossary_with_two_columns(monkeypatch):
-    gui = _gui(monkeypatch)
-    preview = gui.on_glossary_file_change([gui.STEELWORK_GLOSSARY.read_bytes()])
-
+    preview = gui.on_glossary_file_change([path.read_bytes()])
     assert preview["visible"]
-    assert all(len(row) == 2 for row in preview["value"])
-    assert ["fillet weld", "spoina pachwinowa"] in preview["value"]
+    assert ["Kehlnaht", "spoina pachwinowa"] in preview["value"]
