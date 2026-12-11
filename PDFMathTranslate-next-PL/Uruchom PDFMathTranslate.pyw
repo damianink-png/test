@@ -4,7 +4,6 @@ import ctypes
 import platform
 import subprocess
 import sys
-import venv
 import webbrowser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -46,6 +45,8 @@ def run_hidden(pythonw, arguments, log):
 
 
 def install_package(wheel, log):
+    import venv
+
     pythonw = RUNTIME / "Scripts" / "pythonw.exe"
     marker = RUNTIME / "installed-wheel.txt"
     if not pythonw.is_file():

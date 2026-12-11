@@ -78,7 +78,7 @@ jobs:
           $source = Join-Path $env:GITHUB_WORKSPACE 'PDFMathTranslate-next-PL'
           $zip = Join-Path $env:GITHUB_WORKSPACE "portable-release/$env:PACKAGE_NAME.zip"
           $testDir = Join-Path $env:RUNNER_TEMP 'Test z polską ścieżką'
-          Expand-Archive $zip -DestinationPath $testDir
+          python -m zipfile -e $zip $testDir
           $package = Join-Path $testDir $env:PACKAGE_NAME
           $exe = Join-Path $package 'PDFMathTranslate.exe'
           $binary = [System.IO.File]::ReadAllBytes($exe)
@@ -90,6 +90,7 @@ jobs:
           python -m pip install --disable-pip-version-check --target $tests pytest
           $runtime = Join-Path $package 'runtime/python.exe'
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+          & $runtime -I -X utf8 -c "import runpy, sys; runpy.run_path(sys.argv[1])" (Join-Path $package 'Uruchom PDFMathTranslate.pyw')
           & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib (Join-Path $source 'tests/test_document_files.py') (Join-Path $source 'tests/test_steelwork_glossary.py')
 
           $addressFile = Join-Path $package '.pdf2zh-runtime/browser-url.txt'
@@ -98,6 +99,7 @@ jobs:
             if (!$launch.WaitForExit(30000) -or $launch.ExitCode -ne 0) { throw 'EXE failed to start' }
             $deadline = (Get-Date).AddSeconds(120)
             while (!(Test-Path $addressFile) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+            if (!(Test-Path $addressFile)) { throw 'The packaged GUI did not write its local address.' }
             $address = (Get-Content $addressFile -Raw).Trim()
             if ($address -notmatch '^http://127\.0\.0\.1:[0-9]+/$') { throw "Invalid browser address <$address>" }
             $config = Invoke-RestMethod "${address}config" -TimeoutSec 10
