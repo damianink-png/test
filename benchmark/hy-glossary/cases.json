@@ -1,0 +1,694 @@
+[
+  {
+    "id": "EN02.2",
+    "language": "en",
+    "source": "Back-gouge the root before welding from the reverse side.",
+    "reference": "Przed spawaniem od strony przeciwnej usunąć materiał z grani spoiny przez żłobienie.",
+    "set": "previous",
+    "plain": "Wierć wywierconym wstecz gwintem do korzenia przed spawaniem z odwrotnej strony.",
+    "current": [
+      [
+        "welding",
+        "spawanie"
+      ]
+    ],
+    "reviewed": [
+      [
+        "back-gouge the root",
+        "wyżłobić grań spoiny"
+      ],
+      [
+        "welding",
+        "spawanie"
+      ]
+    ]
+  },
+  {
+    "id": "EN03.3",
+    "language": "en",
+    "source": "Keep the joint faces free of oil and moisture.",
+    "reference": "Powierzchnie łączone muszą być wolne od oleju i wilgoci.",
+    "set": "previous",
+    "plain": "Utrzymuj powierzchnie połączeń wolne od oleju i wilgoci.",
+    "current": [],
+    "reviewed": []
+  },
+  {
+    "id": "EN06.1",
+    "language": "en",
+    "source": "Perform magnetic particle testing in accordance with EN ISO 17638.",
+    "reference": "Wykonać badanie magnetyczno-proszkowe zgodnie z EN ISO 17638.",
+    "set": "previous",
+    "plain": "Przeprowadź badanie cząstkami magnetycznymi zgodnie z EN ISO 17638.",
+    "current": [
+      [
+        "magnetic particle testing",
+        "badania magnetyczno-proszkowe"
+      ],
+      [
+        "in accordance with",
+        "zgodnie z"
+      ],
+      [
+        "ISO 17638",
+        "ISO 17638"
+      ]
+    ],
+    "reviewed": [
+      [
+        "magnetic particle testing",
+        "badanie magnetyczno-proszkowe"
+      ],
+      [
+        "in accordance with",
+        "zgodnie z"
+      ],
+      [
+        "ISO 17638",
+        "ISO 17638"
+      ]
+    ]
+  },
+  {
+    "id": "EN08.2",
+    "language": "en",
+    "source": "The dry film thickness of the topcoat shall be at least 80 µm.",
+    "reference": "Grubość suchej powłoki nawierzchniowej musi wynosić co najmniej 80 µm.",
+    "set": "previous",
+    "plain": "Grubość warstwy suchego filmu powłoki wierzchniej powinna wynosić co najmniej 80 µm.",
+    "current": [
+      [
+        "dry film thickness",
+        "grubość suchej powłoki"
+      ]
+    ],
+    "reviewed": [
+      [
+        "dry film thickness",
+        "grubość suchej powłoki"
+      ],
+      [
+        "topcoat",
+        "powłoka nawierzchniowa"
+      ]
+    ]
+  },
+  {
+    "id": "EN09.3",
+    "language": "en",
+    "source": "Suspend coating when relative humidity exceeds 85 %.",
+    "reference": "Wstrzymać nakładanie powłoki, gdy wilgotność względna przekroczy 85 %.",
+    "set": "previous",
+    "plain": "Wstrzymaj nakładanie powłoki, gdy wilgotność względna przekracza 85%.",
+    "current": [
+      [
+        "relative humidity",
+        "wilgotność względna"
+      ],
+      [
+        "coating",
+        "płaszcz"
+      ]
+    ],
+    "reviewed": [
+      [
+        "relative humidity",
+        "wilgotność względna"
+      ],
+      [
+        "coating",
+        "płaszcz"
+      ]
+    ]
+  },
+  {
+    "id": "EN10.2",
+    "language": "en",
+    "source": "Keep the vent holes and drain holes open during galvanizing.",
+    "reference": "Podczas cynkowania otwory odpowietrzające i odpływowe muszą pozostać otwarte.",
+    "set": "previous",
+    "plain": "Podczas galwanizacji utrzymuj otwory wentylacyjne i otwory odpływowe otwarte.",
+    "current": [
+      [
+        "galvanizing",
+        "cynkowanie"
+      ]
+    ],
+    "reviewed": [
+      [
+        "galvanizing",
+        "cynkowanie"
+      ],
+      [
+        "drain holes",
+        "otwory odpływowe"
+      ],
+      [
+        "vent holes",
+        "otwory odpowietrzające"
+      ]
+    ]
+  },
+  {
+    "id": "EN11.3",
+    "language": "en",
+    "source": "The surface roughness of this face shall not exceed Ra 3,2 µm.",
+    "reference": "Chropowatość tej powierzchni nie może przekraczać Ra 3,2 µm.",
+    "set": "previous",
+    "plain": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.",
+    "current": [
+      [
+        "surface roughness",
+        "chropowatość powierzchni"
+      ]
+    ],
+    "reviewed": [
+      [
+        "surface roughness",
+        "chropowatość powierzchni"
+      ]
+    ]
+  },
+  {
+    "id": "EN13.2",
+    "language": "en",
+    "source": "Measure perpendicularity relative to datum B.",
+    "reference": "Zmierzyć prostopadłość względem bazy B.",
+    "set": "previous",
+    "plain": "Zmierz prostopadłość względem punktu odniesienia B.",
+    "current": [],
+    "reviewed": [
+      [
+        "perpendicularity",
+        "prostopadłość"
+      ],
+      [
+        "datum",
+        "baza odniesienia"
+      ]
+    ]
+  },
+  {
+    "id": "EN14.1",
+    "language": "en",
+    "source": "Use grade S355J2 for the web and S355JR for the stiffeners.",
+    "reference": "Na środnik zastosować stal S355J2, a na żebra usztywniające stal S355JR.",
+    "set": "previous",
+    "plain": "Stosuj gatunek S355J2 dla płaszczyzny głównej i S355JR dla wzmocnień.",
+    "current": [],
+    "reviewed": [
+      [
+        "stiffeners",
+        "żebra usztywniające"
+      ],
+      [
+        "web",
+        "środnik"
+      ]
+    ]
+  },
+  {
+    "id": "EN16.1",
+    "language": "en",
+    "source": "Do not remove the temporary bracing until the permanent bracing has been fixed.",
+    "reference": "Tymczasowe stężenie usunąć dopiero po zamocowaniu stężenia stałego.",
+    "set": "previous",
+    "plain": "Nie usuwaj tymczasowego wspornika, dopóki trwały wspornik nie zostanie zamocowany.",
+    "current": [
+      [
+        "temporary bracing",
+        "stężenie tymczasowe"
+      ]
+    ],
+    "reviewed": [
+      [
+        "permanent bracing",
+        "stężenie stałe"
+      ],
+      [
+        "temporary bracing",
+        "stężenie tymczasowe"
+      ]
+    ]
+  },
+  {
+    "id": "EN18.1",
+    "language": "en",
+    "source": "Measure the diagonal of the frame with the assembly unclamped.",
+    "reference": "Zmierzyć przekątną ramy po zwolnieniu zamocowania zespołu.",
+    "set": "previous",
+    "plain": "Zmierz przekątną ramy, gdy zespół nie jest zaciskany.",
+    "current": [],
+    "reviewed": [
+      [
+        "assembly unclamped",
+        "zespół po zwolnieniu zamocowania"
+      ]
+    ]
+  },
+  {
+    "id": "EN19.3",
+    "language": "en",
+    "source": "Log the batch number and the ambient temperature at the time of application.",
+    "reference": "Zapisać numer partii i temperaturę otoczenia w chwili nakładania powłoki.",
+    "set": "previous",
+    "plain": "Zapisz numer partii oraz temperaturę otoczenia w momencie aplikacji.",
+    "current": [
+      [
+        "ambient temperature",
+        "temperatura otoczenia"
+      ]
+    ],
+    "reviewed": [
+      [
+        "batch number",
+        "numer partii"
+      ],
+      [
+        "ambient temperature",
+        "temperatura otoczenia"
+      ]
+    ]
+  },
+  {
+    "id": "DE02.2",
+    "language": "de",
+    "source": "Die Nahtwurzel vor dem Schweißen der Gegenseite ausfugen.",
+    "reference": "Przed spawaniem od strony przeciwnej usunąć materiał z grani spoiny przez żłobienie.",
+    "set": "previous",
+    "plain": "Wyczyścić korzeń szwowego przed spawaniem przeciwległej strony.",
+    "current": [
+      [
+        "Nahtwurzel",
+        "grań spoiny"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Nahtwurzel",
+        "grań spoiny"
+      ],
+      [
+        "ausfugen",
+        "wyżłobić"
+      ]
+    ]
+  },
+  {
+    "id": "DE03.3",
+    "language": "de",
+    "source": "Die Fügeflächen frei von Öl und Feuchtigkeit halten.",
+    "reference": "Powierzchnie łączone muszą być wolne od oleju i wilgoci.",
+    "set": "previous",
+    "plain": "Utrzymuj powierzchnie spawalnicze wolne od oleju i wilgoci.",
+    "current": [],
+    "reviewed": [
+      [
+        "Fügeflächen",
+        "powierzchnie łączone"
+      ]
+    ]
+  },
+  {
+    "id": "DE06.1",
+    "language": "de",
+    "source": "Die Magnetpulverprüfung nach EN ISO 17638 durchführen.",
+    "reference": "Wykonać badanie magnetyczno-proszkowe zgodnie z EN ISO 17638.",
+    "set": "previous",
+    "plain": "Przeprowadzić badanie proszkiem magnetycznym zgodnie z EN ISO 17638.",
+    "current": [
+      [
+        "Magnetpulverprüfung",
+        "badanie magnetyczno-proszkowe"
+      ],
+      [
+        "EN ISO 17638",
+        "EN ISO 17638"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Magnetpulverprüfung",
+        "badanie magnetyczno-proszkowe"
+      ],
+      [
+        "EN ISO 17638",
+        "EN ISO 17638"
+      ]
+    ]
+  },
+  {
+    "id": "DE08.2",
+    "language": "de",
+    "source": "Die Trockenschichtdicke der Deckbeschichtung muss mindestens 80 µm betragen.",
+    "reference": "Grubość suchej powłoki nawierzchniowej musi wynosić co najmniej 80 µm.",
+    "set": "previous",
+    "plain": "Grubość warstwy suchej powłoki nawierzchniowej musi wynosić co najmniej 80 µm.",
+    "current": [
+      [
+        "Trockenschichtdicke",
+        "grubość suchej powłoki"
+      ],
+      [
+        "Deckbeschichtung",
+        "warstwa nawierzchniowa"
+      ],
+      [
+        "Beschichtung",
+        "płaszcz"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Trockenschichtdicke",
+        "grubość suchej powłoki"
+      ],
+      [
+        "Deckbeschichtung",
+        "powłoka nawierzchniowa"
+      ],
+      [
+        "Beschichtung",
+        "płaszcz"
+      ]
+    ]
+  },
+  {
+    "id": "DE09.3",
+    "language": "de",
+    "source": "Bei einer relativen Luftfeuchte über 85 % die Beschichtungsarbeiten unterbrechen.",
+    "reference": "Wstrzymać nakładanie powłoki, gdy wilgotność względna przekroczy 85 %.",
+    "set": "previous",
+    "plain": "Przerwać prace powłokowe przy wilgotności względnej powietrza powyżej 85%.",
+    "current": [
+      [
+        "Beschichtung",
+        "płaszcz"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Beschichtung",
+        "płaszcz"
+      ]
+    ]
+  },
+  {
+    "id": "DE10.2",
+    "language": "de",
+    "source": "Entlüftungsöffnungen und Ablauföffnungen beim Verzinken offen halten.",
+    "reference": "Podczas cynkowania otwory odpowietrzające i odpływowe muszą pozostać otwarte.",
+    "set": "previous",
+    "plain": "Podczas cynkowania otwory wentylacyjne i otwory odpływowe należy pozostawić otwarte.",
+    "current": [],
+    "reviewed": [
+      [
+        "Entlüftungsöffnungen",
+        "otwory odpowietrzające"
+      ],
+      [
+        "Ablauföffnungen",
+        "otwory odpływowe"
+      ],
+      [
+        "Verzinken",
+        "cynkowanie"
+      ]
+    ]
+  },
+  {
+    "id": "DE11.3",
+    "language": "de",
+    "source": "Die Oberflächenrauheit dieser Fläche darf Ra 3,2 µm nicht überschreiten.",
+    "reference": "Chropowatość tej powierzchni nie może przekraczać Ra 3,2 µm.",
+    "set": "previous",
+    "plain": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.",
+    "current": [
+      [
+        "Oberflächenrauheit",
+        "chropowatość powierzchni"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Oberflächenrauheit",
+        "chropowatość powierzchni"
+      ]
+    ]
+  },
+  {
+    "id": "DE13.2",
+    "language": "de",
+    "source": "Die Rechtwinkligkeit zum Bezug B messen.",
+    "reference": "Zmierzyć prostopadłość względem bazy B.",
+    "set": "previous",
+    "plain": "Zmierzyć prostopadłość względem odniesienia B.",
+    "current": [],
+    "reviewed": [
+      [
+        "Rechtwinkligkeit",
+        "prostopadłość"
+      ],
+      [
+        "zum Bezug B",
+        "względem bazy B"
+      ]
+    ]
+  },
+  {
+    "id": "DE14.1",
+    "language": "de",
+    "source": "Für den Steg S355J2 und für die Steifen S355JR verwenden.",
+    "reference": "Na środnik zastosować stal S355J2, a na żebra usztywniające stal S355JR.",
+    "set": "previous",
+    "plain": "Stosować do pomostu S355J2 oraz do wzmocnień S355JR.",
+    "current": [],
+    "reviewed": [
+      [
+        "Steifen",
+        "żebra usztywniające"
+      ],
+      [
+        "Steg",
+        "środnik"
+      ]
+    ]
+  },
+  {
+    "id": "DE16.1",
+    "language": "de",
+    "source": "Die provisorische Aussteifung erst entfernen, wenn die dauerhafte Aussteifung befestigt ist.",
+    "reference": "Tymczasowe stężenie usunąć dopiero po zamocowaniu stężenia stałego.",
+    "set": "previous",
+    "plain": "Prowizoryczne wzmocnienie usuń dopiero wtedy, gdy trwałe wzmocnienie zostanie zamocowane.",
+    "current": [],
+    "reviewed": [
+      [
+        "provisorische Aussteifung",
+        "stężenie tymczasowe"
+      ],
+      [
+        "dauerhafte Aussteifung",
+        "stężenie stałe"
+      ]
+    ]
+  },
+  {
+    "id": "DE18.1",
+    "language": "de",
+    "source": "Die Rahmendiagonale an der nicht eingespannten Baugruppe messen.",
+    "reference": "Zmierzyć przekątną ramy po zwolnieniu zamocowania zespołu.",
+    "set": "previous",
+    "plain": "Zmierzyć przekątną obwodu na niezamocowanej grupie konstrukcyjnej.",
+    "current": [],
+    "reviewed": [
+      [
+        "nicht eingespannten Baugruppe",
+        "zespół po zwolnieniu zamocowania"
+      ],
+      [
+        "Rahmendiagonale",
+        "przekątna ramy"
+      ]
+    ]
+  },
+  {
+    "id": "DE19.3",
+    "language": "de",
+    "source": "Chargennummer und Umgebungstemperatur zum Zeitpunkt der Applikation protokollieren.",
+    "reference": "Zapisać numer partii i temperaturę otoczenia w chwili nakładania powłoki.",
+    "set": "previous",
+    "plain": "Zarejestrować numer partii i temperaturę otoczenia w momencie aplikacji.",
+    "current": [],
+    "reviewed": [
+      [
+        "Chargennummer",
+        "numer partii"
+      ]
+    ]
+  },
+  {
+    "id": "EN-N1",
+    "language": "en",
+    "source": "Back-gouge the root to sound metal before depositing the first pass on the reverse side.",
+    "reference": "Wyżłobić grań spoiny do zdrowego metalu przed ułożeniem pierwszego ściegu od strony przeciwnej.",
+    "set": "new",
+    "current": [],
+    "reviewed": [
+      [
+        "back-gouge the root",
+        "wyżłobić grań spoiny"
+      ]
+    ]
+  },
+  {
+    "id": "EN-N2",
+    "language": "en",
+    "source": "Fit two stiffeners to each web before welding the assembly.",
+    "reference": "Przed spawaniem zespołu dopasować po dwa żebra usztywniające do każdego środnika.",
+    "set": "new",
+    "current": [
+      [
+        "welding",
+        "spawanie"
+      ]
+    ],
+    "reviewed": [
+      [
+        "stiffeners",
+        "żebra usztywniające"
+      ],
+      [
+        "web",
+        "środnik"
+      ],
+      [
+        "welding",
+        "spawanie"
+      ]
+    ]
+  },
+  {
+    "id": "EN-N3",
+    "language": "en",
+    "source": "Temporary bracing may be removed only after the inspection checklist has been signed.",
+    "reference": "Stężenie tymczasowe można usunąć dopiero po podpisaniu listy kontrolnej.",
+    "set": "new",
+    "current": [
+      [
+        "temporary bracing",
+        "stężenie tymczasowe"
+      ]
+    ],
+    "reviewed": [
+      [
+        "temporary bracing",
+        "stężenie tymczasowe"
+      ]
+    ]
+  },
+  {
+    "id": "EN-N4",
+    "language": "en",
+    "source": "Keep the vent holes clear while applying the coating; do not seal them with paint.",
+    "reference": "Podczas nakładania powłoki utrzymywać drożność otworów odpowietrzających i nie zamykać ich farbą.",
+    "set": "new",
+    "current": [
+      [
+        "coating",
+        "płaszcz"
+      ]
+    ],
+    "reviewed": [
+      [
+        "vent holes",
+        "otwory odpowietrzające"
+      ],
+      [
+        "coating",
+        "płaszcz"
+      ]
+    ]
+  },
+  {
+    "id": "DE-N1",
+    "language": "de",
+    "source": "Die Nahtwurzel erst nach der Sichtprüfung ausfugen.",
+    "reference": "Grań spoiny wyżłobić dopiero po badaniu wizualnym.",
+    "set": "new",
+    "current": [
+      [
+        "Sichtprüfung",
+        "badanie wizualne"
+      ],
+      [
+        "Nahtwurzel",
+        "grań spoiny"
+      ]
+    ],
+    "reviewed": [
+      [
+        "Nahtwurzel",
+        "grań spoiny"
+      ],
+      [
+        "ausfugen",
+        "wyżłobić"
+      ],
+      [
+        "Sichtprüfung",
+        "badanie wizualne"
+      ]
+    ]
+  },
+  {
+    "id": "DE-N2",
+    "language": "de",
+    "source": "Die beiden Steifen erst nach der Maßkontrolle am Steg anschweißen.",
+    "reference": "Oba żebra usztywniające przyspawać do środnika dopiero po kontroli wymiarowej.",
+    "set": "new",
+    "current": [],
+    "reviewed": [
+      [
+        "Steifen",
+        "żebra usztywniające"
+      ],
+      [
+        "Steg",
+        "środnik"
+      ]
+    ]
+  },
+  {
+    "id": "DE-N3",
+    "language": "de",
+    "source": "Die Aussteifung an Feld 6 bleibt bis zum Abschluss der Montage eingebaut.",
+    "reference": "Stężenie w polu 6 ma pozostać zamontowane do końca montażu.",
+    "set": "new",
+    "current": [],
+    "reviewed": [
+      [
+        "Aussteifung",
+        "stężenie"
+      ]
+    ]
+  },
+  {
+    "id": "DE-N4",
+    "language": "de",
+    "source": "Die Entlüftungsöffnungen vor der Prüfung freilegen; die Ablauföffnungen nicht abdecken.",
+    "reference": "Przed badaniem odsłonić otwory odpowietrzające. Otworów odpływowych nie zakrywać.",
+    "set": "new",
+    "current": [],
+    "reviewed": [
+      [
+        "Entlüftungsöffnungen",
+        "otwory odpowietrzające"
+      ],
+      [
+        "Ablauföffnungen",
+        "otwory odpływowe"
+      ]
+    ]
+  }
+]
