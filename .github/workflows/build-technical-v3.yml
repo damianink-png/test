@@ -1,0 +1,25 @@
+name: Build technical glossary V3
+on:
+  push:
+    branches: [pdfmathtranslate-dictionary-xl]
+    paths: ['merge_technical.py', '.github/workflows/build-technical-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install duckdb==1.4.3
+      - run: python build_iate.py
+      - run: python merge_technical.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDFMathTranslate_TECH_V3
+          path: GLOSSARY_V3/
+          retention-days: 30
