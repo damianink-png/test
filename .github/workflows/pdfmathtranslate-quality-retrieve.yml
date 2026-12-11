@@ -1,0 +1,45 @@
+name: Make the technical translation benchmark results readable
+
+on:
+  push:
+    branches: [pdfmathtranslate-quality-benchmark]
+    paths:
+      - .github/workflows/pdfmathtranslate-quality-retrieve.yml
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  retrieve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BENCHMARK_RUN: '48818833637'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: pdfmathtranslate-quality-benchmark
+          sparse-checkout: benchmark/pdfmathtranslate
+      - name: Save each completed model's synthetic translations
+        run: |
+          for size in 4b 12b; do
+            artifact="gemma3-$size-translations"
+            until gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BENCHMARK_RUN/artifacts" --jq '.artifacts[].name' | grep -Fxq "$artifact"; do
+              status=$(gh run view "$BENCHMARK_RUN" --repo "$GITHUB_REPOSITORY" --json status --jq '.status')
+              if [[ "$status" == 'completed' ]]; then
+                echo "Benchmark completed without $artifact" >&2
+                exit 1
+              fi
+              sleep 20
+            done
+            scratch="$RUNNER_TEMP/quality-$size"
+            gh run download "$BENCHMARK_RUN" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$scratch"
+            destination="benchmark/pdfmathtranslate/results/$size"
+            mkdir -p "$destination"
+            cp -R "$scratch/translations" "$scratch/run.jsonl" "$destination/"
+            git add "$destination"
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record the Gemma 3 $size technical translation results"
+            git push origin HEAD:refs/heads/pdfmathtranslate-quality-benchmark
+          done
