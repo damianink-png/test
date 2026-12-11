@@ -1,0 +1,145 @@
+domain	en	de	pl	aliases
+spawanie	back-gouging	Ausfugen der Nahtwurzel	żłobienie grani spoiny	żłobienie grani|usuwanie grani|wyżłobienie grani
+spawanie	fillet weld	Kehlnaht	spoina pachwinowa	""
+spawanie	complete joint penetration	vollständige Durchschweißung	pełny przetop	pełne przetopienie
+spawanie	partial joint penetration	teilweise Durchschweißung	niepełny przetop	częściowy przetop|częściowe przetopienie
+spawanie	tack weld	Heftnaht	spoina sczepna	spoina szczepna
+spawanie	root opening	Wurzelspalt	szczelina w grani	odstęp w grani|szczelina graniowa
+spawanie	root face	Steghöhe an der Fase	próg graniowy	wysokość progu|próg ukosowania
+spawanie	bevel angle	Fasenwinkel	kąt ukosowania	kąt fazowania
+spawanie	weld toe	Nahtübergang	przejście spoiny do materiału rodzimego	przejście spoiny|krawędź lica spoiny
+spawanie	interpass temperature	Zwischenlagentemperatur	temperatura międzyściegowa	temperatura międzywarstwowa
+spawanie	preheat temperature	Vorwärmtemperatur	temperatura podgrzewania wstępnego	temperatura wstępnego podgrzewania|temperatura podgrzania wstępnego
+spawanie	heat input	Wärmeeinbringung	energia wprowadzona do złącza	energia liniowa|wprowadzona energia cieplna|ilość wprowadzonego ciepła|wprowadzenie ciepła
+spawanie	base metal	Grundwerkstoff	materiał rodzimy	materiał podstawowy|metal rodzimy
+spawanie	filler metal	Schweißzusatzwerkstoff	spoiwo spawalnicze	materiał dodatkowy do spawania|spoiwo
+spawanie	shielding gas	Schutzgas	gaz osłonowy	gaz ochronny
+spawanie	backing strip	Schweißbadsicherung in Streifenform	podkładka spawalnicza	listwa podkładowa|podkładka graniowa
+spawanie	run-off tab	Auslaufblech	blacha wybiegowa	płytka wybiegowa
+spawanie	start tab	Anlaufblech	blacha dobiegowa	płytka dobiegowa|blacha rozbiegowa
+spawanie	weld reinforcement	Nahtüberhöhung	nadlew spoiny	nadlew lica|nadlew
+spawanie	weld pass	Schweißraupe	ścieg spoiny	ścieg spawalniczy|ścieg
+spawanie	undercut	Einbrandkerbe	podtopienie	podcięcie spoiny
+spawanie	lack of fusion	Bindefehler	brak wtopienia	brak połączenia metalurgicznego|przyklejenie
+spawanie	incomplete root penetration	unvollständige Wurzeldurchschweißung	brak przetopu w grani	niepełny przetop w grani
+spawanie	welding procedure specification	Schweißanweisung	instrukcja technologiczna spawania	instrukcja spawania|specyfikacja procedury spawania
+badania	magnetic particle testing	Magnetpulverprüfung	badanie magnetyczno-proszkowe	badanie magnetyczno proszkowe|badanie magnetoproszkowe
+badania	liquid penetrant testing	Farbeindringprüfung	badanie penetracyjne	badanie penetrantami
+badania	visual testing	Sichtprüfung	badanie wizualne	kontrola wizualna|oględziny
+badania	ultrasonic testing	Ultraschallprüfung	badanie ultradźwiękowe	kontrola ultradźwiękowa
+badania	radiographic testing	Durchstrahlungsprüfung	badanie radiograficzne	prześwietlanie radiograficzne|kontrola radiograficzna
+badania	linear indication	lineare Anzeige	wskazanie liniowe	wskazanie podłużne
+badania	rounded indication	rundliche Anzeige	wskazanie zaokrąglone	wskazanie okrągłe
+badania	acceptance level	Zulässigkeitsstufe	poziom akceptacji	granica dopuszczalności|poziom dopuszczalności
+badania	inspection extent	Prüfumfang	zakres badania	zakres kontroli
+badania	inspection report	Prüfbericht	protokół badania	raport z badania|sprawozdanie z badania|protokół kontroli
+badania	reference block	Referenzkörper	próbka odniesienia	wzorzec odniesienia|blok odniesienia|wzorzec porównawczy
+badania	calibration block	Kalibrierkörper	wzorzec kalibracyjny	blok kalibracyjny|próbka kalibracyjna
+badania	probe angle	Einschallwinkel	kąt wprowadzenia fali	kąt głowicy|kąt padania wiązki
+badania	couplant	Koppelmittel	środek sprzęgający	substancja sprzęgająca|ciecz sprzęgająca
+badania	background noise	Grundrauschen	szum tła	szum własny|szumy tła
+badania	image quality indicator	Bildgüteprüfkörper	wskaźnik jakości obrazu	wskaźnik jakości radiogramu
+badania	magnetizing yoke	Magnetjoch	jarzmo magnesujące	jarzmo magnetyczne
+badania	remanent magnetism	Restmagnetismus	magnetyzm szczątkowy	magnetyzm resztkowy|namagnesowanie szczątkowe
+badania	demagnetization	Entmagnetisierung	rozmagnesowanie	demagnetyzacja
+badania	penetrant dwell time	Eindringdauer	czas wnikania penetrantu	czas penetracji|czas działania penetrantu
+badania	developer application	Auftragen des Entwicklers	nakładanie wywoływacza	nanoszenie wywoływacza|nałożenie wywoływacza
+badania	light intensity at the test surface	Beleuchtungsstärke an der Prüffläche	natężenie oświetlenia na powierzchni badanej	natężenie światła na powierzchni badanej|natężenie oświetlenia badanej powierzchni
+badania	transfer correction	Transferkorrektur	poprawka przeniesienia	korekta przeniesienia|korekta transferowa|poprawka transferowa
+badania	weld discontinuity	Schweißnahtunregelmäßigkeit	nieciągłość spoiny	niezgodność spawalnicza|nieciągłość w spoinie|niezgodność spoiny
+powłoki	abrasive blast cleaning	Strahlen mit Strahlmittel	czyszczenie strumieniowo-ścierne	obróbka strumieniowo-ścierna|oczyszczanie strumieniowo-ścierne
+powłoki	surface profile	Oberflächenprofil	profil powierzchni	profil chropowatości
+powłoki	replica tape	Replikaband	taśma replikacyjna	taśma odwzorowująca
+powłoki	dry film thickness	Trockenschichtdicke	grubość suchej powłoki	grubość suchej warstwy|grubość suchej powłoki malarskiej
+powłoki	wet film thickness	Nassschichtdicke	grubość mokrej powłoki	grubość mokrej warstwy
+powłoki	primer	Grundbeschichtung	powłoka gruntująca	warstwa gruntująca|grunt|powłoka podkładowa
+powłoki	intermediate coat	Zwischenbeschichtung	powłoka pośrednia	warstwa pośrednia
+powłoki	topcoat	Deckbeschichtung	powłoka nawierzchniowa	warstwa nawierzchniowa|warstwa wierzchnia|powłoka wierzchnia
+powłoki	stripe coat	Kantenschutzbeschichtung	powłoka paskowa	wyprawka malarska|powłoka ochronna krawędzi|powłoka krawędziowa
+powłoki	dew point	Taupunkt	punkt rosy	temperatura punktu rosy
+powłoki	substrate temperature	Untergrundtemperatur	temperatura podłoża	temperatura powierzchni podłoża
+powłoki	relative humidity	relative Luftfeuchtigkeit	wilgotność względna	względna wilgotność
+powłoki	pot life	Topfzeit	czas przydatności mieszaniny do użycia	żywotność mieszaniny|czas przydatności do użycia|czas życia mieszaniny
+powłoki	minimum recoat interval	Mindestüberarbeitungszeit	minimalny odstęp przed nałożeniem kolejnej warstwy	minimalny czas do ponownego malowania|minimalny czas między nakładaniem warstw|minimalny odstęp między warstwami
+powłoki	coating adhesion	Haftfestigkeit der Beschichtung	przyczepność powłoki	wytrzymałość adhezyjna powłoki
+powłoki	pull-off test	Abreißprüfung	próba odrywania	badanie metodą odrywania|próba na odrywanie|badanie odrywania
+powłoki	cross-cut test	Gitterschnittprüfung	próba siatki nacięć	badanie siatki nacięć|test siatki nacięć
+powłoki	coating holiday	Fehlstelle in der Beschichtung	nieciągłość powłoki	ubytek powłoki|brak ciągłości powłoki|miejsce bez powłoki
+powłoki	flash rust	Flugrost	rdza nalotowa	rdza momentalna|rdza powierzchniowa|nalot rdzy
+powłoki	soluble salts	lösliche Salze	sole rozpuszczalne	rozpuszczalne sole
+powłoki	zinc-rich primer	zinkreiche Grundbeschichtung	grunt wysokocynkowy	grunt bogaty w cynk|powłoka gruntująca bogata w cynk|podkład bogaty w cynk
+powłoki	hot-dip galvanizing	Feuerverzinken	cynkowanie ogniowe	cynkowanie zanurzeniowe na gorąco
+powłoki	vent holes	Entlüftungsöffnungen	otwory odpowietrzające	otwory do odpowietrzania
+powłoki	drain holes	Ablauföffnungen	otwory odpływowe	otwory spustowe|otwory odprowadzające
+obróbka	machining allowance	Bearbeitungszugabe	naddatek na obróbkę skrawaniem	naddatek obróbkowy|naddatek na obróbkę
+obróbka	seating face	Auflagefläche	powierzchnia oporowa	powierzchnia przylegania|powierzchnia podparcia|powierzchnia oparcia
+obróbka	blind hole	Sackloch	otwór nieprzelotowy	otwór ślepy
+obróbka	through hole	Durchgangsbohrung	otwór przelotowy	""
+obróbka	counterbore	Zylindersenkung	pogłębienie walcowe	pogłębienie cylindryczne
+obróbka	countersink	Kegelsenkung	pogłębienie stożkowe	pogłębienie koniczne
+obróbka	thread pitch	Gewindesteigung	skok gwintu	""
+obróbka	go/no-go gauge	Grenzlehre	sprawdzian przechodni i nieprzechodni	sprawdzian graniczny|sprawdzian przechodni-nieprzechodni
+obróbka	burr removal	Entgraten	gratowanie	usuwanie gratu|usuwanie zadziorów|usuwanie ostrych zadziorów
+obróbka	keyway	Passfedernut	rowek wpustowy	rowek pod wpust
+obróbka	press fit	Presspassung	pasowanie wciskowe	pasowanie z wciskiem|połączenie wciskowe
+obróbka	clearance fit	Spielpassung	pasowanie luźne	pasowanie z luzem
+obróbka	parallelism	Parallelität	równoległość	""
+obróbka	perpendicularity	Rechtwinkligkeit	prostopadłość	""
+obróbka	straightness	Geradheit	prostoliniowość	""
+obróbka	flatness	Ebenheit	płaskość	""
+obróbka	cylindricity	Zylindrizität	walcowość	cylindryczność
+obróbka	roundness	Rundheit	okrągłość	kolistość
+obróbka	radial runout	Rundlaufabweichung	bicie promieniowe	odchyłka bicia promieniowego|odchyłka bicia kołowego
+obróbka	axial runout	Planlaufabweichung	bicie osiowe	odchyłka bicia osiowego
+obróbka	datum feature	Bezugselement	element bazowy	element odniesienia|element bazy
+obróbka	workholding fixture	Werkstückspannvorrichtung	uchwyt mocujący przedmiot obrabiany	przyrząd mocujący|uchwyt obróbkowy|przyrząd mocujący przedmiot
+obróbka	surface roughness	Oberflächenrauheit	chropowatość powierzchni	chropowatość
+obróbka	stress-relief annealing	Spannungsarmglühen	wyżarzanie odprężające	wyżarzanie w celu odprężenia|odprężanie cieplne
+montaż	beam web	Trägersteg	środnik belki	środnik dźwigara|środnik
+montaż	stiffener plate	Steifenblech	blacha usztywniająca	blacha żebra|żebro usztywniające
+montaż	gusset plate	Knotenblech	blacha węzłowa	blacha połączeniowa
+montaż	splice plate	Stoßlasche	nakładka stykowa	blacha stykowa|nakładka łącząca|nakładka połączenia doczołowego
+montaż	base plate	Fußplatte	płyta podstawy	blacha podstawy|płyta podstawowa|płyta stopowa
+montaż	shim plate	Ausgleichsblech	blacha wyrównawcza	podkładka wyrównawcza|płytka wyrównawcza|blacha regulacyjna
+montaż	permanent bracing	dauerhafte Aussteifung	stężenie stałe	stałe stężenie|stężenia stałe
+montaż	temporary bracing	provisorische Aussteifung	stężenie tymczasowe	tymczasowe stężenie|stężenia tymczasowe
+montaż	anchor bolt	Ankerschraube	śruba kotwiąca	kotwa śrubowa|kotwa fundamentowa
+montaż	lifting lug	Anschlagöse	ucho transportowe	ucho do podnoszenia|ucho zaczepowe|ucho mocowania zawiesia
+montaż	faying surface	Fügefläche	powierzchnia styku	powierzchnia łączona|powierzchnia przylegania|powierzchnia cierna
+montaż	slip factor	Gleitfaktor	współczynnik poślizgu	współczynnik tarcia poślizgowego
+montaż	preload force	Vorspannkraft	siła wstępnego sprężenia	siła sprężenia|wstępna siła naciągu|siła napięcia wstępnego
+montaż	fastener assembly	Schraubengarnitur	komplet śrubowy	zestaw śrubowy|zespół śrubowy|komplet łączników
+montaż	slotted hole	Langloch	otwór podłużny	otwór fasolkowy|otwór wydłużony
+montaż	drill jig	Bohrlehre	szablon wiertarski	przyrząd wiertarski|przyrząd do wiercenia
+montaż	fit-up gap	Montagespalt	szczelina montażowa	szczelina w montażu|luz montażowy
+montaż	erection sequence	Montagereihenfolge	kolejność montażu	sekwencja montażu
+montaż	centre of gravity	Schwerpunkt	środek ciężkości	""
+montaż	assembly orientation	Ausrichtung der Baugruppe	orientacja zespołu	ustawienie zespołu|ukierunkowanie zespołu
+montaż	bearing stiffener	Auflagersteife	żebro podporowe	żebro przy podporze|żebro usztywniające przy podporze
+montaż	lateral restraint	seitliche Abstützung	podparcie boczne	usztywnienie boczne|stężenie boczne|zabezpieczenie boczne
+montaż	double shear connection	zweischnittige Verbindung	połączenie dwucięte	połączenie w podwójnym ścinaniu|połączenie ścinane w dwóch płaszczyznach
+montaż	packing plate	Futterblech	blacha wypełniająca	blacha podkładkowa|podkładka blaszana|blacha przekładkowa
+jakość	heat number	Schmelzennummer	numer wytopu	""
+jakość	batch number	Chargennummer	numer partii	numer serii produkcyjnej
+jakość	material traceability	Werkstoffrückverfolgbarkeit	identyfikowalność materiału	śledzenie pochodzenia materiału|identyfikowalność materiałowa
+jakość	inspection certificate 3.1	Abnahmeprüfzeugnis 3.1	świadectwo odbioru 3.1	świadectwo kontroli 3.1|certyfikat odbioru 3.1|certyfikat kontroli 3.1
+jakość	bill of materials	Stückliste	wykaz części	lista części|wykaz materiałów|zestawienie materiałów
+jakość	drawing revision	Zeichnungsrevision	rewizja rysunku	wydanie rysunku|wersja rysunku
+jakość	execution class	Ausführungsklasse	klasa wykonania	""
+jakość	concession approval	Sonderfreigabe	zgoda na odstępstwo	akceptacja odstępstwa|dopuszczenie odstępstwa|zatwierdzenie odstępstwa
+jakość	nonconformity report	Abweichungsbericht	raport niezgodności	protokół niezgodności|raport o niezgodności|raport odchylenia
+jakość	corrective action	Korrekturmaßnahme	działanie korygujące	środek korygujący|działania korygujące
+jakość	witness point	Zeugenpunkt	punkt obecności inspektora	punkt obserwacji|punkt nadzoru|punkt kontroli w obecności
+jakość	hold point	Haltepunkt	punkt zatrzymania prac	punkt wstrzymania prac|punkt zatrzymania|punkt postoju
+jakość	inspection and test plan	Inspektions- und Prüfplan	plan kontroli i badań	plan inspekcji i badań|plan kontroli i testów
+jakość	calibration certificate	Kalibrierschein	świadectwo wzorcowania	certyfikat wzorcowania|świadectwo kalibracji|certyfikat kalibracji
+jakość	measurement uncertainty	Messunsicherheit	niepewność pomiaru	""
+jakość	measuring range	Messbereich	zakres pomiarowy	zakres pomiaru
+jakość	material identification mark	Werkstoffkennzeichnung	oznaczenie identyfikacyjne materiału	oznaczenie materiału|identyfikacja materiałowa|oznakowanie materiału
+jakość	product release	Produktfreigabe	zwolnienie wyrobu	dopuszczenie wyrobu|zatwierdzenie wyrobu|zwolnienie produktu
+jakość	nominal dimension	Nennmaß	wymiar nominalny	""
+jakość	upper limit of size	Größtmaß	wymiar graniczny górny	górny wymiar graniczny|maksymalny wymiar|wymiar maksymalny
+jakość	lower deviation	unteres Abmaß	odchyłka dolna	dolna odchyłka
+jakość	as-built documentation	Bestandsdokumentation	dokumentacja powykonawcza	""
+jakość	inspection lot	Prüflos	partia kontrolna	partia do kontroli|partia podlegająca kontroli|partia badana
+jakość	document control register	Dokumentenlenkungsregister	rejestr nadzorowanych dokumentów	rejestr nadzoru nad dokumentami|rejestr kontroli dokumentów|rejestr kontroli dokumentacji

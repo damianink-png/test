@@ -1,0 +1,81 @@
+name: Evaluate and extend technical glossaries on 864 Hy-MT3 samples
+
+on:
+  push:
+    branches: [pdfmathtranslate-hy-large-test]
+    paths:
+      - .github/workflows/pdfmathtranslate-hy-large.yml
+      - benchmark/hy-large/**
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [en-1, en-2, en-3, en-4, en-5, en-6, de-1, de-2, de-3, de-4, de-5, de-6]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: benchmark/hy-large
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Discover and validate terms using Hy-MT3 7B
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          llama_build=b13171
+          archive="$RUNNER_TEMP/llama.tar.gz"
+          weights="$RUNNER_TEMP/Hy-MT3-7B-Q4_K_M.gguf"
+          curl --retry 2 -fsSL --max-time 120 \
+            "https://github.com/ggml-org/llama.cpp/releases/download/$llama_build/llama-$llama_build-bin-ubuntu-x64.tar.gz" -o "$archive"
+          printf '%s  %s\n' 9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          curl --retry 2 -fsSL --max-time 580 \
+            'https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf' -o "$weights"
+          printf '%s  %s\n' e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9 "$weights" | sha256sum --check
+          "$RUNNER_TEMP/llama-$llama_build/llama-server" -m "$weights" --host 127.0.0.1 --port 11436 -c 2048 -t 4 -tb 4 -ngl 0 -np 1 > "$RUNNER_TEMP/model.log" 2>&1 &
+          model_pid=$!
+          trap 'kill "$model_pid" || true; tail -30 "$RUNNER_TEMP/model.log"' EXIT
+          for i in {1..40}; do
+            if curl -fsS http://127.0.0.1:11436/health; then break; fi
+            sleep 1
+          done
+          python benchmark/hy-large/run.py --shard "$SHARD" --output "results/$SHARD.json"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: hy-large-${{ matrix.shard }}
+          path: results/${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  save-benchmark:
+    needs: benchmark
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: pdfmathtranslate-hy-large-test
+          sparse-checkout: benchmark/hy-large
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: hy-large-*
+          path: benchmark/hy-large/results
+          merge-multiple: true
+      - name: Save synthetic benchmark results for review
+        run: |
+          git add benchmark/hy-large/results
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save the large technical terminology benchmark results'
+          git push origin HEAD:refs/heads/pdfmathtranslate-hy-large-test
