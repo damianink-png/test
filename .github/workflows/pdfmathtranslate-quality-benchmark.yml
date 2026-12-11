@@ -1,8 +1,8 @@
-name: Evaluate Gemma on technical TXT documents
+name: Evaluate Gemma 3 12B by input language
 
 on:
   push:
-    branches: [pdfmathtranslate-quality-benchmark]
+    branches: [pdfmathtranslate-quality-12b-shards]
     paths:
       - .github/workflows/pdfmathtranslate-quality-benchmark.yml
       - benchmark/pdfmathtranslate/**
@@ -13,11 +13,11 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 42
     strategy:
       fail-fast: false
       matrix:
-        size: [4b, 12b]
+        language: [en, de]
     env:
       OLLAMA_HOST: 127.0.0.1:11435
       OLLAMA_NO_CLOUD: '1'
@@ -50,9 +50,10 @@ jobs:
             --exclude='lib/ollama/cuda*' --exclude='lib/ollama/vulkan*'
           rm "$archive"
           "$RUNNER_TEMP/ollama/bin/ollama" --version
-      - name: Pull and run the actual Gemma model over 40 files
+      - name: Translate 20 files with Gemma 3 12B
         env:
-          MODEL: gemma3:${{ matrix.size }}
+          MODEL: gemma3:12b
+          LANG_IN: ${{ matrix.language }}
           OLLAMA_MODELS: ${{ runner.temp }}/ollama-models
         run: |
           ollama_cli="$RUNNER_TEMP/ollama/bin/ollama"
@@ -65,11 +66,39 @@ jobs:
           done
           "$ollama_cli" pull "$MODEL" > "$RUNNER_TEMP/ollama-pull.log" 2>&1 || { tail -c 4000 "$RUNNER_TEMP/ollama-pull.log"; exit 1; }
           "$ollama_cli" show "$MODEL"
-          python benchmark/pdfmathtranslate/run_quality.py --engine "$MODEL" --output "results/${MODEL#*:}"
+          python benchmark/pdfmathtranslate/run_quality.py --engine "$MODEL" --language "$LANG_IN" --output "results/$LANG_IN"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: gemma3-${{ matrix.size }}-translations
-          path: results/${{ matrix.size }}
+          name: gemma3-12b-${{ matrix.language }}-translations
+          path: results/${{ matrix.language }}
           if-no-files-found: warn
           retention-days: 7
+
+  save-translations:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: pdfmathtranslate-quality-12b-shards
+          sparse-checkout: benchmark/pdfmathtranslate
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: gemma3-12b-*-translations
+          path: benchmark-results
+      - name: Save combined 12B results
+        run: |
+          destination=benchmark/pdfmathtranslate/results/12b
+          mkdir -p "$destination/translations"
+          for language in en de; do
+            source="benchmark-results/gemma3-12b-$language-translations"
+            cp -R "$source/translations/$language" "$destination/translations/"
+            cat "$source/run.jsonl" >> "$destination/run.jsonl"
+          done
+          git add "$destination"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record parallel EN and DE results from Gemma 3 12B'
+          git push origin HEAD:refs/heads/pdfmathtranslate-quality-12b-shards

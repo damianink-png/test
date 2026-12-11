@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", required=True, choices=["gemma3:4b", "gemma3:12b", "siliconflowfree"])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--language", choices=["en", "de"])
     parser.add_argument("--ollama-host", default="http://127.0.0.1:11435")
     args = parser.parse_args()
 
@@ -31,7 +32,7 @@ def main():
     log = args.output / "run.jsonl"
     cancelled = Event()
 
-    for language in ("en", "de"):
+    for language in ([args.language] if args.language else ["en", "de"]):
         inputs = args.output / "source" / language
         outputs = args.output / "translations" / language
         inputs.mkdir(parents=True, exist_ok=True)
