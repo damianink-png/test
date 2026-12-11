@@ -1,0 +1,766 @@
+source,target,tgt_lng
+welded steel structure,spawana konstrukcja stalowa,pl
+welded structure,konstrukcja spawana,pl
+welded assembly,zespół spawany,pl
+welded fabrication,spawany wyrób konstrukcyjny,pl
+welded joint,złącze spawane,pl
+butt joint,złącze doczołowe,pl
+lap joint,złącze zakładkowe,pl
+corner joint,złącze narożne,pl
+T-joint,złącze teowe,pl
+edge joint,złącze brzeżne,pl
+cruciform joint,złącze krzyżowe,pl
+flanged joint,złącze kołnierzowe,pl
+butt weld,spoina czołowa,pl
+fillet weld,spoina pachwinowa,pl
+continuous weld,spoina ciągła,pl
+intermittent weld,spoina przerywana,pl
+staggered intermittent weld,spoina przerywana naprzemianległa,pl
+chain intermittent weld,spoina przerywana łańcuchowa,pl
+seal weld,spoina uszczelniająca,pl
+plug weld,spoina otworowa,pl
+slot weld,spoina szczelinowa,pl
+full penetration weld,spoina z pełnym przetopem,pl
+full-penetration weld,spoina z pełnym przetopem,pl
+partial penetration weld,spoina z niepełnym przetopem,pl
+partial-penetration weld,spoina z niepełnym przetopem,pl
+tack weld,spoina sczepna,pl
+tack welding,spawanie sczepne,pl
+weld all around,spawać dookoła,pl
+all-around weld,spoina obwodowa,pl
+shop weld,spoina warsztatowa,pl
+field weld,spoina montażowa,pl
+site weld,spoina montażowa,pl
+weld bead,ścieg spoiny,pl
+weld pass,ścieg spoiny,pl
+stringer bead,ścieg prosty,pl
+weave bead,ścieg zakosowy,pl
+root pass,ścieg graniowy,pl
+hot pass,ścieg gorący,pl
+fill pass,ścieg wypełniający,pl
+capping pass,ścieg licowy,pl
+weld face,lico spoiny,pl
+weld root,grań spoiny,pl
+weld toe,przejście lica spoiny w materiał podstawowy,pl
+weld end,koniec spoiny,pl
+weld metal,metal spoiny,pl
+weld deposit,stopiwo,pl
+fusion line,linia wtopienia,pl
+fusion zone,strefa stopienia,pl
+heat-affected zone,strefa wpływu ciepła,pl
+heat affected zone,strefa wpływu ciepła,pl
+base metal,metal podstawowy,pl
+parent material,materiał podstawowy,pl
+filler metal,spoiwo,pl
+welding consumables,materiały dodatkowe do spawania,pl
+solid wire electrode,lity drut elektrodowy,pl
+flux-cored wire,drut proszkowy,pl
+covered electrode,elektroda otulona,pl
+shielding gas,gaz osłonowy,pl
+backing gas,gaz osłonowy grani,pl
+backing strip,podkładka spawalnicza,pl
+ceramic backing,podkładka ceramiczna,pl
+weld pool,jeziorko spawalnicze,pl
+arc length,długość łuku spawalniczego,pl
+arc blow,ugięcie łuku spawalniczego,pl
+arc strike,ślad przypadkowego zajarzenia łuku,pl
+wire feed speed,prędkość podawania drutu,pl
+travel speed,prędkość spawania,pl
+welding current,natężenie prądu spawania,pl
+arc voltage,napięcie łuku,pl
+heat input,ilość ciepła wprowadzonego podczas spawania,pl
+interpass temperature,temperatura międzyściegowa,pl
+preheat temperature,temperatura podgrzewania wstępnego,pl
+minimum preheat temperature,minimalna temperatura podgrzewania wstępnego,pl
+post-weld heat treatment,obróbka cieplna po spawaniu,pl
+post weld heat treatment,obróbka cieplna po spawaniu,pl
+stress relief annealing,wyżarzanie odprężające,pl
+hydrogen cracking,pękanie wodorowe,pl
+hydrogen-induced cracking,pękanie indukowane wodorem,pl
+lamellar tearing,pękanie lamelarne,pl
+heat tint,przebarwienie cieplne,pl
+weldability,spawalność,pl
+weld sequence,kolejność wykonywania spoin,pl
+welding sequence,kolejność spawania,pl
+weld distortion,odkształcenie spawalnicze,pl
+angular distortion,odkształcenie kątowe,pl
+weld shrinkage,skurcz spawalniczy,pl
+residual stress,naprężenie własne,pl
+joint preparation,przygotowanie złącza do spawania,pl
+edge preparation,przygotowanie krawędzi do spawania,pl
+edge bevelling,ukosowanie krawędzi,pl
+bevel angle,kąt ukosowania,pl
+groove angle,kąt rozwarcia rowka spawalniczego,pl
+root face,próg rowka spawalniczego,pl
+root opening,odstęp w grani,pl
+root gap,odstęp w grani,pl
+joint fit-up,spasowanie złącza,pl
+single-V groove,rowek spawalniczy typu V,pl
+double-V groove,rowek spawalniczy typu X,pl
+single-bevel groove,rowek spawalniczy typu 1/2 V,pl
+back gouging,usuwanie grani spoiny przed podspawaniem,pl
+back weld,podspoina,pl
+leg length of fillet weld,długość ramienia spoiny pachwinowej,pl
+fillet weld leg length,długość ramienia spoiny pachwinowej,pl
+throat thickness,grubość gardzieli spoiny,pl
+effective throat thickness,efektywna grubość gardzieli spoiny,pl
+effective weld length,efektywna długość spoiny,pl
+weld pitch,podziałka spoiny przerywanej,pl
+welding position,pozycja spawania,pl
+flat welding position,pozycja podolna spawania,pl
+overhead welding position,pozycja pułapowa spawania,pl
+vertical-up welding,spawanie pionowe z dołu do góry,pl
+vertical-down welding,spawanie pionowe z góry na dół,pl
+welding procedure specification,instrukcja technologiczna spawania,pl
+preliminary welding procedure specification,wstępna instrukcja technologiczna spawania,pl
+welding procedure qualification record,protokół kwalifikowania technologii spawania,pl
+procedure qualification record,protokół kwalifikowania technologii spawania,pl
+welder qualification test,egzamin kwalifikacyjny spawacza,pl
+welder qualification certificate,świadectwo egzaminu kwalifikacyjnego spawacza,pl
+welding operator qualification,kwalifikowanie operatora urządzeń spawalniczych,pl
+welding coordination,nadzór spawalniczy,pl
+welding coordinator,koordynator spawalniczy,pl
+welding process number,numer procesu spawania,pl
+weld map,mapa spoin,pl
+weld identification number,numer identyfikacyjny spoiny,pl
+weld log,dziennik spawania,pl
+weld repair procedure,procedura naprawy spoin,pl
+repair welding,spawanie naprawcze,pl
+weld symbol,symbol spoiny,pl
+arrow side,strona wskazana strzałką,pl
+other side of the joint,przeciwna strona złącza,pl
+gas metal arc welding,spawanie łukowe elektrodą topliwą w osłonie gazu,pl
+metal active gas welding,spawanie MAG,pl
+metal inert gas welding,spawanie MIG,pl
+gas tungsten arc welding,spawanie TIG,pl
+tungsten inert gas welding,spawanie TIG,pl
+manual metal arc welding,ręczne spawanie łukowe elektrodą otuloną,pl
+shielded metal arc welding,spawanie łukowe elektrodą otuloną,pl
+submerged arc welding,spawanie łukiem krytym,pl
+flux-cored arc welding,spawanie łukowe drutem proszkowym,pl
+stud welding,spawanie łukowe kołków,pl
+resistance spot welding,zgrzewanie rezystancyjne punktowe,pl
+oxy-fuel cutting,cięcie tlenowe,pl
+plasma arc cutting,cięcie łukiem plazmowym,pl
+air carbon arc gouging,żłobienie łukowo-powietrzne elektrodą węglową,pl
+structural steelwork,konstrukcja stalowa,pl
+structural steel,stal konstrukcyjna,pl
+structural member,element konstrukcyjny,pl
+load-bearing member,element nośny,pl
+steel frame,rama stalowa,pl
+portal frame,rama portalowa,pl
+welded frame,rama spawana,pl
+lattice girder,dźwigar kratowy,pl
+plate girder,blachownica,pl
+lattice truss,kratownica,pl
+truss chord,pas kratownicy,pl
+top chord,pas górny,pl
+bottom chord,pas dolny,pl
+diagonal brace,stężenie ukośne,pl
+cross bracing,stężenie krzyżowe,pl
+lateral bracing,stężenie boczne,pl
+knee brace,zastrzał narożny,pl
+gusset plate,blacha węzłowa,pl
+base plate,blacha podstawy,pl
+sole plate,płyta podkładowa,pl
+end plate connection,połączenie na blachę czołową,pl
+end plate,blacha czołowa,pl
+cover plate,blacha nakładkowa,pl
+splice plate,blacha stykowa,pl
+web splice,styk środnika,pl
+flange splice,styk pasa,pl
+stiffener plate,blacha usztywniająca,pl
+bearing stiffener,żebro podporowe,pl
+transverse stiffener,żebro poprzeczne,pl
+longitudinal stiffener,żebro podłużne,pl
+reinforcing rib,żebro wzmacniające,pl
+beam web,środnik belki,pl
+beam flange,pas belki,pl
+column flange,pas słupa,pl
+steel column,słup stalowy,pl
+steel beam,belka stalowa,pl
+crane runway beam,belka podsuwnicowa,pl
+cantilever beam,belka wspornikowa,pl
+lifting lug,ucho do podnoszenia,pl
+lifting point,punkt podnoszenia,pl
+rigging plan,plan podnoszenia i podwieszania,pl
+anchor bolt,śruba kotwiąca,pl
+foundation bolt,śruba fundamentowa,pl
+levelling nut,nakrętka poziomująca,pl
+lock nut,nakrętka zabezpieczająca,pl
+prevailing torque nut,nakrętka z momentem samohamownym,pl
+plain washer,podkładka płaska,pl
+hardened washer,podkładka hartowana,pl
+high-strength bolt,śruba o wysokiej wytrzymałości,pl
+structural bolting assembly,zestaw śrubowy do połączeń konstrukcyjnych,pl
+preloaded bolted joint,sprężane połączenie śrubowe,pl
+non-preloaded bolted joint,niesprężane połączenie śrubowe,pl
+slip-resistant connection,połączenie cierne odporne na poślizg,pl
+bearing-type connection,połączenie zakładkowe pracujące na docisk,pl
+bolt preload,siła sprężenia śruby,pl
+tightening torque,moment dokręcania,pl
+torque wrench,klucz dynamometryczny,pl
+faying surface,powierzchnia styku elementów łączonych,pl
+bolt hole clearance,luz w otworze na śrubę,pl
+oversized hole,otwór powiększony,pl
+slotted hole,otwór podłużny,pl
+hole pitch,podziałka otworów,pl
+edge distance,odległość od krawędzi,pl
+erection clearance,luz montażowy,pl
+erection sequence,kolejność montażu,pl
+trial assembly,montaż próbny,pl
+shop assembly,montaż warsztatowy,pl
+site assembly,montaż na budowie,pl
+erection drawing,rysunek montażowy,pl
+shop drawing,rysunek warsztatowy,pl
+general arrangement drawing,rysunek zestawieniowy,pl
+as-built drawing,rysunek powykonawczy,pl
+assembly drawing,rysunek złożeniowy,pl
+bill of materials,wykaz materiałów,pl
+cutting list,wykaz elementów do cięcia,pl
+material traceability,identyfikowalność materiału,pl
+heat number,numer wytopu,pl
+material grade,gatunek materiału,pl
+steel grade,gatunek stali,pl
+yield strength,granica plastyczności,pl
+yield point,granica plastyczności,pl
+ultimate tensile strength,wytrzymałość na rozciąganie,pl
+elongation after fracture,wydłużenie po zerwaniu,pl
+Charpy impact test,próba udarności Charpy’ego,pl
+notch toughness,odporność na kruche pękanie z karbem,pl
+impact energy,energia łamania,pl
+carbon equivalent,równoważnik węgla,pl
+through-thickness properties,właściwości w kierunku grubości,pl
+hot-rolled section,kształtownik walcowany na gorąco,pl
+cold-formed section,kształtownik gięty na zimno,pl
+hollow section,kształtownik zamknięty,pl
+rectangular hollow section,prostokątny kształtownik zamknięty,pl
+square hollow section,kwadratowy kształtownik zamknięty,pl
+circular hollow section,okrągły kształtownik zamknięty,pl
+unequal angle section,kątownik nierównoramienny,pl
+equal angle section,kątownik równoramienny,pl
+channel section,ceownik,pl
+I-section,dwuteownik,pl
+wide flange beam,dwuteownik szerokostopowy,pl
+flat bar,płaskownik,pl
+round bar,pręt okrągły,pl
+chequer plate,blacha ryflowana,pl
+carbon steel,stal węglowa,pl
+stainless steel,stal nierdzewna,pl
+weathering steel,stal trudnordzewiejąca,pl
+low-alloy steel,stal niskostopowa,pl
+quenched and tempered steel,stal ulepszona cieplnie,pl
+plate thickness,grubość blachy,pl
+nominal thickness,grubość nominalna,pl
+mill tolerance,tolerancja hutnicza,pl
+mill scale,zgorzelina walcownicza,pl
+steel grating,krata pomostowa,pl
+toe board,burta przy krawędzi pomostu,pl
+grating panel,panel kraty pomostowej,pl
+load path,droga przekazywania obciążeń,pl
+lateral torsional buckling,zwichrzenie,pl
+local buckling,wyboczenie miejscowe,pl
+fatigue strength,wytrzymałość zmęczeniowa,pl
+deflection limit,dopuszczalne ugięcie,pl
+corrosion allowance,naddatek na korozję,pl
+erection tolerance,tolerancja montażowa,pl
+fabrication tolerance,tolerancja wykonania,pl
+fit-up inspection,kontrola spasowania przed spawaniem,pl
+non-shrink grout,zaprawa podlewkowa bezskurczowa,pl
+grouting under base plates,wykonywanie podlewki pod blachami podstawy,pl
+surface preparation,przygotowanie powierzchni,pl
+abrasive blast cleaning,czyszczenie strumieniowo-ścierne,pl
+abrasive blasting,obróbka strumieniowo-ścierna,pl
+grit blasting,czyszczenie strumieniem ścierniwa ostrokrawędziowego,pl
+shot blasting,śrutowanie,pl
+sweep blasting,lekkie omiecenie strumieniowo-ścierne,pl
+wet abrasive blasting,czyszczenie strumieniowo-ścierne na mokro,pl
+water jetting,czyszczenie strumieniem wody,pl
+high-pressure water jetting,czyszczenie strumieniem wody pod wysokim ciśnieniem,pl
+power tool cleaning,czyszczenie narzędziami z napędem,pl
+hand tool cleaning,czyszczenie narzędziami ręcznymi,pl
+solvent cleaning,czyszczenie rozpuszczalnikiem,pl
+surface degreasing,odtłuszczanie powierzchni,pl
+rust grade,stopień skorodowania,pl
+preparation grade,stopień przygotowania powierzchni,pl
+blast cleaning grade,stopień oczyszczenia strumieniowo-ściernego,pl
+surface profile,profil chropowatości powierzchni,pl
+anchor profile,profil zakotwienia powłoki,pl
+surface roughness comparator,wzorzec porównawczy chropowatości powierzchni,pl
+replica tape,taśma replikacyjna do pomiaru chropowatości,pl
+surface dust assessment,ocena zapylenia powierzchni,pl
+dust tape test,badanie zapylenia metodą taśmy samoprzylepnej,pl
+soluble salt contamination,zanieczyszczenie rozpuszczalnymi solami,pl
+Bresle method,metoda Bresle’a,pl
+chloride contamination,zanieczyszczenie chlorkami,pl
+edge rounding,zaokrąglanie krawędzi,pl
+sharp edge,ostra krawędź,pl
+edge retention,utrzymanie grubości powłoki na krawędziach,pl
+flash rust,rdza nalotowa,pl
+surface temperature,temperatura powierzchni,pl
+ambient temperature,temperatura otoczenia,pl
+relative humidity,wilgotność względna,pl
+dew point,punkt rosy,pl
+dew point spread,różnica temperatury podłoża i punktu rosy,pl
+coating specification,specyfikacja powłok,pl
+protective paint system,system ochronnych powłok malarskich,pl
+coating system,system powłokowy,pl
+corrosivity category,kategoria korozyjności,pl
+atmospheric corrosivity,korozyjność atmosfery,pl
+immersion category,kategoria środowiska zanurzenia,pl
+durability class,klasa trwałości,pl
+shop primer,grunt czasowej ochrony nakładany w warsztacie,pl
+zinc-rich primer,farba gruntująca bogata w cynk,pl
+zinc dust primer,farba gruntująca z pyłem cynkowym,pl
+inorganic zinc silicate primer,nieorganiczny grunt cynkowo-krzemianowy,pl
+epoxy primer,epoksydowa farba gruntująca,pl
+epoxy coating,powłoka epoksydowa,pl
+high-build epoxy,grubopowłokowa farba epoksydowa,pl
+epoxy mastic,mastyka epoksydowa,pl
+polyurethane topcoat,poliuretanowa powłoka nawierzchniowa,pl
+polysiloxane coating,powłoka polisiloksanowa,pl
+intumescent coating,powłoka pęczniejąca,pl
+fire protection coating,powłoka ogniochronna,pl
+stripe coat,wyprawka malarska na krawędziach i spoinach,pl
+stripe coating,malowanie wyprawkowe krawędzi i spoin,pl
+primer coat,warstwa gruntująca,pl
+intermediate coat,warstwa pośrednia,pl
+finish coat,warstwa nawierzchniowa,pl
+top coat,warstwa nawierzchniowa,pl
+single coat system,system jednopowłokowy,pl
+tie coat,warstwa sczepna,pl
+sealer coat,warstwa uszczelniająca,pl
+mist coat,cienka warstwa natryskowa,pl
+touch-up painting,miejscowe poprawki malarskie,pl
+paint repair,naprawa powłoki malarskiej,pl
+spot repair,naprawa miejscowa,pl
+overcoating interval,odstęp czasu przed nałożeniem kolejnej warstwy,pl
+recoat window,dopuszczalny przedział czasu do przemalowania,pl
+pot life,czas przydatności mieszaniny do użycia,pl
+induction time,czas dojrzewania mieszaniny,pl
+mixing ratio,proporcja mieszania,pl
+curing agent,utwardzacz,pl
+volume solids,objętościowa zawartość części stałych,pl
+theoretical spreading rate,wydajność teoretyczna farby,pl
+airless spray,natrysk hydrodynamiczny,pl
+conventional air spray,natrysk pneumatyczny,pl
+spray tip,dysza natryskowa,pl
+spray fan pattern,kształt strumienia natrysku,pl
+overspray,osad z nadmiernego natrysku,pl
+dry spray,suchy natrysk,pl
+brush application,nakładanie pędzlem,pl
+roller application,nakładanie wałkiem,pl
+wet film thickness,grubość mokrej powłoki,pl
+dry film thickness,grubość suchej powłoki,pl
+nominal dry film thickness,nominalna grubość suchej powłoki,pl
+total dry film thickness,całkowita grubość suchej powłoki,pl
+wet film comb gauge,grzebień do pomiaru grubości mokrej powłoki,pl
+coating thickness gauge,miernik grubości powłoki,pl
+pull-off adhesion test,badanie przyczepności metodą odrywania,pl
+cross-cut test,badanie metodą siatki nacięć,pl
+holiday detection,badanie nieciągłości powłoki,pl
+pinhole detector,detektor mikronieciągłości powłoki,pl
+coating blistering,pęcherzenie powłoki,pl
+coating delamination,rozwarstwienie powłoki,pl
+coating flaking,łuszczenie się powłoki,pl
+coating chalking,kredowanie powłoki,pl
+orange peel effect,efekt skórki pomarańczowej,pl
+coating sagging,tworzenie zacieków w powłoce,pl
+underfilm corrosion,korozja podpowłokowa,pl
+salt spray test,badanie w rozpylonej solance,pl
+neutral salt spray test,badanie w obojętnej mgle solnej,pl
+hot-dip galvanizing,cynkowanie ogniowe,pl
+hot dip galvanizing,cynkowanie ogniowe,pl
+galvanized coating,powłoka cynkowa,pl
+zinc bath,kąpiel cynkowa,pl
+vent hole for galvanizing,otwór odpowietrzający do cynkowania,pl
+drain hole for galvanizing,otwór odpływowy do cynkowania,pl
+zinc ash,popiół cynkowy,pl
+white rust,biała korozja cynku,pl
+thermal spraying,natryskiwanie cieplne,pl
+zinc metallizing,metalizacja natryskowa cynkiem,pl
+duplex coating system,system duplex obejmujący cynkowanie i malowanie,pl
+powder coating,malowanie proszkowe,pl
+electrostatic powder coating,elektrostatyczne malowanie proszkowe,pl
+masking for coating,maskowanie powierzchni przed malowaniem,pl
+uncoated area,obszar bez powłoki,pl
+colour shade,odcień barwy,pl
+machining allowance,naddatek na obróbkę skrawaniem,pl
+finish machining,obróbka wykańczająca,pl
+rough machining,obróbka zgrubna,pl
+semi-finish machining,obróbka półwykańczająca,pl
+machining after welding,obróbka skrawaniem po spawaniu,pl
+machine to size,obrobić do wymiaru,pl
+machine all over,obrobić wszystkie powierzchnie,pl
+machined surface,powierzchnia obrobiona skrawaniem,pl
+mating surface,powierzchnia współpracująca,pl
+reference surface,powierzchnia odniesienia,pl
+setup datum,baza ustawienia,pl
+machining fixture,uchwyt obróbkowy,pl
+welding fixture,przyrząd spawalniczy,pl
+clamping force,siła mocowania,pl
+fixture plate,płyta mocująca,pl
+workpiece clamping,mocowanie przedmiotu obrabianego,pl
+soft jaws,miękkie szczęki,pl
+three-jaw chuck,uchwyt trójszczękowy,pl
+four-jaw chuck,uchwyt czteroszczękowy,pl
+collet chuck,uchwyt zaciskowy z tulejką,pl
+lathe tailstock,konik tokarki,pl
+turning operation,operacja toczenia,pl
+face turning,toczenie czołowe,pl
+external turning,toczenie zewnętrzne,pl
+internal turning,toczenie wewnętrzne,pl
+thread turning,toczenie gwintu,pl
+groove turning,toczenie rowka,pl
+parting off,przecinanie na tokarce,pl
+face milling,frezowanie czołowe,pl
+end milling,frezowanie frezem trzpieniowym,pl
+side milling,frezowanie boczne,pl
+climb milling,frezowanie współbieżne,pl
+conventional milling,frezowanie przeciwbieżne,pl
+slot milling,frezowanie rowków,pl
+keyway milling,frezowanie rowka wpustowego,pl
+drill and tap,wywiercić i nagwintować,pl
+pilot hole,otwór prowadzący,pl
+through hole,otwór przelotowy,pl
+blind hole,otwór nieprzelotowy,pl
+deep-hole drilling,wiercenie głębokich otworów,pl
+radial drilling machine,wiertarka promieniowa,pl
+boring bar,wytaczak,pl
+line boring,współosiowe wytaczanie otworów,pl
+hole reaming,rozwiercanie otworu,pl
+reamed hole,otwór rozwiercony,pl
+counterbored hole,otwór z pogłębieniem walcowym,pl
+countersunk hole,otwór z pogłębieniem stożkowym,pl
+spot facing,pogłębianie czołowe pod powierzchnię oporową,pl
+countersunk screw,śruba z łbem stożkowym,pl
+socket head cap screw,śruba z łbem walcowym z gniazdem sześciokątnym,pl
+thread pitch,skok gwintu,pl
+thread engagement,długość współpracy gwintu,pl
+thread depth,głębokość gwintu,pl
+thread runout,wybieg gwintu,pl
+thread relief groove,rowek wybiegowy gwintu,pl
+internal thread,gwint wewnętrzny,pl
+external thread,gwint zewnętrzny,pl
+left-hand thread,gwint lewy,pl
+right-hand thread,gwint prawy,pl
+fine pitch thread,gwint drobnozwojny,pl
+coarse pitch thread,gwint zwykły,pl
+threaded insert,wkładka gwintowa,pl
+thread rolling,walcowanie gwintu,pl
+tap drill size,średnica wiertła pod gwint,pl
+cutting speed,prędkość skrawania,pl
+spindle speed,prędkość obrotowa wrzeciona,pl
+feed per revolution,posuw na obrót,pl
+feed per tooth,posuw na ząb,pl
+depth of cut,głębokość skrawania,pl
+cutting fluid,ciecz obróbkowa,pl
+cutting tool,narzędzie skrawające,pl
+carbide insert,płytka skrawająca z węglików spiekanych,pl
+tool wear,zużycie narzędzia,pl
+tool life,trwałość narzędzia,pl
+chip breaker,łamacz wiórów,pl
+built-up edge,narost na ostrzu,pl
+tool offset,korekcja narzędzia,pl
+work offset,przesunięcie układu współrzędnych przedmiotu,pl
+machine zero,punkt zerowy obrabiarki,pl
+surface grinding,szlifowanie płaszczyzn,pl
+cylindrical grinding,szlifowanie powierzchni walcowych,pl
+centerless grinding,szlifowanie bezkłowe,pl
+centreless grinding,szlifowanie bezkłowe,pl
+honing operation,operacja gładzenia,pl
+lapping operation,operacja docierania,pl
+deburr all edges,usunąć zadziory ze wszystkich krawędzi,pl
+remove burrs,usunąć zadziory,pl
+break sharp edges,stępić ostre krawędzie,pl
+deburring brush,szczotka do usuwania zadziorów,pl
+chamfered edge,sfazowana krawędź,pl
+chamfer angle,kąt fazy,pl
+fillet radius,promień zaokrąglenia wewnętrznego,pl
+edge radius,promień zaokrąglenia krawędzi,pl
+dowel pin,kołek ustalający,pl
+locating pin,kołek ustalający,pl
+keyway width,szerokość rowka wpustowego,pl
+shaft shoulder,odsadzenie wału,pl
+bearing seat,osadzenie łożyska,pl
+shaft journal,czop wału,pl
+interference fit,pasowanie ciasne,pl
+clearance fit,pasowanie luźne,pl
+transition fit,pasowanie mieszane,pl
+press fit,połączenie wciskowe,pl
+shrink fit,połączenie skurczowe,pl
+laser cutting,cięcie laserowe,pl
+waterjet cutting,cięcie strumieniem wody,pl
+saw cutting,cięcie piłą,pl
+plasma cutting,cięcie plazmowe,pl
+cutting kerf,szczelina cięcia,pl
+dross removal,usuwanie przyklejonego żużla po cięciu,pl
+nesting layout,plan rozmieszczenia detali do rozkroju,pl
+press brake,prasa krawędziowa,pl
+bend allowance,naddatek na gięcie,pl
+bend deduction,potrącenie na gięcie,pl
+bend radius,promień gięcia,pl
+bending line,linia gięcia,pl
+minimum bend radius,minimalny promień gięcia,pl
+springback after bending,sprężynowanie po gięciu,pl
+plate rolling,zwijanie blachy na walcarce,pl
+flame straightening,prostowanie płomieniowe,pl
+solution annealing,przesycanie,pl
+normalizing annealing,wyżarzanie normalizujące,pl
+case hardening,utwardzanie warstwy wierzchniej,pl
+induction hardening,hartowanie indukcyjne,pl
+quenching and tempering,hartowanie i odpuszczanie,pl
+non-destructive testing,badania nieniszczące,pl
+nondestructive testing,badania nieniszczące,pl
+visual testing,badania wizualne,pl
+visual inspection,kontrola wizualna,pl
+magnetic particle testing,badania magnetyczno-proszkowe,pl
+liquid penetrant testing,badania penetracyjne,pl
+dye penetrant testing,badania penetracyjne barwne,pl
+penetrant testing,badania penetracyjne,pl
+ultrasonic testing,badania ultradźwiękowe,pl
+phased array ultrasonic testing,wieloprzetwornikowe badania ultradźwiękowe techniką phased array,pl
+time of flight diffraction,dyfrakcyjna metoda pomiaru czasu przejścia,pl
+radiographic testing,badania radiograficzne,pl
+digital radiography,radiografia cyfrowa,pl
+eddy current testing,badania metodą prądów wirowych,pl
+leak testing,badanie szczelności,pl
+hydrostatic test,próba hydrostatyczna,pl
+vacuum box testing,badanie szczelności komorą próżniową,pl
+test piece,element próbny,pl
+reference block,blok odniesienia,pl
+calibration block,wzorzec do kalibracji,pl
+magnetic yoke,jarzmo magnetyczne,pl
+couplant gel,żel sprzęgający,pl
+ultrasonic probe,głowica ultradźwiękowa,pl
+angle beam probe,głowica kątowa,pl
+image quality indicator,wskaźnik jakości obrazu radiograficznego,pl
+relevant indication,wskazanie istotne,pl
+linear indication,wskazanie liniowe,pl
+rounded indication,wskazanie zaokrąglone,pl
+acceptance criteria,kryteria akceptacji,pl
+acceptance level,poziom akceptacji,pl
+quality level for imperfections,poziom jakości według niezgodności spawalniczych,pl
+weld imperfection,niezgodność spawalnicza,pl
+lack of fusion,brak wtopienia,pl
+lack of sidewall fusion,brak wtopienia w ściankę rowka,pl
+lack of inter-run fusion,brak wtopienia między ściegami,pl
+lack of root fusion,brak wtopienia w grani,pl
+incomplete root penetration,niepełny przetop w grani,pl
+lack of penetration,brak przetopu,pl
+slag inclusion,wtrącenie żużla,pl
+tungsten inclusion,wtrącenie wolframu,pl
+gas pore,pęcherz gazowy,pl
+clustered porosity,skupisko pęcherzy gazowych,pl
+linear porosity,pasmo pęcherzy gazowych,pl
+weld porosity,porowatość spoiny,pl
+weld undercut,podtopienie spoiny,pl
+root concavity,wklęśnięcie grani,pl
+excess penetration,nadmierny przetop,pl
+excess weld metal,nadlew spoiny,pl
+excessive convexity,nadmierna wypukłość spoiny,pl
+weld overlap,nawis spoiny,pl
+burn-through,przepalenie,pl
+crater crack,pęknięcie kraterowe,pl
+longitudinal crack,pęknięcie podłużne,pl
+transverse crack,pęknięcie poprzeczne,pl
+root crack,pęknięcie graniowe,pl
+toe crack,pęknięcie przy brzegu spoiny,pl
+welding spatter,odpryski spawalnicze,pl
+linear misalignment,przesunięcie liniowe brzegów złącza,pl
+angular misalignment,przesunięcie kątowe brzegów złącza,pl
+weld gauge,spoinomierz,pl
+weld bend test,próba zginania złącza spawanego,pl
+face bend test,próba zginania z rozciąganiem lica,pl
+root bend test,próba zginania z rozciąganiem grani,pl
+side bend test,próba zginania bocznego,pl
+macro examination,badanie makroskopowe,pl
+micro examination,badanie mikroskopowe,pl
+hardness traverse,linia pomiarów twardości,pl
+Vickers hardness test,pomiar twardości metodą Vickersa,pl
+dimensional inspection,kontrola wymiarowa,pl
+dimensional report,protokół kontroli wymiarowej,pl
+coordinate measuring machine,współrzędnościowa maszyna pomiarowa,pl
+measuring uncertainty,niepewność pomiaru,pl
+measurement uncertainty,niepewność pomiaru,pl
+gauge block,płytka wzorcowa,pl
+dial indicator,czujnik zegarowy,pl
+feeler gauge,szczelinomierz,pl
+thread plug gauge,sprawdzian trzpieniowy do gwintów,pl
+thread ring gauge,sprawdzian pierścieniowy do gwintów,pl
+go/no-go gauge,sprawdzian przechodni i nieprzechodni,pl
+height gauge,wysokościomierz,pl
+surface plate,płyta pomiarowa,pl
+vernier caliper,suwmiarka noniuszowa,pl
+outside micrometer,mikrometr zewnętrzny,pl
+bore gauge,średnicówka,pl
+torque calibration certificate,świadectwo wzorcowania przyrządu do pomiaru momentu,pl
+calibration certificate,świadectwo wzorcowania,pl
+measuring equipment,wyposażenie pomiarowe,pl
+inspection record,protokół kontroli,pl
+first article inspection,kontrola pierwszej sztuki,pl
+surface finish,stan powierzchni po obróbce,pl
+arithmetic mean roughness,średnie arytmetyczne odchylenie profilu chropowatości,pl
+roughness average,średnie arytmetyczne odchylenie profilu chropowatości,pl
+geometrical tolerance,tolerancja geometryczna,pl
+geometric tolerance,tolerancja geometryczna,pl
+tolerance zone,pole tolerancji,pl
+limit deviation,odchyłka graniczna,pl
+upper deviation,odchyłka górna,pl
+lower deviation,odchyłka dolna,pl
+maximum material condition,stan maksimum materiału,pl
+least material condition,stan minimum materiału,pl
+datum feature,element bazowy,pl
+datum axis,oś bazowa,pl
+datum plane,płaszczyzna bazowa,pl
+datum reference frame,układ baz odniesienia,pl
+flatness tolerance,tolerancja płaskości,pl
+straightness tolerance,tolerancja prostoliniowości,pl
+parallelism tolerance,tolerancja równoległości,pl
+perpendicularity tolerance,tolerancja prostopadłości,pl
+cylindricity tolerance,tolerancja walcowości,pl
+roundness tolerance,tolerancja okrągłości,pl
+position tolerance,tolerancja pozycji,pl
+profile of a surface,zarys powierzchni,pl
+radial runout,bicie promieniowe,pl
+axial runout,bicie osiowe,pl
+circular runout,bicie w przekroju,pl
+total runout,bicie całkowite,pl
+execution class,klasa wykonania,pl
+execution specification,specyfikacja wykonania,pl
+essential tolerances,tolerancje podstawowe,pl
+functional tolerances,tolerancje funkcjonalne,pl
+general tolerances,tolerancje ogólne,pl
+factory production control,zakładowa kontrola produkcji,pl
+declaration of performance,deklaracja właściwości użytkowych,pl
+CE marking,oznakowanie CE,pl
+notified body,jednostka notyfikowana,pl
+certificate of conformity,certyfikat zgodności,pl
+inspection certificate,świadectwo odbioru,pl
+inspection certificate 3.1,świadectwo odbioru 3.1,pl
+inspection certificate 3.2,świadectwo odbioru 3.2,pl
+declaration of compliance with the order,deklaracja zgodności z zamówieniem,pl
+mill test certificate,świadectwo badań hutniczych,pl
+material test report,protokół badań materiału,pl
+inspection and test plan,plan kontroli i badań,pl
+quality control plan,plan kontroli jakości,pl
+quality dossier,dokumentacja jakościowa,pl
+manufacturing record book,zbiór dokumentacji wykonawczej,pl
+hold point,punkt zatrzymania prac,pl
+witness point,punkt obecności przy kontroli,pl
+review point,punkt przeglądu dokumentacji,pl
+nonconformity report,raport niezgodności,pl
+non-conformance report,raport niezgodności,pl
+corrective action,działanie korygujące,pl
+root cause analysis,analiza przyczyny źródłowej,pl
+concession request,wniosek o zgodę na odstępstwo,pl
+certificate of release,świadectwo zwolnienia do wysyłki,pl
+final acceptance inspection,kontrola przy odbiorze końcowym,pl
+punch list,wykaz usterek i prac do wykonania,pl
+revision status,stan rewizji dokumentu,pl
+drawing revision,rewizja rysunku,pl
+approved for construction,zatwierdzono do wykonania,pl
+approved for fabrication,zatwierdzono do produkcji,pl
+issued for approval,wydano do zatwierdzenia,pl
+subject to approval,podlega zatwierdzeniu,pl
+unless otherwise specified,jeżeli nie określono inaczej,pl
+unless otherwise noted,jeżeli nie zaznaczono inaczej,pl
+do not scale drawing,nie odczytywać wymiarów ze skali rysunku,pl
+all dimensions are in millimetres,wszystkie wymiary podano w milimetrach,pl
+all dimensions are in millimeters,wszystkie wymiary podano w milimetrach,pl
+verify dimensions on site,sprawdzić wymiary na miejscu montażu,pl
+dimensions apply after welding,wymiary obowiązują po spawaniu,pl
+dimensions apply after coating,wymiary obowiązują po nałożeniu powłoki,pl
+dimensions before coating,wymiary przed nałożeniem powłoki,pl
+protect machined surfaces,zabezpieczyć powierzchnie obrobione skrawaniem,pl
+mask threads before painting,zamaskować gwinty przed malowaniem,pl
+do not paint contact surfaces,nie malować powierzchni styku,pl
+grind welds flush,zeszlifować spoiny na równo z powierzchnią,pl
+grind flush with adjacent surface,zeszlifować na równo z przyległą powierzchnią,pl
+remove weld spatter,usunąć odpryski spawalnicze,pl
+weld on both sides,spawać po obu stronach,pl
+check weld size,sprawdzić wymiar spoiny,pl
+test before painting,przeprowadzić badanie przed malowaniem,pl
+retain material identification,zachować identyfikację materiału,pl
+in accordance with,zgodnie z,pl
+execution of steel structures,wykonanie konstrukcji stalowych,pl
+technical requirements for steel structures,wymagania techniczne dotyczące konstrukcji stalowych,pl
+qualification of welding procedures,kwalifikowanie technologii spawania,pl
+welding procedure test,badanie technologii spawania,pl
+quality requirements for fusion welding,wymagania jakości dotyczące spawania materiałów metalowych,pl
+welding and allied processes,spawanie i procesy pokrewne,pl
+symbolic representation on drawings,umowne przedstawianie na rysunkach,pl
+classification of geometric imperfections,klasyfikacja niezgodności geometrycznych,pl
+geometrical product specifications,specyfikacje geometrii wyrobów,pl
+surface texture profile,struktura geometryczna powierzchni metodą profilową,pl
+technical delivery conditions,warunki techniczne dostawy,pl
+types of inspection documents,rodzaje dokumentów kontroli,pl
+corrosion protection by protective paint systems,ochrona przed korozją za pomocą ochronnych systemów malarskich,pl
+visual assessment of surface cleanliness,wzrokowa ocena czystości powierzchni,pl
+measurement of dry film thickness,pomiar grubości suchej powłoki,pl
+adhesion assessment,ocena przyczepności,pl
+minimum coating thickness,minimalna grubość powłoki,pl
+quality management system,system zarządzania jakością,pl
+design working life,projektowy okres użytkowania,pl
+ultimate limit state,stan graniczny nośności,pl
+serviceability limit state,stan graniczny użytkowalności,pl
+EN 1090-1,EN 1090-1,pl
+EN 1090-2,EN 1090-2,pl
+EN 1993-1-1,EN 1993-1-1,pl
+EN 1993-1-8,EN 1993-1-8,pl
+EN 1993-1-9,EN 1993-1-9,pl
+EN 10025-2,EN 10025-2,pl
+EN 10160,EN 10160,pl
+EN 10164,EN 10164,pl
+EN 10204,EN 10204,pl
+EN 10210-1,EN 10210-1,pl
+EN 10219-1,EN 10219-1,pl
+EN 13480,EN 13480,pl
+EN 14399,EN 14399,pl
+EN 15048,EN 15048,pl
+ISO 2553,ISO 2553,pl
+ISO 286-1,ISO 286-1,pl
+ISO 1101,ISO 1101,pl
+ISO 1302,ISO 1302,pl
+ISO 13920,ISO 13920,pl
+ISO 2768-1,ISO 2768-1,pl
+ISO 21920,ISO 21920,pl
+ISO 5817,ISO 5817,pl
+ISO 6520-1,ISO 6520-1,pl
+ISO 6947,ISO 6947,pl
+ISO 9606-1,ISO 9606-1,pl
+ISO 9712,ISO 9712,pl
+ISO 14731,ISO 14731,pl
+ISO 14732,ISO 14732,pl
+ISO 15607,ISO 15607,pl
+ISO 15609-1,ISO 15609-1,pl
+ISO 15614-1,ISO 15614-1,pl
+ISO 17635,ISO 17635,pl
+ISO 17636-1,ISO 17636-1,pl
+ISO 17637,ISO 17637,pl
+ISO 17638,ISO 17638,pl
+ISO 17640,ISO 17640,pl
+ISO 3452-1,ISO 3452-1,pl
+ISO 23277,ISO 23277,pl
+ISO 23278,ISO 23278,pl
+ISO 11666,ISO 11666,pl
+ISO 12944,ISO 12944,pl
+ISO 8501-1,ISO 8501-1,pl
+ISO 8501-3,ISO 8501-3,pl
+ISO 8502-3,ISO 8502-3,pl
+ISO 8502-6,ISO 8502-6,pl
+ISO 8502-9,ISO 8502-9,pl
+ISO 8503-1,ISO 8503-1,pl
+ISO 8503-5,ISO 8503-5,pl
+ISO 8504-2,ISO 8504-2,pl
+ISO 2808,ISO 2808,pl
+ISO 19840,ISO 19840,pl
+ISO 4624,ISO 4624,pl
+ISO 2409,ISO 2409,pl
+ISO 9227,ISO 9227,pl
+ISO 1461,ISO 1461,pl
+ISO 14713,ISO 14713,pl
+ISO 3834,ISO 3834,pl
+Sa 2½,Sa 2½,pl
+Sa 2.5,Sa 2.5,pl
+Sa 2 1/2,Sa 2 1/2,pl
