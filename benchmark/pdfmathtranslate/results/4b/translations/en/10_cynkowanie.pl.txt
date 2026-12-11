@@ -1,0 +1,3 @@
+Cynkowanie ogniowe musi spełniać wymagania normy ISO 1461.
+Zachowaj otwory wlotowe i otwory odpływowe otwarte podczas cynkowania.
+Ochrona powierzchni gwintowanych tylko w miejscach zaznaczonych na rysunku.

@@ -1,0 +1,3 @@
+Sprawdź płaskość blachy podstawy po odprężaniu.
+Zmierz współrzędność względem punktu ostrego B.
+Odchylenie kątowe większe niż 0,3° nie jest dopuszczalne.

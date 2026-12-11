@@ -1,0 +1,3 @@
+Wyostrzyć brzegi uszkodzonego plastra przed naprawą, aż będą równe.
+Nałożyć warstwę naprawczą dopiero po przygotowaniu powierzchni na lśniącą stal.
+Zapisz numer serii i temperaturę otoczenia w momencie aplikacji.

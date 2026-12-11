@@ -1,0 +1,3 @@
+Zmierz przekątną ramy z demontowanym elementem.
+Różnica między dwoma przekątnymi nie może przekroczyć 4 mm.
+Jeśli tolerancja jest przekroczona, zaznacz element i powiadom kontrolę jakości.

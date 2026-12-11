@@ -1,0 +1,3 @@
+Zmierz punkt rosy przed nałożeniem powłoki.
+Substrat musi być co najmniej o 3 °C powyżej punktu rosy.
+Zawiesić powłokę, gdy wilgotność względna przekracza 85 %.

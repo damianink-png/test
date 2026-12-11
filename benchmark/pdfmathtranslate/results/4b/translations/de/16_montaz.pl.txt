@@ -1,0 +1,3 @@
+Usunięcie tymczasowego wzmocnienia dopiero po zabezpieczeniu stałego wzmocnienia.
+Sprawdzenie ustawienia elementu składowego w oparciu o rysunek K-104, Rev C.
+Podkłady wyrównawcze należy ułożyć pod płytę podstawy przed ustawieniem podpór.

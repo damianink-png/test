@@ -1,0 +1,3 @@
+Pomiar przekątnej ramowej w nieściętej konstrukcji.
+Różnica między oboma przekątnymi nie może przekroczyć 4 mm.
+W przypadku przekroczenia dopuszczalnych tolerancji oznaczyć element i poinformować o zapewnieniu jakości.

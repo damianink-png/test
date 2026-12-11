@@ -1,0 +1,3 @@
+Badanie wizualne ma być przeprowadzone zgodnie z EN ISO 17637.
+Każda einbrandkerbe o długości przekraczającej 10 mm na liście kontrolnej ma być odnotowana.
+Element składowy może być zwolniony dopiero po podpisie przez inspektora w raporcie.

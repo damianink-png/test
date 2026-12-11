@@ -1,0 +1,3 @@
+Na powierzchni styku zachować naddatek na obróbkę skrawaniem.
+Powierzchnię stykową należy obrobić po spawaniu.
+Chropowatość powierzchni tej płyty nie może przekroczyć 3,2 µm.

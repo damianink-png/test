@@ -1,0 +1,3 @@
+Przeprowadzić badania magnetyczno-proszkowe zgodnie z ISO 17638.
+Zastosować kryteria akceptacji podane w planie kontroli.
+Powtórnie przetestować obszar naprawiony oraz 25 mm po jego obu stronach.

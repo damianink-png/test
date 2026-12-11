@@ -1,0 +1,3 @@
+Utworzyć otwór przelotowy o średnicy 18 mm.
+Otwór nieprzelotowy musi, pomierzony od powierzchni A, mieć głębokość 12 mm.
+Sprawdzić trzpieniowy przechodni i nieprzechodni zaniec z gwintem M16×2.

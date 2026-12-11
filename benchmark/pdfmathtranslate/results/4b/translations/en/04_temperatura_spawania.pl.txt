@@ -1,0 +1,3 @@
+Zmierz temperaturę podgrzewania wstępnego na materiale bazowym obok szwu.
+Temperatura międzyściegowa nie może przekroczyć 180 °C.
+Zapisuj pomiary w dzienniku spawania przed wznowieniem pracy.

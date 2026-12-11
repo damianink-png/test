@@ -1,0 +1,3 @@
+Kwarantannować partię, jeśli stwierdzono jakiekolwiek pęknięcie w strefie wpływu ciepła.
+Nie wolno udzielać odstępstw bez pisemnej zgody klienta.
+Zachować oryginalny protokół kontroli wraz z aktualizowanym raportem.

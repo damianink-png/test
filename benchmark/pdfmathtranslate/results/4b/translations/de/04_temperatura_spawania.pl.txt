@@ -1,0 +1,3 @@
+Należy zmierzyć temperaturę międzyściegową przy materiale podstawowym obok miejsca połączenia.
+Temperatura międzyściegowa nie może przekroczyć 180 °C.
+Należy zarejestrować pomiarowe wartości w protokole spawania przed wznowieniem prac.
