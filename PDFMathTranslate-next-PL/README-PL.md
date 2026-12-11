@@ -1,34 +1,34 @@
-# PDFMathTranslate Next 2.10.2+pl.1
+# PDFMathTranslate Next 2.10.2+pl.2
 
 Polska wersja interfejsu PDFMathTranslate Next ze wbudowanym słownikiem terminów używanych w dokumentacji konstrukcji stalowych. Wersja bazowa pochodzi z [oficjalnego repozytorium PDFMathTranslate Next](https://github.com/PDFMathTranslate/PDFMathTranslate-next/commit/07022b4).
 
 ## Instalacja i uruchomienie
 
-Rozpakuj ZIP. Potrzebujesz Pythona 3.10–3.13 (paczka została sprawdzona z Pythonem 3.12). Otwórz terminal w katalogu zawierającym plik `pdf2zh_next-2.10.2+pl.1-py3-none-any.whl`.
+**Windows x64**
 
-**Windows (PowerShell)**
+Zainstaluj 64-bitowego Pythona 3.10–3.13 z obsługą plików `.pyw` (zalecany Python 3.12). Rozpakuj cały ZIP do katalogu, w którym możesz zapisywać pliki. Kliknij dwukrotnie **Uruchom PDFMathTranslate.pyw**.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\pdf2zh_next-2.10.2+pl.1-py3-none-any.whl
-.\.venv\Scripts\pdf2zh_next.exe --gui --ui-lang pl --lang-in en --lang-out pl
-```
+Przy pierwszym starcie aplikacja tworzy lokalne środowisko i pobiera zależności w tle. Kiedy jest gotowa, otwiera domyślną przeglądarkę. Kolejny dwuklik otwiera kartę działającej aplikacji. Serwer nasłuchuje na `127.0.0.1` i działa w tle także po zamknięciu karty. Jeśli start się nie powiedzie, komunikat wskaże plik `pdf2zh-start.log` w rozpakowanym katalogu.
+
+Modele analizy układu dokumentów i czcionki BabelDOC pobierają się w razie potrzeby przy tłumaczeniu. Instalacja i pierwsze użycie wymagają dostępu do Internetu. [Instalator Pythona dla Windows](https://www.python.org/downloads/windows/)
 
 **Linux lub macOS**
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install ./pdf2zh_next-2.10.2+pl.1-py3-none-any.whl
+.venv/bin/python -m pip install ./pdf2zh_next-2.10.2+pl.2-py3-none-any.whl
 .venv/bin/pdf2zh_next --gui --ui-lang pl --lang-in en --lang-out pl
 ```
 
-Instalacja pobiera zależności, a pierwsze uruchomienie pobiera modele analizy układu dokumentów i czcionki BabelDOC. Plik WHL jest instalatorem pakietu Pythona. Z kodu źródłowego możesz też zainstalować aplikację poleceniem `python -m pip install .` w katalogu zawierającym `pyproject.toml`.
+Polecenie CLI pobiera zasoby BabelDOC przed otwarciem aplikacji. Plik WHL jest instalatorem pakietu Pythona. Z kodu źródłowego możesz też zainstalować aplikację poleceniem `python -m pip install .` w katalogu zawierającym `pyproject.toml`.
 
 ## Tłumaczenie ze słownikiem
 
 1. W **Ustawieniach** (⚙️) wybierz skonfigurowany silnik obsługujący glosariusze, np. OpenAI lub Ollama. Jeżeli potrzeba, uzupełnij dane modelu i klucz API.
 2. Na stronie głównej wybierz **Angielski** jako język źródłowy, a **Polski** jako język docelowy. Zaznacz **Słownik konstrukcji stalowych (EN → PL)**, dodaj PDF i kliknij **Tłumacz**.
 3. Własne pliki CSV możesz dodać w **Ustawienia → Zaawansowane opcje → Pliki słowników CSV**. Kolumny mają nazwy `source,target,tgt_lng`, a kod języka polskiego to `pl`. Zapisz plik w UTF-8 i użyj przecinków jako separatorów.
+
+Rozszerzony słownik jest w osobnej paczce. Rozpakuj ją i dodaj zbiorczy CSV albo plik z wybranej branży. Słownik zbiorczy zawiera także hasła wbudowane w aplikację, więc przy jego użyciu możesz pozostawić pole **Słownik konstrukcji stalowych (EN → PL)** puste. [Rozszerzony słownik EN–PL](https://github.com/damianink-png/test/blob/pdfmathtranslate-next-pl/Slownik-techniczny-EN-PL-v2.zip)
 
 Język aplikacji zmienisz w polu **Język interfejsu**. Słownik działa również po przełączeniu interfejsu na inny język. Dla CLI przekaż plik [steelwork-en-pl.csv](pdf2zh_next/assets/steelwork-en-pl.csv) przez `--glossaries`, np. z katalogu kodu źródłowego i z kluczem `OPENAI_API_KEY` ustawionym w swoim środowisku.
 

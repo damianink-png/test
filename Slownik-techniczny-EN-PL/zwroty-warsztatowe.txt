@@ -1,0 +1,419 @@
+# Instrukcje z rysunków, obróbka i montaż
+all dimensions apply to the finished part|wszystkie wymiary dotyczą gotowego detalu
+all tolerances apply after heat treatment|wszystkie tolerancje obowiązują po obróbce cieplnej
+all holes are through unless otherwise specified|wszystkie otwory są przelotowe, jeżeli nie określono inaczej
+all threads are right-hand unless noted otherwise|wszystkie gwinty są prawe, jeżeli nie zaznaczono inaczej
+do not machine this face|nie obrabiać tej powierzchni
+machine this face after welding|obrobić tę powierzchnię po spawaniu
+finish machine after stress relieving|obrobić wykańczająco po odprężaniu
+rough machine before heat treatment|obrobić zgrubnie przed obróbką cieplną
+leave sufficient machining allowance|pozostawić odpowiedni naddatek na obróbkę
+maintain concentricity during machining|zachować współosiowość podczas obróbki
+machine both faces in one setup|obrobić obie powierzchnie w jednym zamocowaniu
+machine the mating faces as a pair|obrobić obie powierzchnie styku jako parę
+bore in assembly|wytoczyć w złożeniu
+drill in assembly|wiercić w złożeniu
+ream in assembly|rozwiercić w złożeniu
+match drill on site|wiercić na budowie według otworów elementu współpracującego
+drill through both plates|przewiercić obie blachy
+drill from the indicated side|wiercić od wskazanej strony
+tap from this side|gwintować od tej strony
+drill and ream to finished size|wywiercić i rozwiercić do wymiaru końcowego
+drill to the specified depth|wiercić na podaną głębokość
+do not drill through|nie przewiercać na wylot
+drill and countersink|wywiercić i wykonać pogłębienie stożkowe
+drill and counterbore|wywiercić i wykonać pogłębienie walcowe
+provide full thread depth|wykonać gwint na pełną wymaganą głębokość
+remove burrs from intersecting holes|usunąć zadziory na przecięciach otworów
+do not break this edge|nie stępiać tej krawędzi
+break all sharp edges unless otherwise specified|stępić wszystkie ostre krawędzie, jeżeli nie określono inaczej
+leave edges free of burrs|usunąć zadziory z krawędzi
+remove sharp corners|stępić ostre naroża
+deburr after drilling|usunąć zadziory po wierceniu
+blend the transition smoothly|wykonać płynne przejście
+blend without reducing wall thickness|wygładzić przejście z zachowaniem grubości ścianki
+surface roughness after machining|chropowatość powierzchni po obróbce
+machining stock|naddatek na obróbkę skrawaniem
+finish-cut allowance|naddatek na przejście wykańczające
+tool nose radius|promień naroża płytki skrawającej
+cutting edge radius|promień zaokrąglenia krawędzi skrawającej
+tool nose radius compensation|kompensacja promienia naroża narzędzia
+cutter radius compensation|kompensacja promienia frezu
+tool length compensation|kompensacja długości narzędzia
+boring head|głowica wytaczarska
+thread milling cutter|frez do gwintów
+form turning tool|nóż tokarski kształtowy
+indexable insert|wymienna płytka skrawająca
+insert seat|gniazdo płytki skrawającej
+taper shank|chwyt stożkowy
+drawbar force|siła zaciągu cięgna mocującego
+tapping attachment|głowica do gwintowania
+tapping cycle|cykl gwintowania
+peck drilling|wiercenie z okresowym wycofywaniem wiertła
+step drill|wiertło stopniowe
+spot drill|nawiertak
+centre drill|nawiertak do nakiełków
+center drill|nawiertak do nakiełków
+live centre|kieł obrotowy
+dead centre|kieł stały
+steady rest|podtrzymka stała
+follower rest|podtrzymka ruchoma
+axial depth of cut|osiowa głębokość skrawania
+radial depth of cut|promieniowa głębokość skrawania
+finish turning pass|przejście wykańczające przy toczeniu
+roughing pass|przejście zgrubne
+surface waviness|falistość powierzchni
+tool marks|ślady obróbki
+machining chatter|drgania samowzbudne przy skrawaniu
+grinding burn|przypalenie szlifierskie
+grinding wheel dressing|obciąganie ściernicy
+cylindrical grinding between centres|szlifowanie wałków w kłach
+finished bore diameter|średnica otworu po obróbce
+effective thread length|użyteczna długość gwintu
+blind tapped hole|otwór nieprzelotowy gwintowany
+through tapped hole|otwór przelotowy gwintowany
+straight knurl|radełkowanie proste
+diamond knurl|radełkowanie krzyżowe
+reaming allowance|naddatek na rozwiercanie
+internal retaining ring groove|rowek pod wewnętrzny pierścień osadczy
+external retaining ring groove|rowek pod zewnętrzny pierścień osadczy
+check using a thread gauge|sprawdzić sprawdzianem do gwintu
+align to the datum axis|ustawić względem osi bazowej
+use this face as the machining datum|przyjąć tę powierzchnię za bazę obróbkową
+locating dowel|kołek ustalający
+temporary erection bolt|tymczasowa śruba montażowa
+temporary bracing|stężenie tymczasowe
+shim plate|podkładka regulacyjna
+shim as required|wyregulować podkładkami w razie potrzeby
+pack with steel shims|podłożyć stalowe podkładki regulacyjne
+match mark mating parts|nanieść zgodne oznaczenia na elementach współpracujących
+erect to the indicated levels|zamontować zgodnie ze wskazanymi rzędnymi
+check verticality of the columns|sprawdzić pionowość słupów
+verify the centre-to-centre distance|sprawdzić odległość między osiami
+verify the center-to-center distance|sprawdzić odległość między osiami
+check the diagonals before final tightening|sprawdzić przekątne przed ostatecznym dokręceniem
+tighten bolts in a criss-cross pattern|dokręcać śruby na krzyż
+tighten from the centre outwards|dokręcać od środka na zewnątrz
+tighten to the specified torque|dokręcić do wymaganego momentu
+apply threadlocker before assembly|przed montażem nałożyć środek do zabezpieczania gwintów
+do not lubricate the threads|nie smarować gwintów
+do not force the assembly|nie montować z użyciem nadmiernej siły
+keep the mating surfaces clean|utrzymywać powierzchnie przylegania w czystości
+maintain clear access for inspection|zapewnić swobodny dostęp do kontroli
+wedge anchor|kotwa klinowa
+chemical anchor rod|pręt kotwy chemicznej
+expansion anchor bolt|śruba kotwiąca rozporowa
+anchor setting template|szablon montażowy kotew
+grout pad|podlewka wyrównawcza
+embedment depth|głębokość zakotwienia
+thread projection above nut|wystawanie gwintu ponad nakrętkę
+compression joint|złącze ściskane
+moment-resisting connection|połączenie przenoszące moment zginający
+shear tab connection|połączenie na blachę węzłową przenoszącą siłę tnącą
+column base connection|połączenie podstawy słupa
+column base plate|blacha podstawy słupa
+bolted splice|styk śrubowy
+steel erection tolerances|tolerancje montażu konstrukcji stalowej
+beam camber|strzałka wstępnego wygięcia belki
+precamber|wstępne wygięcie
+steel stair stringer|stalowa belka policzkowa schodów
+removable handrail|demontowalna poręcz
+kick plate at platform edge|burta przy krawędzi pomostu
+grating fixing clip|zacisk mocujący kratę pomostową
+perimeter frame|rama obwodowa
+
+# Spawanie, przygotowanie złączy i odbiory
+prepare edges as shown|przygotować krawędzie zgodnie z rysunkiem
+verify root opening before tacking|sprawdzić odstęp w grani przed sczepianiem
+tack in position before welding|sczepić w wymaganym położeniu przed spawaniem
+remove temporary tack welds|usunąć tymczasowe spoiny sczepne
+remove tack welds from the joint|usunąć spoiny sczepne ze złącza
+use certified welding consumables|stosować materiały dodatkowe z dokumentami odbiorowymi
+store electrodes in a heated cabinet|przechowywać elektrody w szafie grzewczej
+dry electrodes before use|wysuszyć elektrody przed użyciem
+use low-hydrogen electrodes|stosować elektrody niskowodorowe
+record welding parameters|rejestrować parametry spawania
+record preheat and interpass temperatures|rejestrować temperaturę podgrzewania wstępnego i temperaturę międzyściegową
+verify the minimum preheat temperature|sprawdzić minimalną temperaturę podgrzewania wstępnego
+check the interpass temperature before each pass|sprawdzać temperaturę międzyściegową przed każdym ściegiem
+remove slag between passes|usuwać żużel pomiędzy ściegami
+keep the groove clean and dry|utrzymywać rowek spawalniczy w czystości i suchości
+back gouge to sound metal|usunąć grań do zdrowego metalu
+back gouge and weld from the reverse side|usunąć grań i wykonać spoinę od strony przeciwnej
+weld from one side only|spawać tylko z jednej strony
+seal weld continuously|wykonać ciągłą spoinę uszczelniającą
+provide a continuous fillet weld|wykonać ciągłą spoinę pachwinową
+provide full joint penetration|zapewnić pełny przetop złącza
+verify weld throat thickness|sprawdzić grubość gardzieli spoiny
+verify weld leg lengths|sprawdzić długości ramion spoiny
+stagger the weld starts|przesunąć względem siebie miejsca rozpoczęcia ściegów
+stagger intermittent welds|rozmieścić spoiny przerywane naprzemiennie
+avoid welding over moisture|nie prowadzić spawania na wilgotnych powierzchniach
+protect the weld pool from draughts|chronić jeziorko spawalnicze przed przeciągami
+protect the weld pool from drafts|chronić jeziorko spawalnicze przed przeciągami
+do not weld on painted surfaces|nie spawać na pomalowanych powierzchniach
+avoid stray arc strikes|unikać przypadkowego zajarzenia łuku poza złączem
+remove weld run-on tabs|usunąć płytki nabiegowe
+remove weld run-off tabs|usunąć płytki wybiegowe
+grind weld starts and stops smooth|wygładzić miejsca rozpoczęcia i zakończenia spoiny szlifowaniem
+blend weld toes smooth|wygładzić przejście lica spoiny w materiał podstawowy
+do not undercut the parent material|nie powodować podtopień materiału podstawowego
+check for surface-breaking cracks|sprawdzić, czy występują pęknięcia wychodzące na powierzchnię
+check for lack of fusion|sprawdzić występowanie braku wtopienia
+remove defective weld metal|usunąć wadliwy metal spoiny
+repair according to the approved welding procedure|naprawić zgodnie z zatwierdzoną technologią spawania
+reinspect repaired areas|ponownie skontrolować naprawione miejsca
+mark the extent of the defect|oznaczyć zasięg niezgodności
+weld root opening tolerance|tolerancja odstępu w grani złącza
+weld reinforcement height|wysokość nadlewu spoiny
+fillet weld profile gauge|spoinomierz do spoin pachwinowych
+run-on plate|płytka nabiegowa
+run-off plate|płytka wybiegowa
+weld cooling rate|szybkość stygnięcia złącza spawanego
+weld thermal cycle|cykl cieplny spawania
+preheating zone|strefa podgrzewania wstępnego
+backing weld|podspoina
+root shielding gas|gaz osłonowy grani
+gas purge dam|przegroda do osłony gazowej grani
+weld bead overlap|zachodzenie na siebie ściegów spoiny
+transverse weld shrinkage|poprzeczny skurcz spawalniczy
+longitudinal weld shrinkage|podłużny skurcz spawalniczy
+distortion control sequence|kolejność prac ograniczająca odkształcenia
+weld repair excavation|wybranie miejsca naprawy spoiny
+local post-weld heat treatment|miejscowa obróbka cieplna po spawaniu
+heat treatment holding time|czas wygrzewania podczas obróbki cieplnej
+soaking temperature|temperatura wygrzewania
+weld hardness limit|graniczna twardość złącza spawanego
+insufficient throat thickness|niedostateczna grubość gardzieli spoiny
+insufficient weld length|niedostateczna długość spoiny
+excessive weld reinforcement|nadmierny nadlew spoiny
+asymmetrical fillet weld|niesymetryczna spoina pachwinowa
+surface-breaking indication|wskazanie nieciągłości wychodzącej na powierzchnię
+subsurface indication|wskazanie nieciągłości podpowierzchniowej
+false indication|wskazanie pozorne
+magnetic flux leakage test|badanie metodą magnetycznego strumienia rozproszenia
+contrast paint for magnetic particle testing|farba kontrastowa do badań magnetyczno-proszkowych
+penetrant dwell time|czas wnikania penetrantu
+developer dwell time|czas wywoływania wskazań
+excess penetrant removal|usuwanie nadmiaru penetrantu
+demagnetize after testing|rozmagnesować po badaniu
+ultrasonic testing sensitivity|czułość badania ultradźwiękowego
+reference reflector|reflektor odniesienia
+transfer correction|poprawka przeniesienia
+beam angle verification|weryfikacja kąta wiązki
+scan plan|plan skanowania
+pulse-echo testing|badanie techniką impuls–echo
+radiographic exposure time|czas ekspozycji radiograficznej
+inspection coverage|zakres kontroli
+visual examination before coating|badanie wizualne przed nałożeniem powłoki
+report all relevant indications|odnotować wszystkie wskazania istotne
+retain inspection records|przechowywać protokoły kontroli
+release for further processing|zwolnić do dalszej obróbki
+release for coating|zwolnić do malowania
+release for dispatch|zwolnić do wysyłki
+quarantine nonconforming material|odseparować materiał niezgodny
+raise a nonconformity report|sporządzić raport niezgodności
+record the heat number|odnotować numer wytopu
+verify heat number traceability|sprawdzić identyfikowalność na podstawie numeru wytopu
+transfer identification before cutting|przenieść oznaczenie identyfikacyjne przed cięciem
+apply permanent piece marks|nanieść trwałe oznaczenia elementów
+protect identification marks during blasting|zabezpieczyć oznaczenia identyfikacyjne podczas śrutowania
+mark lifting points on the assembly|oznaczyć punkty podnoszenia na zespole
+inspection lot|partia kontrolna
+sampling inspection plan|plan kontroli wyrywkowej
+inspection status label|etykieta statusu kontroli
+certificate of calibration|świadectwo wzorcowania
+out-of-tolerance condition|stan poza tolerancją
+dimensional verification after fabrication|sprawdzenie wymiarów po wykonaniu
+measure at the indicated points|wykonać pomiar we wskazanych punktach
+record actual measured values|odnotować rzeczywiste wartości zmierzone
+check squareness of the frame|sprawdzić prostopadłość boków ramy
+check distortion after welding|sprawdzić odkształcenia po spawaniu
+verify flatness on a surface plate|sprawdzić płaskość na płycie pomiarowej
+compare against the approved drawing|porównać z zatwierdzonym rysunkiem
+notify the purchaser before the witness point|powiadomić zamawiającego przed punktem obecności przy kontroli
+do not proceed beyond the hold point without release|wstrzymać prace w punkcie zatrzymania do uzyskania zwolnienia
+record repair and reinspection results|odnotować wyniki naprawy i ponownej kontroli
+
+# Malowanie, przygotowanie podłoża, cynkowanie
+clean and degrease before blasting|oczyścić i odtłuścić przed obróbką strumieniowo-ścierną
+remove oil, grease and contaminants|usunąć olej, smary i zanieczyszczenia
+remove loose rust and mill scale|usunąć luźną rdzę oraz łuszczącą się zgorzelinę walcowniczą
+remove weld slag and spatter|usunąć żużel i odpryski spawalnicze
+round sharp edges before coating|zaokrąglić ostre krawędzie przed nałożeniem powłoki
+inspect blast-cleaned surfaces|sprawdzić powierzchnie oczyszczone strumieniowo-ściernie
+verify blast cleaning grade|sprawdzić stopień oczyszczenia strumieniowo-ściernego
+verify the surface profile|sprawdzić profil chropowatości powierzchni
+remove residual abrasive|usunąć pozostałości ścierniwa
+remove abrasive from pockets and cavities|usunąć ścierniwo z zagłębień i wnęk
+blow down with clean dry air|przedmuchać czystym, suchym powietrzem
+measure soluble salt contamination|zmierzyć poziom zanieczyszczenia rozpuszczalnymi solami
+verify surface dust levels|sprawdzić stopień zapylenia powierzchni
+measure steel temperature and dew point|zmierzyć temperaturę stali i punkt rosy
+check for condensation|sprawdzić, czy występuje kondensacja wilgoci
+keep the surface above the dew point|utrzymywać temperaturę powierzchni powyżej punktu rosy
+check environmental conditions before coating|sprawdzić warunki otoczenia przed malowaniem
+do not apply to a damp substrate|nie nakładać na wilgotne podłoże
+do not coat during precipitation|nie malować podczas opadów
+coat before flash rust develops|nałożyć powłokę przed pojawieniem się rdzy nalotowej
+mask all machined surfaces|zamaskować wszystkie powierzchnie obrobione skrawaniem
+mask the slip-resistant contact surfaces|zamaskować powierzchnie styku połączeń ciernych
+protect bolt threads from paint|zabezpieczyć gwinty śrub przed zabrudzeniem farbą
+stir the base component thoroughly|dokładnie wymieszać składnik bazowy
+mix base and hardener in the specified ratio|wymieszać bazę i utwardzacz w podanej proporcji
+observe the induction time|przestrzegać czasu dojrzewania mieszaniny
+do not use after the pot life has expired|nie stosować po upływie czasu przydatności mieszaniny
+thin only as recommended by the manufacturer|rozcieńczać wyłącznie zgodnie z zaleceniami producenta
+apply an even coat|nałożyć równomierną warstwę
+stripe coat all edges and welds|wykonać wyprawki na wszystkich krawędziach i spoinach
+stripe coat around bolts and fasteners|wykonać wyprawki wokół śrub i elementów złącznych
+allow the coat to dry before overcoating|pozostawić warstwę do wyschnięcia przed nałożeniem kolejnej
+observe the minimum overcoating interval|przestrzegać minimalnego odstępu przed nałożeniem kolejnej warstwy
+do not exceed the maximum overcoating interval|nie przekraczać maksymalnego odstępu przed nałożeniem kolejnej warstwy
+abrade the surface before recoating|zmatowić powierzchnię przed przemalowaniem
+record wet film thickness during application|rejestrować grubość mokrej powłoki podczas nakładania
+measure dry film thickness after curing|zmierzyć grubość suchej powłoki po utwardzeniu
+check for pinholes and holidays|sprawdzić obecność mikrootworów i nieciągłości powłoki
+check adhesion after full cure|sprawdzić przyczepność po pełnym utwardzeniu
+repair all damaged coating areas|naprawić wszystkie uszkodzone miejsca powłoki
+feather the edges of the existing coating|zeszlifować krawędzie starej powłoki w łagodne przejście
+overlap sound coating around the repair|nałożyć powłokę naprawczą z zakładem na nieuszkodzoną powłokę
+touch up damaged areas after erection|wykonać poprawki malarskie w miejscach uszkodzeń po montażu
+protect coated surfaces during transport|zabezpieczyć pomalowane powierzchnie na czas transportu
+provide ventilation during application|zapewnić wentylację podczas nakładania powłoki
+provide drainage and venting for galvanizing|zapewnić otwory odpływowe i odpowietrzające do cynkowania
+avoid closed cavities during galvanizing|unikać zamkniętych przestrzeni podczas cynkowania
+remove zinc runs and spikes|usunąć zacieki i ostre nacieki cynku
+repair damaged galvanized areas|naprawić uszkodzone miejsca powłoki cynkowej
+do not quench after galvanizing|nie chłodzić w kąpieli po cynkowaniu
+paint batch number|numer partii farby
+coating application report|protokół nakładania powłoki
+coating cure schedule|harmonogram utwardzania powłoki
+surface preparation record|protokół przygotowania powierzchni
+dry film thickness reading|odczyt grubości suchej powłoki
+maximum permissible dry film thickness|maksymalna dopuszczalna grubość suchej powłoki
+minimum specified dry film thickness|minimalna wymagana grubość suchej powłoki
+coating adhesion failure|utrata przyczepności powłoki
+intercoat adhesion|przyczepność międzywarstwowa
+substrate adhesion|przyczepność do podłoża
+cohesive failure in coating|zniszczenie kohezyjne w powłoce
+adhesive failure at the substrate|zniszczenie adhezyjne na styku z podłożem
+liquid coating material|ciekły materiał powłokowy
+coating overspray dust|pył po nadmiernym natrysku
+paint spray booth|kabina lakiernicza
+blast cleaning booth|komora do obróbki strumieniowo-ściernej
+abrasive recovery system|układ odzysku ścierniwa
+abrasive feed valve|zawór podawania ścierniwa
+zinc coating thickness|grubość powłoki cynkowej
+galvanizing distortion|odkształcenie podczas cynkowania
+coating damaged in transit|powłoka uszkodzona w transporcie
+paint specification sheet|karta specyfikacji malarskiej
+product data sheet|karta techniczna produktu
+safety data sheet|karta charakterystyki
+approved paint supplier|zatwierdzony dostawca farb
+paint shelf life|okres przydatności farby do użycia w opakowaniu
+storage temperature range|zakres temperatury przechowywania
+keep containers tightly closed|przechowywać pojemniki szczelnie zamknięte
+
+# Dodatkowe terminy i oznaczenia warsztatowe
+cold rolling|walcowanie na zimno
+hot rolling|walcowanie na gorąco
+rolling direction|kierunek walcowania
+rolling mill|walcownia
+plate levelling|wyrównywanie płaskości blachy
+plate leveling|wyrównywanie płaskości blachy
+flatness after rolling|płaskość po walcowaniu
+continuous casting|odlewanie ciągłe
+sand casting|odlewanie w formie piaskowej
+investment casting|odlewanie metodą wytapianych modeli
+forged blank|półfabrykat kuty
+casting allowance|naddatek odlewniczy
+machinability|skrawalność
+grindability|szlifowalność
+formability|podatność na kształtowanie
+hardenability|hartowność
+work hardening|umocnienie odkształceniowe
+heat treatment|obróbka cieplna
+process annealing|wyżarzanie międzyoperacyjne
+soft annealing|wyżarzanie zmiękczające
+spheroidizing annealing|wyżarzanie sferoidyzujące
+full annealing|wyżarzanie zupełne
+stress relieving|odprężanie
+air hardening|hartowanie w powietrzu
+oil quenching|hartowanie z chłodzeniem w oleju
+water quenching|hartowanie z chłodzeniem w wodzie
+furnace cooling|chłodzenie w piecu
+temper embrittlement|kruchość odpuszczania
+case depth|głębokość warstwy utwardzonej
+effective case depth|efektywna głębokość warstwy utwardzonej
+carburising|nawęglanie
+carburizing|nawęglanie
+gas nitriding|azotowanie gazowe
+plasma nitriding|azotowanie plazmowe
+shot peening|kulowanie
+roller burnishing|nagniatanie rolkowe
+vibratory finishing|obróbka wibrościerna
+electrolytic polishing|polerowanie elektrolityczne
+electropolishing|polerowanie elektrolityczne
+pickling and passivation|trawienie i pasywacja
+passivate after machining|przeprowadzić pasywację po obróbce skrawaniem
+machining distortion|odkształcenie podczas obróbki skrawaniem
+machine tool spindle|wrzeciono obrabiarki
+fixture locating face|powierzchnia bazująca przyrządu
+surface lay direction|kierunek śladów obróbki
+chatter marks|ślady drgań obróbkowych
+burnish to the specified diameter|nagnieść do podanej średnicy
+lap the sealing face|dotrzeć powierzchnię uszczelniającą
+grind between centres|szlifować w kłach
+stone off raised burrs|usunąć wystające zadziory osełką
+hand fit on assembly|dopasować ręcznie podczas montażu
+grind to final dimensions|szlifować do wymiarów końcowych
+grind to the specified roughness|szlifować do wymaganej chropowatości
+polish in the direction shown|polerować we wskazanym kierunku
+metal removal rate|wydajność objętościowa skrawania
+minimum wall thickness|minimalna grubość ścianki
+wall thickness measurement|pomiar grubości ścianki
+ultrasonic thickness measurement|ultradźwiękowy pomiar grubości
+weld seam tracking|śledzenie przebiegu złącza spawanego
+welding torch angle|kąt ustawienia uchwytu spawalniczego
+contact tip to work distance|odległość końcówki prądowej od materiału spawanego
+electrode extension|wysunięcie elektrody
+welding fume extraction|odciąg dymów spawalniczych
+welding curtain|kurtyna spawalnicza
+welding rotator|obrotnik rolkowy do spawania
+welding positioner|pozycjoner spawalniczy
+tandem submerged arc welding|spawanie łukiem krytym elektrodami w układzie tandemowym
+linear energy of welding|energia liniowa spawania
+weld length on each side|długość spoiny z każdej strony
+stainless steel pickling|trawienie stali nierdzewnej
+zinc-rich paint|farba bogata w cynk
+zinc-rich epoxy primer|epoksydowa farba gruntująca bogata w cynk
+drying time to touch|czas schnięcia do suchości dotykowej
+dry to handle|suchy w stopniu umożliwiającym przenoszenie
+full cure time|czas do pełnego utwardzenia
+wash primer|grunt reaktywny
+water-borne coating|powłoka z farby wodorozcieńczalnej
+waterborne coating|powłoka z farby wodorozcieńczalnej
+solvent-borne coating|powłoka z farby rozpuszczalnikowej
+solvent-free coating|powłoka bezrozpuszczalnikowa
+water vapor transmission rate|szybkość przenikania pary wodnej
+wet adhesion|przyczepność na mokro
+galvanising|cynkowanie
+galvanizing|cynkowanie
+WPS number|numer instrukcji technologicznej spawania (WPS)
+WPQR reference|odniesienie do protokołu kwalifikowania technologii spawania (WPQR)
+welder ID|identyfikator spawacza
+NDT report|protokół badań nieniszczących
+DFT readings|odczyty grubości suchej powłoki
+FPC certificate|certyfikat zakładowej kontroli produkcji
+WPS approved for production|instrukcja technologiczna spawania zatwierdzona do produkcji
+non-destructive test|badanie nieniszczące
+non-destructive examination|badanie nieniszczące
+three-way valve|zawór trójdrogowy
+high-voltage power supply|zasilacz wysokiego napięcia
+actuator|element wykonawczy
+insulation resistance|rezystancja izolacji
+measure insulation resistance|zmierzyć rezystancję izolacji
+dielectric withstand test|próba wytrzymałości elektrycznej izolacji
+earth continuity test|sprawdzenie ciągłości obwodu ochronnego
+protective bonding conductor|przewód połączenia wyrównawczego ochronnego

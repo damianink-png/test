@@ -131,6 +131,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.pdf2zh-runtime/
 env/
 venv/
 ENV/
