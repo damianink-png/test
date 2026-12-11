@@ -1,0 +1,32 @@
+{"id": "EN02.2", "translation": "Wydrąż tylną część korzenia przed spawaniem z odwrotnej strony.", "seconds": 4.16}
+{"id": "EN03.3", "translation": "Utrzymuj powierzchnie połączeń wolne od oleju i wilgoci.", "seconds": 3.8}
+{"id": "EN06.1", "translation": "Przeprowadź badania magnetyczno-proszkowe zgodnie z EN ISO 17638.", "seconds": 6.25}
+{"id": "EN08.2", "translation": "Grubość suchej powłoki warstwy wierzchniej powinna wynosić co najmniej 80 µm.", "seconds": 5.91}
+{"id": "EN09.3", "translation": "Wstrzymaj nakładanie płaszcza, gdy wilgotność względna przekracza 85 %.", "seconds": 5.37}
+{"id": "EN10.2", "translation": "Podczas cynkowania utrzymuj otwory wentylacyjne i otwory odpływowe otwarte.", "seconds": 5.12}
+{"id": "EN11.3", "translation": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.", "seconds": 5.72}
+{"id": "EN13.2", "translation": "Zmierz prostopadłość względem punktu odniesienia B.", "seconds": 3.35}
+{"id": "EN14.1", "translation": "Stosuj gatunek S355J2 dla płaszczyzny głównej i S355JR dla wzmocnień.", "seconds": 6.09}
+{"id": "EN16.1", "translation": "Nie usuwaj stężenia tymczasowego, dopóki stężenie trwałe nie zostanie zamocowane.", "seconds": 5.36}
+{"id": "EN18.1", "translation": "Zmierz przekątną ramy, gdy zespół nie jest zaciskany.", "seconds": 3.66}
+{"id": "EN19.3", "translation": "Zapisz numer partii oraz temperaturę otoczenia w momencie aplikacji.", "seconds": 4.31}
+{"id": "DE02.2", "translation": "Wypełnić grań spoiny przed spawaniem przeciwległej strony.", "seconds": 4.84}
+{"id": "DE03.3", "translation": "Utrzymuj powierzchnie spawalnicze wolne od oleju i wilgoci.", "seconds": 3.95}
+{"id": "DE06.1", "translation": "Przeprowadzić badanie magnetyczno-proszkowe zgodnie z EN ISO 17638.", "seconds": 6.35}
+{"id": "DE08.2", "translation": "Grubość suchej powłoki warstwy nawierzchniowej musi wynosić co najmniej 80 µm.", "seconds": 6.84}
+{"id": "DE09.3", "translation": "Przerwać prace związane z nakładaniem płaszcza przy wilgotności względnej powietrza przekraczającej 85%.", "seconds": 7.07}
+{"id": "DE10.2", "translation": "Podczas cynkowania otwory wentylacyjne i otwory odpływowe należy pozostawić otwarte.", "seconds": 5.03}
+{"id": "DE11.3", "translation": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.", "seconds": 6.29}
+{"id": "DE13.2", "translation": "Zmierzyć prostopadłość względem odniesienia B.", "seconds": 3.56}
+{"id": "DE14.1", "translation": "Stosować do pomostu S355J2 oraz do wzmocnień S355JR.", "seconds": 4.5}
+{"id": "DE16.1", "translation": "Prowizoryczne wzmocnienie usuń dopiero wtedy, gdy trwałe wzmocnienie zostanie zamocowane.", "seconds": 5.78}
+{"id": "DE18.1", "translation": "Zmierzyć przekątną obwodu na niezamocowanej grupie konstrukcyjnej.", "seconds": 4.52}
+{"id": "DE19.3", "translation": "Zarejestrować numer partii i temperaturę otoczenia w momencie aplikacji.", "seconds": 3.85}
+{"id": "EN-N1", "translation": "Wierć wstecz do czystego metalu przy korzeniu, zanim nałożysz pierwszy przejazd na odwrotną stronę.", "seconds": 6.0}
+{"id": "EN-N2", "translation": "Zamontuj dwie wzmocnienia na każdej belce poprzecznej przed spawaniem zespołu.", "seconds": 4.78}
+{"id": "EN-N3", "translation": "Stężenie tymczasowe może zostać usunięte dopiero po podpisaniu listy kontrolnej inspekcji.", "seconds": 4.53}
+{"id": "EN-N4", "translation": "Podczas nakładania płaszcza utrzymuj otwory wentylacyjne wolne; nie zatykaj ich farbą.", "seconds": 5.98}
+{"id": "DE-N1", "translation": "Wypełniać gran spoiny dopiero po badaniu wizualnym.", "seconds": 4.42}
+{"id": "DE-N2", "translation": "Oba sztywne elementy spawać dopiero po kontroli wymiarów na przęsle.", "seconds": 4.34}
+{"id": "DE-N3", "translation": "Wzmocnienie sztywnościowe w polu 6 pozostaje zamontowane do zakończenia montażu.", "seconds": 5.06}
+{"id": "DE-N4", "translation": "Odsłonić otwory wentylacyjne przed badaniem; nie zasłaniać otworów odpływowych.", "seconds": 5.14}

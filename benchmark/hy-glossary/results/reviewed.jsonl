@@ -1,0 +1,32 @@
+{"id": "EN02.2", "translation": "Wyżłób grań spoiny przed spawaniem od strony odwrotnej.", "seconds": 6.97}
+{"id": "EN03.3", "translation": "Utrzymuj powierzchnie połączeń wolne od oleju i wilgoci.", "seconds": 5.72}
+{"id": "EN06.1", "translation": "Przeprowadź badanie magnetyczno-proszkowe zgodnie z EN ISO 17638.", "seconds": 8.63}
+{"id": "EN08.2", "translation": "Grubość suchej powłoki powłoki nawierzchniowej powinna wynosić co najmniej 80 µm.", "seconds": 9.28}
+{"id": "EN09.3", "translation": "Wstrzymaj nakładanie płaszcza, gdy wilgotność względna przekracza 85 %.", "seconds": 7.68}
+{"id": "EN10.2", "translation": "Podczas cynkowania należy utrzymywać otwory odpowietrzające i otwory odpływowe otwarte.", "seconds": 9.95}
+{"id": "EN11.3", "translation": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.", "seconds": 8.0}
+{"id": "EN13.2", "translation": "Mierz prostopadłość względem bazy odniesienia B.", "seconds": 5.68}
+{"id": "EN14.1", "translation": "Zastosuj gatunek S355J2 dla środnika oraz S355JR dla żebier usztywniających.", "seconds": 10.53}
+{"id": "EN16.1", "translation": "Nie usuwaj stężenia tymczasowego, dopóki stężenie stałe nie zostanie zamocowane.", "seconds": 7.49}
+{"id": "EN18.1", "translation": "Zmierz przekątną ramy, gdy zespół po zwolnieniu zamocowania jest rozłączony.", "seconds": 8.25}
+{"id": "EN19.3", "translation": "Zapisz numer partii oraz temperaturę otoczenia w momencie aplikacji.", "seconds": 5.98}
+{"id": "DE02.2", "translation": "Przed spawaniem drugiej strony należy wyżłobić grań spoiny.", "seconds": 7.05}
+{"id": "DE03.3", "translation": "Utrzymuj powierzchnie łączone wolne od oleju i wilgoci.", "seconds": 6.35}
+{"id": "DE06.1", "translation": "Przeprowadzić badanie magnetyczno-proszkowe zgodnie z EN ISO 17638.", "seconds": 8.81}
+{"id": "DE08.2", "translation": "Grubość suchej powłoki powłoki nawierzchniowej musi wynosić co najmniej 80 µm.", "seconds": 9.26}
+{"id": "DE09.3", "translation": "Przerwać prace związane z nakładaniem płaszcza przy wilgotności względnej powietrza przekraczającej 85%.", "seconds": 10.28}
+{"id": "DE10.2", "translation": "Otwory odpowietrzające i otwory odpływowe należy pozostawiać otwartymi podczas cynkowania.", "seconds": 9.73}
+{"id": "DE11.3", "translation": "Chropowatość powierzchni tej powierzchni nie może przekraczać Ra 3,2 µm.", "seconds": 8.62}
+{"id": "DE13.2", "translation": "Zmierzyć prostopadłość względem bazy B.", "seconds": 6.05}
+{"id": "DE14.1", "translation": "Stosować do środnika S355J2 oraz do żebra usztywniającego S355JR.", "seconds": 9.41}
+{"id": "DE16.1", "translation": "Usuń stężenie tymczasowe dopiero wtedy, gdy stężenie stałe zostanie zamocowane.", "seconds": 8.14}
+{"id": "DE18.1", "translation": "Zmierzyć przekątną ramy na zespole po zwolnieniu zamocowania.", "seconds": 7.84}
+{"id": "DE19.3", "translation": "Zarejestrować numer partii oraz temperaturę otoczenia w momencie aplikacji.", "seconds": 6.43}
+{"id": "EN-N1", "translation": "Wyżłób grań spoiny, aby uzyskać czysty metal, przed nałożeniem pierwszej warstwy po drugiej stronie.", "seconds": 9.77}
+{"id": "EN-N2", "translation": "Zamontuj dwie żebra usztywniające na każdym środniku przed spawaniem zespołu.", "seconds": 8.54}
+{"id": "EN-N3", "translation": "Stężenie tymczasowe można usunąć dopiero po podpisaniu listy kontrolnej inspekcji.", "seconds": 7.26}
+{"id": "EN-N4", "translation": "Podczas nakładania płaszcza utrzymuj otwory odpowietrzające wolne; nie zamykaj ich farbą.", "seconds": 9.35}
+{"id": "DE-N1", "translation": "Wyżłobić grań spoiny dopiero po badaniu wizualnym.", "seconds": 5.93}
+{"id": "DE-N2", "translation": "Oba żebra usztywniające spawać dopiero po kontroli wymiarów na środniku.", "seconds": 7.1}
+{"id": "DE-N3", "translation": "Stężenie w polu 6 pozostaje zainstalowane do zakończenia montażu.", "seconds": 7.27}
+{"id": "DE-N4", "translation": "Odsłonić otwory odpowietrzające przed badaniem; nie zakrywać otworów odpływowych.", "seconds": 8.39}
