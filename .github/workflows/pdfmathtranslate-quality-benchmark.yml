@@ -35,7 +35,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install PDFMathTranslate Next PL 2.10.2+pl.5
-        run: python -m pip install --only-binary=:all: --disable-pip-version-check ./PDFMathTranslate-next-PL
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check ./PDFMathTranslate-next-PL
       - name: Install Ollama in the runner workspace
         run: |
           version='0.40.21'
