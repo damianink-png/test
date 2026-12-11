@@ -1,0 +1,74 @@
+name: Evaluate Gemma on technical TXT documents
+
+on:
+  push:
+    branches: [pdfmathtranslate-quality-benchmark]
+    paths:
+      - .github/workflows/pdfmathtranslate-quality-benchmark.yml
+      - benchmark/pdfmathtranslate/**
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [4b, 12b]
+    env:
+      OLLAMA_HOST: 127.0.0.1:11435
+      OLLAMA_MODELS: ${{ runner.temp }}/ollama-models
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_CONTEXT_LENGTH: '2048'
+      OLLAMA_KEEP_ALIVE: '30m'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            PDFMathTranslate-next-PL
+            benchmark/pdfmathtranslate
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install PDFMathTranslate Next PL 2.10.2+pl.5
+        run: python -m pip install --only-binary=:all: --disable-pip-version-check ./PDFMathTranslate-next-PL
+      - name: Install Ollama in the runner workspace
+        run: |
+          version='0.40.21'
+          archive="$RUNNER_TEMP/ollama-linux-amd64.tar.zst"
+          curl --retry 3 --fail --location --silent --show-error \
+            "https://github.com/ollama/ollama/releases/download/v$version/ollama-linux-amd64.tar.zst" \
+            --output "$archive"
+          printf '%s  %s\n' cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ollama"
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP/ollama" \
+            --exclude='lib/ollama/cuda*' --exclude='lib/ollama/vulkan*'
+          rm "$archive"
+          "$RUNNER_TEMP/ollama/bin/ollama" --version
+      - name: Pull and run the actual Gemma model over 40 files
+        env:
+          MODEL: gemma3:${{ matrix.size }}
+        run: |
+          ollama_cli="$RUNNER_TEMP/ollama/bin/ollama"
+          "$ollama_cli" serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          ollama_pid=$!
+          trap 'kill "$ollama_pid" || true; tail -30 "$RUNNER_TEMP/ollama.log"' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent "http://$OLLAMA_HOST/api/version"; then break; fi
+            sleep 1
+          done
+          "$ollama_cli" pull "$MODEL" > "$RUNNER_TEMP/ollama-pull.log" 2>&1 || { tail -c 4000 "$RUNNER_TEMP/ollama-pull.log"; exit 1; }
+          "$ollama_cli" show "$MODEL"
+          python benchmark/pdfmathtranslate/run_quality.py --engine "$MODEL" --output "results/${MODEL#*:}"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: gemma3-${{ matrix.size }}-translations
+          path: results/${{ matrix.size }}
+          if-no-files-found: warn
+          retention-days: 7
