@@ -20,7 +20,6 @@ jobs:
         size: [4b, 12b]
     env:
       OLLAMA_HOST: 127.0.0.1:11435
-      OLLAMA_MODELS: ${{ runner.temp }}/ollama-models
       OLLAMA_NO_CLOUD: '1'
       OLLAMA_NUM_PARALLEL: '1'
       OLLAMA_CONTEXT_LENGTH: '2048'
@@ -53,6 +52,7 @@ jobs:
       - name: Pull and run the actual Gemma model over 40 files
         env:
           MODEL: gemma3:${{ matrix.size }}
+          OLLAMA_MODELS: ${{ runner.temp }}/ollama-models
         run: |
           ollama_cli="$RUNNER_TEMP/ollama/bin/ollama"
           "$ollama_cli" serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
