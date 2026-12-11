@@ -1,0 +1,340 @@
+"""Read public documents and test bounded sample translations and spreadsheet integrity."""
+
+import argparse
+import csv
+import hashlib
+import importlib.util
+import io
+import json
+import re
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+import pymupdf as fitz
+import openpyxl
+import requests
+import xlrd
+from langdetect import DetectorFactory, LangDetectException, detect_langs
+
+
+ROOT = Path(__file__).parent
+REPO = ROOT.parent.parent
+LIMIT = 24 * 1024 * 1024
+XML_LIMIT = 128 * 1024 * 1024
+DetectorFactory.seed = 0
+TERMS = re.compile(r'\b(weld\w*|schweiß\w*|paint\w*|lackier\w*|coa(?:t|ti)\w*|beschicht\w*|steel|stahl\w*|galvani\w*|verzink\w*|alloy\w*|legier\w*|bolt\w*|schraub\w*|werkstoff\w*|material\w*|machin\w*|bohr\w*|roughness|rauheit)\b',re.I)
+CODES = re.compile(r'\b(?:EN ISO|ASTM|DIN|ISO|EN)\s+[A-Z]?\d+(?:[-.:]\d+)*\b|\b[SA]\d{3}[A-Z\d]+\b',re.I)
+
+
+spec = importlib.util.spec_from_file_location('benchmark_document_formats', REPO/'PDFMathTranslate-next-PL/pdf2zh_next/document_formats.py')
+formats = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = formats
+spec.loader.exec_module(formats)
+spec = importlib.util.spec_from_file_location('benchmark_term_evaluation', REPO/'benchmark/hy-large/run.py')
+term_runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(term_runner)
+
+
+def table(path,delimiter=','):
+    with path.open(encoding='utf-8-sig',newline='') as stream:
+        return list(csv.DictReader(stream,delimiter=delimiter))
+
+
+def glossary_indexes():
+    baseline = {}
+    expanded = {}
+    extras = {'en':{},'de':{}}
+    for row in table(REPO/'benchmark/hy-large/terms.tsv','\t'):
+        for lang in extras:
+            extras[lang][row[lang].casefold()]=(row[lang],row['pl'])
+    for row in table(REPO/'benchmark/hy-glossary/terminy.tsv','\t'):
+        extras[row['jezyk']][row['zrodlo'].casefold()]=(row['zrodlo'],row['polski'])
+    for lang in extras:
+        original={row['source'].casefold():(row['source'],row['target']) for row in table(
+            REPO/f'PDFMathTranslate-next-PL/pdf2zh_next/assets/glossaries/technical-{lang}-pl.csv')}
+        enriched={**original,**extras[lang]}
+        for fields, dest in ((original,baseline),(enriched,expanded)):
+            groups=defaultdict(list)
+            for source,target in fields.values():
+                words=re.findall(r'\w+',source.casefold())
+                if words:
+                    groups[words[0]].append((source,target))
+            dest[lang]=groups
+    return baseline,expanded
+
+
+def matching(text, groups):
+    words=set(re.findall(r'\w+',text.casefold()))
+    found=[]
+    for word in sorted(words):
+        for source,target in groups.get(word,[]):
+            if re.search(rf'(?<!\w){re.escape(source)}(?!\w)',text,re.I):
+                found.append((source,target))
+    return sorted(found,key=lambda pair:(-len(pair[0]),pair[0]))[:12]
+
+
+def download(client, row, path):
+    with client.get(row['url'],stream=True,timeout=(8,28)) as response:
+        response.raise_for_status()
+        if not response.url.startswith('https://'):
+            raise ValueError('The source redirected outside HTTPS')
+        length=response.headers.get('Content-Length')
+        if length and length.isdecimal() and int(length)>LIMIT:
+            raise ValueError('Remote input exceeds 24 MiB')
+        total=0
+        digest=hashlib.sha256()
+        with path.open('wb') as stream:
+            for block in response.iter_content(chunk_size=65536):
+                total+=len(block)
+                if total>LIMIT:
+                    raise ValueError('Input exceeds 24 MiB')
+                stream.write(block)
+                digest.update(block)
+        content_sha=digest.hexdigest()
+    if row.get('git_blob'):
+        identity=hashlib.sha1(f'blob {total}\0'.encode()+path.read_bytes()).hexdigest()
+        if identity!=row['git_blob']:
+            raise ValueError('Blob checksum differs from pinned repository source')
+    return total,content_sha
+
+
+def excel_signature(path):
+    result=[]
+    with ZipFile(path) as book:
+        if sum(x.file_size for x in book.infolist())>XML_LIMIT:
+            raise ValueError('Uncompressed workbook exceeds 128 MiB')
+        for name in sorted(book.namelist()):
+            if re.fullmatch(r'xl/worksheets/[^/]+\.xml',name):
+                root=ET.fromstring(book.read(name))
+                for cell in root.iter():
+                    if cell.tag.rsplit('}',1)[-1]!='c':
+                        continue
+                    for formula in cell:
+                        if formula.tag.rsplit('}',1)[-1]=='f':
+                            result.append((name,cell.get('r'),tuple(sorted(formula.attrib.items())),formula.text))
+    return result
+
+
+def readable(text):
+    text=' '.join(text.split())
+    if len(text)<12 or sum(ch.isalpha() for ch in text)<8:
+        return ''
+    return text
+
+
+def excerpt_score(text):
+    return (5*len(TERMS.findall(text))+min(len(text),400)/80+len(CODES.findall(text))*2)
+
+
+def limit_excerpt(text):
+    if len(text)<=440:
+        return text
+    heading=text[:440]
+    natural=max(heading.rfind('. '),heading.rfind('; '))
+    if natural>=160:
+        return heading[:natural+1]
+    boundary=heading.rfind(' ')
+    return heading[:boundary] if boundary>=120 else heading
+
+
+def extract(path, kind):
+    choices=[]
+    meta={}
+    if kind=='pdf':
+        with path.open('rb') as stream:
+            if b'%PDF-' not in stream.read(1024):
+                raise ValueError('Missing PDF header')
+        with fitz.open(str(path)) as pdf:
+            if pdf.needs_pass:
+                raise ValueError('Password-protected PDF')
+            meta['pages']=pdf.page_count
+            pages=set(range(min(16,pdf.page_count)))
+            if pdf.page_count>16:
+                pages.update((i*pdf.page_count)//12 for i in range(1,12))
+            meta['pages_sampled']=len(pages)
+            for i in sorted(pages):
+                for block in pdf[i].get_text('blocks'):
+                    if len(block)>6 and block[6]!=0:
+                        continue
+                    piece=readable(block[4])
+                    if piece:
+                        choices.append((piece,f'p. {i+1}'))
+    elif kind in {'xlsx','xlsm'}:
+        meta['formula_count']=len(excel_signature(path))
+        book=openpyxl.load_workbook(path,read_only=True,data_only=False,keep_links=False)
+        try:
+            meta['sheets']=len(book.worksheets)
+            for sheet in book.worksheets[:5]:
+                for cells in sheet.iter_rows(min_row=1,max_row=240,max_col=36):
+                    for cell in cells:
+                        if not isinstance(cell.value,str) or cell.data_type in ('f','e'):
+                            continue
+                        candidate=readable(cell.value)
+                        if candidate and len(cell.value)<=440:
+                            choices.append((cell.value,f'{sheet.title}!{cell.coordinate}'))
+        finally:
+            book.close()
+    elif kind=='xls':
+        book=xlrd.open_workbook(str(path),on_demand=True)
+        try:
+            meta['sheets']=book.nsheets
+            for i in range(min(book.nsheets,5)):
+                sheet=book.sheet_by_index(i)
+                for y in range(min(sheet.nrows,240)):
+                    for x,cell in enumerate(sheet.row(y)[:36]):
+                        if cell.ctype==xlrd.XL_CELL_TEXT and (candidate:=readable(cell.value)):
+                            choices.append((candidate,f'{sheet.name}!R{y+1}C{x+1}'))
+        finally:
+            book.release_resources()
+    else:
+        contents=path.read_bytes()
+        if b'\x00' in contents[:200] and not contents.startswith((b'\xff\xfe',b'\xfe\xff')):
+            raise ValueError('A text-format source contains binary data')
+        if contents.startswith((b'\xff\xfe',b'\xfe\xff')):
+            text=contents.decode('utf-16')
+        else:
+            text=contents.decode('utf-8-sig',errors='replace')
+        if kind=='csv':
+            try:
+                dialect=csv.Sniffer().sniff(text[:4096], delimiters=',;\t|')
+            except csv.Error:
+                dialect='excel'
+            for i, cells in enumerate(csv.reader(io.StringIO(text),dialect)):
+                if i>=300:
+                    break
+                for j,cell in enumerate(cells[:40]):
+                    if (candidate:=readable(cell)):
+                        choices.append((candidate,f'R{i+1}C{j+1}'))
+        else:
+            for i,line in enumerate(text.splitlines()[:420],1):
+                if candidate:=readable(line):
+                    choices.append((candidate,f'L{i}'))
+    if not choices:
+        return '',None,meta
+    candidate,location=max(choices,key=lambda item:excerpt_score(item[0]))
+    return limit_excerpt(candidate),location,meta
+
+
+def language_hint(sample, hint):
+    if hint in ('en','de'):
+        return hint
+    try:
+        guesses=detect_langs(sample)
+    except LangDetectException:
+        return None
+    if not guesses or guesses[0].lang not in ('en','de') or guesses[0].prob<0.56:
+        return None
+    return guesses[0].lang
+
+
+def llm(client, text, language, hints):
+    name={'en':'English','de':'German'}[language]
+    vocabulary=''
+    if hints:
+        vocabulary='Reference the following translations:\n'+'\n'.join(f'{a} translates to {b}' for a,b in hints)+'\n\n'
+    prompt=(vocabulary+f'Translate the following {name} text into Polish. Preserve part numbers, standards, '
+            f'dimensions, numbers and units. Output only the translation.\n\n{text}')
+    body={'messages':[{'role':'user','content':prompt}], 'temperature':0.7,'top_p':0.6,'top_k':20,
+          'repeat_penalty':1.05,'seed':42,'max_tokens':180}
+    response=client.post('http://127.0.0.1:11436/v1/chat/completions',json=body,timeout=(5,135))
+    response.raise_for_status()
+    result=response.json()['choices'][0]['message']['content'].strip()
+    if not result:
+        raise ValueError('Model returned an empty translation')
+    return result
+
+
+def preserved(source,target):
+    normalize=lambda item:' '.join(item.casefold().split())
+    codes={normalize(code) for code in CODES.findall(source)}
+    expected=Counter(re.findall(r'\d+(?:[.,]\d+)?',source.replace(',','.')))
+    actual=Counter(re.findall(r'\d+(?:[.,]\d+)?',target.replace(',','.')))
+    return {'standard_codes_kept':sum(code in normalize(target) for code in codes),'standard_codes':len(codes),
+            'numeric_tokens_kept':sum((expected&actual).values()),'numeric_tokens':sum(expected.values())}
+
+
+def shard_rows(manifest,shard,count):
+    for row in manifest:
+        seed=hashlib.sha256(row['url'].encode()).hexdigest()
+        if int(seed[:8],16)%count==shard:
+            yield row
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--shard',type=int,required=True)
+    p.add_argument('--shards',type=int,required=True)
+    p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--local-root',type=Path)
+    p.add_argument('--only-read',action='store_true')
+    p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
+    p.add_argument('--limit',type=int)
+    args=p.parse_args()
+    manifest=[json.loads(line) for line in args.manifest.read_text(encoding='utf-8').splitlines()]
+    docs=list(shard_rows(manifest,args.shard,args.shards))
+    if args.limit:
+        docs=docs[:args.limit]
+    baseline,expanded=glossary_indexes()
+    args.out.parent.mkdir(parents=True,exist_ok=True)
+    counts=Counter()
+    with requests.Session() as client, args.out.open('w',encoding='utf-8') as output:
+        for n,row in enumerate(docs,1):
+            outcome={k:row[k] for k in ('id','family','source','format','url','detail')}
+            phase='download'
+            try:
+                with tempfile.TemporaryDirectory(prefix='bench-doc-') as name:
+                    path=Path(name)/f'input.{row["format"]}'
+                    if args.local_root:
+                        path=args.local_root/Path(urlsplit_safe(row['url'])).name
+                    else:
+                        outcome['bytes'],outcome['sha256']=download(client,row,path)
+                    phase='read'
+                    sample,location,meta=extract(path,row['format'])
+                    outcome.update(meta)
+                    outcome['location']=location
+                    if not sample:
+                        outcome['status']='structure-only'
+                    elif (language:=language_hint(sample,row['lang'])) is None or args.only_read:
+                        outcome['status']='read-only'
+                    else:
+                        phase='translation'
+                        outcome['language']=language
+                        outcome['sample_sha256']=hashlib.sha256(sample.encode()).hexdigest()
+                        old_hints=matching(sample,baseline[language])
+                        old=llm(client,sample,language,old_hints)
+                        outcome['before']=preserved(sample,old)
+                        after_hints=matching(sample,expanded[language]) if row['family'] not in ('spreadsheet-fixture','pdf-fixture') else old_hints
+                        result=llm(client,sample,language,after_hints) if after_hints!=old_hints else old
+                        if after_hints!=old_hints:
+                            difference=[(s,t) for s,t in after_hints if (s,t) not in old_hints]
+                            outcome['after']=preserved(sample,result)
+                            outcome['term_checks']=[{'source':s,'target':t,'old':term_runner.term_present(old,[t]),
+                                                     'new':term_runner.term_present(result,[t])} for s,t in difference]
+                        outcome['status']='translated-sample'
+                        if row['format'] in {'xlsx','xlsm'} and old!=sample:
+                            phase='xlsx-roundtrip'
+                            output_path=Path(name)/f'edited.{row["format"]}'
+                            formats.translate_document_text(path,output_path,lambda values:{sample:result})
+                            outcome['excel_formula_signature_equal']=excel_signature(path)==excel_signature(output_path)
+                            outcome['excel_sample_rewritten']=path.read_bytes()!=output_path.read_bytes()
+            except Exception as error:
+                outcome['status']=phase+'-error'
+                message=str(error).splitlines()[0] if str(error).splitlines() else ''
+                outcome['error']=type(error).__name__+': '+re.sub(r'https?://\S+','[URL]',message)[:120]
+            counts[outcome['status']]+=1
+            print(json.dumps(outcome,ensure_ascii=False),file=output,flush=True)
+            if n%10==0 or n==len(docs):
+                print(f'Shard {args.shard}: {n}/{len(docs)} documents — {dict(counts)}',flush=True)
+
+
+def urlsplit_safe(url):
+    from urllib.parse import unquote, urlsplit
+    return unquote(urlsplit(url).path)
+
+
+if __name__=='__main__':
+    main()
