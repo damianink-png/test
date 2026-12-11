@@ -1,0 +1,152 @@
+name: Build PDFMathTranslate Next PL for Windows x64
+
+on:
+  push:
+    branches: [pdfmathtranslate-next-pl]
+    paths:
+      - .github/workflows/pdfmathtranslate-portable-windows.yml
+      - PDFMathTranslate-next-PL/script/windows-portable/**
+      - PDFMathTranslate-next-PL/Uruchom PDFMathTranslate.pyw
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdfmathtranslate-portable-windows
+  cancel-in-progress: true
+
+env:
+  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.4-Windows-x64
+  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.4
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: PDFMathTranslate-next-PL
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      - name: Compile the launcher and bundle the app and runtime
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $source = Join-Path $env:GITHUB_WORKSPACE 'PDFMathTranslate-next-PL'
+          $packaging = Join-Path $source 'script/windows-portable'
+          $package = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP $env:PACKAGE_NAME)
+          $runtime = New-Item -ItemType Directory (Join-Path $package.FullName 'runtime')
+          $pythonZip = Join-Path $env:RUNNER_TEMP 'python-3.13.17-embed-amd64.zip'
+          Invoke-WebRequest 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip' -OutFile $pythonZip
+          $hash = (Get-FileHash $pythonZip -Algorithm SHA256).Hash
+          if ($hash -ne '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38') { throw 'Python SHA256 mismatch' }
+          Expand-Archive $pythonZip -DestinationPath $runtime.FullName
+          Set-Content (Join-Path $runtime.FullName 'python313._pth') -Encoding ascii -Value @('python313.zip', '.', 'Lib\site-packages', 'import site')
+
+          $crt = Get-ChildItem (Join-Path $env:VCToolsRedistDir 'x64') -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          if (!$crt) { throw 'Visual C++ app-local runtime not found' }
+          Copy-Item (Join-Path $crt.FullName '*.dll') -Destination $runtime.FullName
+
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-compile --target (Join-Path $runtime.FullName 'Lib/site-packages') $source
+          $launcher = Join-Path $package.FullName 'PDFMathTranslate.exe'
+          cl.exe /nologo /W4 /WX /O2 /MT /utf-8 (Join-Path $packaging 'launcher.c') "/Fe:$launcher" /link /SUBSYSTEM:WINDOWS /MACHINE:X64 user32.lib
+          Copy-Item (Join-Path $source 'Uruchom PDFMathTranslate.pyw') $package.FullName
+          Copy-Item (Join-Path $source 'LICENSE') $package.FullName
+          Copy-Item (Join-Path $packaging 'Czytaj.txt') $package.FullName
+
+          $out = New-Item -ItemType Directory (Join-Path $env:GITHUB_WORKSPACE 'portable-release')
+          $base = Join-Path $out.FullName $env:PACKAGE_NAME
+          python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2], sys.argv[3])" $base $env:RUNNER_TEMP $env:PACKAGE_NAME
+          $sha256 = (Get-FileHash "$base.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content "$base.zip.sha256" -Encoding ascii "$sha256  $env:PACKAGE_NAME.zip"
+
+      - name: Test the extracted ZIP on Windows
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $source = Join-Path $env:GITHUB_WORKSPACE 'PDFMathTranslate-next-PL'
+          $zip = Join-Path $env:GITHUB_WORKSPACE "portable-release/$env:PACKAGE_NAME.zip"
+          $testDir = Join-Path $env:RUNNER_TEMP 'Test z polską ścieżką'
+          Expand-Archive $zip -DestinationPath $testDir
+          $package = Join-Path $testDir $env:PACKAGE_NAME
+          $exe = Join-Path $package 'PDFMathTranslate.exe'
+          $binary = [System.IO.File]::ReadAllBytes($exe)
+          $pe = [BitConverter]::ToInt32($binary, 60)
+          if ([BitConverter]::ToUInt16($binary, $pe + 4) -ne 0x8664) { throw 'Launcher is not x64' }
+          if ([BitConverter]::ToUInt16($binary, $pe + 4 + 20 + 68) -ne 2) { throw 'Launcher must use the GUI subsystem' }
+
+          $tests = Join-Path $env:RUNNER_TEMP 'portable-test-tools'
+          python -m pip install --disable-pip-version-check --target $tests pytest
+          $runtime = Join-Path $package 'runtime/python.exe'
+          $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+          & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib (Join-Path $source 'tests/test_document_files.py') (Join-Path $source 'tests/test_steelwork_glossary.py')
+
+          $addressFile = Join-Path $package '.pdf2zh-runtime/browser-url.txt'
+          try {
+            $launch = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
+            if (!$launch.WaitForExit(30000) -or $launch.ExitCode -ne 0) { throw 'EXE failed to start' }
+            $deadline = (Get-Date).AddSeconds(120)
+            while (!(Test-Path $addressFile) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+            $address = (Get-Content $addressFile -Raw).Trim()
+            if ($address -notmatch '^http://127\.0\.0\.1:[0-9]+/$') { throw "Invalid browser address <$address>" }
+            $config = Invoke-RestMethod "${address}config" -TimeoutSec 10
+            $language = $config.components | Where-Object { $_.props.label -eq 'UI Language' }
+            if ($language.props.value -ne 'pl') { throw 'UI language is not Polish' }
+            $upload = $config.components | Where-Object { $_.type -eq 'file' -and '.xlsx' -in $_.props.file_types }
+            if (!$upload -or '.pdf' -notin $upload.props.file_types) { throw 'PDF and Excel uploads are missing' }
+            $profile = $config.components | Where-Object { $_.type -eq 'checkbox' -and $_.props.label -like 'Automatic technical profile*' }
+            if (!$profile.props.value) { throw 'Technical profile is disabled' }
+            Write-Host 'The Windows GUI launcher served the Polish UI with Excel and the technical profile.'
+          } finally {
+            $log = Join-Path $package 'pdf2zh-start.log'
+            if (Test-Path $log) { Get-Content $log }
+            $pythonw = Join-Path $package 'runtime\pythonw.exe'
+            Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe'" | Where-Object { $_.ExecutablePath -eq $pythonw } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            if ($launch -and !$launch.HasExited) { Stop-Process -Id $launch.Id -Force -ErrorAction SilentlyContinue }
+          }
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PDFMathTranslate-next-PL-Windows-x64
+          path: portable-release/*
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: PDFMathTranslate-next-PL-Windows-x64
+          path: portable-release
+
+      - name: Publish the verified ZIP on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd portable-release
+          sha256sum --check "$PACKAGE_NAME.zip.sha256"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+              --title 'PDFMathTranslate Next PL 2.10.2+pl.4 — Windows x64' \
+              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. Python i biblioteki są w paczce. Polski interfejs uruchamia się w przeglądarce bez okna CMD. Wbudowane słowniki EN–PL i DE–PL dobiera automatyczny profil techniczny.'
+          fi
+          printf 'ZIP: https://github.com/%s/releases/download/%s/%s.zip\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$PACKAGE_NAME" >> "$GITHUB_STEP_SUMMARY"

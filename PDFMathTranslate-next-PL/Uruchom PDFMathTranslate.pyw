@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / ".pdf2zh-runtime"
+PORTABLE_PYTHON = ROOT / "runtime" / "pythonw.exe"
 ADDRESS = RUNTIME / "browser-url.txt"
 LOG = ROOT / "pdf2zh-start.log"
 
@@ -80,13 +81,15 @@ def start():
         )
         return
 
-    try:
-        (wheel,) = ROOT.glob("pdf2zh_next-*-py3-none-any.whl")
-    except ValueError:
-        show_error(
-            "Rozpakuj cały ZIP. Plik WHL i ten plik startowy powinny być w tym samym katalogu."
-        )
-        return
+    wheel = None
+    if not PORTABLE_PYTHON.is_file():
+        try:
+            (wheel,) = ROOT.glob("pdf2zh_next-*-py3-none-any.whl")
+        except ValueError:
+            show_error(
+                "Rozpakuj cały ZIP. Plik WHL i ten plik startowy powinny być w tym samym katalogu."
+            )
+            return
 
     try:
         RUNTIME.mkdir(exist_ok=True)
@@ -101,7 +104,7 @@ def start():
 
             ADDRESS.unlink(missing_ok=True)
             with LOG.open("w", encoding="utf-8") as log:
-                pythonw = install_package(wheel, log)
+                pythonw = PORTABLE_PYTHON if wheel is None else install_package(wheel, log)
                 run_hidden(pythonw, ["-m", "pdf2zh_next.browser", str(ADDRESS)], log)
     except (OSError, subprocess.SubprocessError) as error:
         show_error(f"Uruchomienie nie powiodło się.\n\n{error}\n\nSzczegóły: {LOG}")
