@@ -1,0 +1,220 @@
+{
+  "scheduled": 7324,
+  "reported": 7324,
+  "missing": 0,
+  "status": {
+    "read-only": 746,
+    "translated-sample": 2708,
+    "download-error": 105,
+    "structure-only": 3574,
+    "read-error": 191
+  },
+  "formats": {
+    "csv": {
+      "read-only": 28,
+      "translated-sample": 30,
+      "structure-only": 8
+    },
+    "xlsx": {
+      "translated-sample": 314,
+      "read-only": 110,
+      "structure-only": 619,
+      "read-error": 32
+    },
+    "pdf": {
+      "download-error": 105,
+      "translated-sample": 1316,
+      "structure-only": 1250,
+      "read-only": 140,
+      "read-error": 53
+    },
+    "txt": {
+      "translated-sample": 60
+    },
+    "fcmat": {
+      "translated-sample": 121,
+      "read-only": 87
+    },
+    "pptx": {
+      "structure-only": 395,
+      "translated-sample": 92,
+      "read-only": 45,
+      "read-error": 13
+    },
+    "docx": {
+      "structure-only": 887,
+      "translated-sample": 570,
+      "read-only": 255,
+      "read-error": 28
+    },
+    "xls": {
+      "structure-only": 406,
+      "translated-sample": 198,
+      "read-only": 78,
+      "read-error": 63
+    },
+    "xlsm": {
+      "translated-sample": 7,
+      "structure-only": 9,
+      "read-error": 2,
+      "read-only": 3
+    }
+  },
+  "families": {
+    "bom": {
+      "read-only": 44,
+      "translated-sample": 67,
+      "structure-only": 1
+    },
+    "coating": {
+      "download-error": 6,
+      "translated-sample": 33
+    },
+    "industrial_requirements": {
+      "download-error": 52,
+      "translated-sample": 918
+    },
+    "machining": {
+      "download-error": 14,
+      "translated-sample": 21
+    },
+    "materials": {
+      "translated-sample": 143,
+      "read-only": 87,
+      "download-error": 6
+    },
+    "office-fixture": {
+      "structure-only": 1290,
+      "translated-sample": 673,
+      "read-only": 301,
+      "read-error": 41
+    },
+    "pdf-fixture": {
+      "structure-only": 1242,
+      "translated-sample": 257,
+      "read-only": 139,
+      "read-error": 53
+    },
+    "spreadsheet-fixture": {
+      "structure-only": 1041,
+      "translated-sample": 482,
+      "read-only": 175,
+      "read-error": 97
+    },
+    "steel_requirements": {
+      "download-error": 23,
+      "translated-sample": 39
+    },
+    "welding": {
+      "translated-sample": 75,
+      "download-error": 4
+    }
+  },
+  "checks": {
+    "excel_roundtrip": 298,
+    "excel_formula_signature_equal": 298,
+    "excel_text_rewritten": 298,
+    "translations": 2708,
+    "base_standard_codes_kept": 104,
+    "base_standard_codes": 104,
+    "base_numeric_tokens_kept": 3779,
+    "base_numeric_tokens": 3838,
+    "base_numeric_tokens_added": 45,
+    "base_values_with_units": 120,
+    "base_values_with_units_kept": 115,
+    "base_fragments": 2708,
+    "base_truncated": 0,
+    "base_fragments_with_numeric_changes": 51,
+    "parallel_glossary_comparisons": 25,
+    "paired_base_standard_codes_kept": 2,
+    "paired_base_standard_codes": 2,
+    "paired_base_numeric_tokens_kept": 82,
+    "paired_base_numeric_tokens": 82,
+    "paired_base_numeric_tokens_added": 0,
+    "paired_base_values_with_units": 1,
+    "paired_base_values_with_units_kept": 1,
+    "paired_base_fragments": 25,
+    "paired_base_truncated": 0,
+    "paired_base_fragments_with_numeric_changes": 0,
+    "paired_expanded_standard_codes_kept": 2,
+    "paired_expanded_standard_codes": 2,
+    "paired_expanded_numeric_tokens_kept": 82,
+    "paired_expanded_numeric_tokens": 82,
+    "paired_expanded_numeric_tokens_added": 0,
+    "paired_expanded_values_with_units": 1,
+    "paired_expanded_values_with_units_kept": 1,
+    "paired_expanded_fragments": 25,
+    "paired_expanded_truncated": 0,
+    "paired_expanded_fragments_with_numeric_changes": 0,
+    "excel_mixed_style_cells_checked": 11,
+    "excel_mixed_style_cells_rewritten": 11,
+    "saved_workbooks_with_formulas": 110,
+    "formulas_inspected": 23819
+  },
+  "translation_by_language": {
+    "en": {
+      "base_standard_codes_kept": 41,
+      "base_standard_codes": 41,
+      "base_numeric_tokens_kept": 3103,
+      "base_numeric_tokens": 3160,
+      "base_numeric_tokens_added": 44,
+      "base_values_with_units": 98,
+      "base_values_with_units_kept": 93,
+      "base_fragments": 2391,
+      "base_truncated": 0,
+      "base_fragments_with_numeric_changes": 49,
+      "paired_base_standard_codes_kept": 2,
+      "paired_base_standard_codes": 2,
+      "paired_base_numeric_tokens_kept": 82,
+      "paired_base_numeric_tokens": 82,
+      "paired_base_numeric_tokens_added": 0,
+      "paired_base_values_with_units": 1,
+      "paired_base_values_with_units_kept": 1,
+      "paired_base_fragments": 23,
+      "paired_base_truncated": 0,
+      "paired_base_fragments_with_numeric_changes": 0,
+      "paired_expanded_standard_codes_kept": 2,
+      "paired_expanded_standard_codes": 2,
+      "paired_expanded_numeric_tokens_kept": 82,
+      "paired_expanded_numeric_tokens": 82,
+      "paired_expanded_numeric_tokens_added": 0,
+      "paired_expanded_values_with_units": 1,
+      "paired_expanded_values_with_units_kept": 1,
+      "paired_expanded_fragments": 23,
+      "paired_expanded_truncated": 0,
+      "paired_expanded_fragments_with_numeric_changes": 0
+    },
+    "de": {
+      "base_standard_codes_kept": 63,
+      "base_standard_codes": 63,
+      "base_numeric_tokens_kept": 676,
+      "base_numeric_tokens": 678,
+      "base_numeric_tokens_added": 1,
+      "base_values_with_units": 22,
+      "base_values_with_units_kept": 22,
+      "base_fragments": 317,
+      "base_truncated": 0,
+      "base_fragments_with_numeric_changes": 2,
+      "paired_base_standard_codes_kept": 0,
+      "paired_base_standard_codes": 0,
+      "paired_base_numeric_tokens_kept": 0,
+      "paired_base_numeric_tokens": 0,
+      "paired_base_numeric_tokens_added": 0,
+      "paired_base_values_with_units": 0,
+      "paired_base_values_with_units_kept": 0,
+      "paired_base_fragments": 2,
+      "paired_base_truncated": 0,
+      "paired_base_fragments_with_numeric_changes": 0,
+      "paired_expanded_standard_codes_kept": 0,
+      "paired_expanded_standard_codes": 0,
+      "paired_expanded_numeric_tokens_kept": 0,
+      "paired_expanded_numeric_tokens": 0,
+      "paired_expanded_numeric_tokens_added": 0,
+      "paired_expanded_values_with_units": 0,
+      "paired_expanded_values_with_units_kept": 0,
+      "paired_expanded_fragments": 2,
+      "paired_expanded_truncated": 0,
+      "paired_expanded_fragments_with_numeric_changes": 0
+    }
+  }
+}
