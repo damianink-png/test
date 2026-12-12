@@ -48,6 +48,9 @@ def main():
                 total['excel_roundtrip']+=1
                 total['excel_formula_signature_equal']+=record['excel_formula_signature_equal']
                 total['excel_text_rewritten']+=record.get('excel_sample_rewritten',False)
+                if record.get('excel_sample_style_groups', 0) > 1:
+                    total['excel_mixed_style_cells_checked'] += 1
+                    total['excel_mixed_style_cells_rewritten'] += record.get('excel_sample_rewritten', False)
             if record.get('excel_formula_signature_equal') is not None:
                 if record['formula_count'] > 0:
                     total['saved_workbooks_with_formulas'] += 1

@@ -1,0 +1,273 @@
+language,source,previous_target,reviewed_target
+en,base metal in the weld zone,,materiał rodzimy w strefie spawania
+en,weld metal and base metal,,metal spoiny i materiał rodzimy
+en,base metal surface,,powierzchnia materiału rodzimego
+en,parent material thickness,,grubość materiału rodzimego
+en,base metal identification,,identyfikacja materiału rodzimego
+en,base metal condition,,stan materiału rodzimego
+en,weld filler metal,,spoiwo spawalnicze
+en,filler metal classification,,klasyfikacja spoiwa spawalniczego
+en,brazing filler metal,,spoiwo do lutowania twardego
+en,heat input per pass,,energia wprowadzona do złącza na jeden ścieg
+en,welding heat input,,energia wprowadzona do złącza podczas spawania
+en,minimum interpass temperature,,minimalna temperatura międzyściegowa
+en,maximum interpass temperature,,maksymalna temperatura międzyściegowa
+en,weld toe transition,,przejście od lica spoiny do materiału rodzimego
+en,weld toe grinding,,szlifowanie brzegu spoiny
+en,weld root opening,,szczelina w grani spoiny
+en,weld root face,,próg w grani spoiny
+en,weld root penetration,,przetop w grani spoiny
+en,full penetration butt weld,,spoina czołowa z pełnym przetopem
+en,partial penetration butt weld,,spoina czołowa z niepełnym przetopem
+en,single-sided fillet weld,,jednostronna spoina pachwinowa
+en,double-sided fillet weld,,dwustronna spoina pachwinowa
+en,specified weld throat,,wymagana grubość spoiny pachwinowej
+en,intermittent fillet weld,,przerywana spoina pachwinowa
+en,weld stop and restart,,przerwanie i ponowne rozpoczęcie spawania
+en,remove the temporary attachments,,usunąć tymczasowe elementy przyspawane
+en,repair weld procedure,,procedura spawania naprawczego
+en,weld repair record,,protokół naprawy spoiny
+en,welding procedure specification number,,numer instrukcji technologicznej spawania
+en,welding sequence plan,,plan kolejności spawania
+en,distortion control during welding,,kontrola odkształceń podczas spawania
+en,post-weld heat treatment cycle,,cykl obróbki cieplnej po spawaniu
+en,coating system specification,,specyfikacja systemu powłokowego
+en,zinc-oxide primer,,grunt na bazie tlenku cynku
+en,primer coat thickness,,grubość suchej warstwy gruntującej
+en,primer adhesion,,przyczepność powłoki gruntującej
+en,primer application,,nakładanie powłoki gruntującej
+en,apply the primer,,nałożyć powłokę gruntującą
+en,application of primer,,nakładanie powłoki gruntującej
+en,minimum recoat interval,,minimalny czas do nałożenia kolejnej warstwy
+en,maximum recoat interval,,maksymalny czas do nałożenia kolejnej warstwy
+en,intermediate coating layer,,warstwa pośrednia
+en,topcoat,,powłoka nawierzchniowa
+en,topcoat application,,nakładanie powłoki nawierzchniowej
+en,minimum dry film thickness,,minimalna grubość suchej powłoki
+en,maximum dry film thickness,,maksymalna grubość suchej powłoki
+en,wet film thickness measurement,,pomiar grubości mokrej powłoki
+en,dry film thickness measurement,,pomiar grubości suchej powłoki
+en,stripe coating on edges,,dodatkowa warstwa powłoki na krawędziach
+en,surface preparation grade,,stopień przygotowania powierzchni
+en,surface cleanliness after blasting,,czystość powierzchni po obróbce strumieniowo-ściernej
+en,abrasive blast-cleaned steel,,stal oczyszczona strumieniowo-ściernie
+en,non-metallic blasting abrasive,,ścierniwo niemetalowe
+en,surface profile depth,,głębokość profilu powierzchni po obróbce strumieniowo-ściernej
+en,soluble salt measurement,,pomiar zawartości soli rozpuszczalnych
+en,dew point difference,,różnica między temperaturą podłoża a punktem rosy
+en,substrate temperature,,temperatura podłoża
+en,relative humidity limit,,graniczna wilgotność względna
+en,coating cure time,,czas utwardzania powłoki
+en,coating repair procedure,,procedura naprawy powłoki
+en,coating adhesion,,przyczepność powłoki
+en,cross-cut adhesion test,,badanie przyczepności metodą siatki nacięć
+en,hot-dip galvanized surface,,powierzchnia ocynkowana ogniowo
+en,vent and drain holes,,otwory odpowietrzające i odpływowe
+en,structural steelwork fabrication,,wykonanie stalowych konstrukcji nośnych
+en,steelwork execution class,,klasa wykonania stalowych konstrukcji nośnych
+en,steel beam web,,środnik belki stalowej
+en,beam web thickness,,grubość środnika belki
+en,web thickness,,grubość środnika
+en,web stiffener,,żebro usztywniające środnik
+en,web plate,,blacha środnika
+en,web opening,,otwór w środniku
+en,web-to-flange weld,,spoina łącząca środnik z pasem
+en,open web steel joists,,stalowe belki kratowe
+en,solid web beam,,belka pełnościenna
+en,steel base plate,,stalowa blacha podstawy
+en,diagonal bracing,,stężenie ukośne
+en,permanent bracing,,stężenie stałe
+en,centre of gravity of the load,,środek ciężkości ładunku
+en,center of gravity of the load,,środek ciężkości ładunku
+en,centre of gravity of the component,,środek ciężkości elementu
+en,center of gravity position,,położenie środka ciężkości
+en,position of the centre of gravity,,położenie środka ciężkości
+en,lifting lug position,,położenie ucha transportowego
+en,lifting point marking,,oznakowanie punktów podwieszenia
+en,bolt hole pattern,,rozmieszczenie otworów pod śruby
+en,preloaded bolted connection,,sprężone połączenie śrubowe
+en,tightening torque sequence,,kolejność dokręcania śrub
+en,faying surface conditions,,stan powierzchni styku
+en,shim pack,,pakiet blach podkładkowych
+en,machining datum reference,,odniesienie do bazy obróbkowej
+en,finish machining allowance,,naddatek na obróbkę wykańczającą
+en,rough machining allowance,,naddatek na obróbkę zgrubną
+en,machined surface flatness,,płaskość powierzchni obrobionej
+en,surface roughness requirement,,wymaganie dotyczące chropowatości powierzchni
+en,thread engagement length,,długość zazębienia gwintu
+en,reamed through hole,,otwór przelotowy obrobiony rozwiertakiem
+en,counterbore diameter,,średnica pogłębienia walcowego
+en,countersink angle,,kąt pogłębienia stożkowego
+en,remove burrs and sharp edges,,usunąć zadziory i ostre krawędzie
+en,chamfer all cut edges,,sfazować wszystkie krawędzie po cięciu
+en,limit of permissible runout,,graniczna wartość dopuszczalnego bicia promieniowego
+en,total radial runout,,całkowite bicie promieniowe
+en,dimensional inspection report,,protokół kontroli wymiarowej
+en,scope of weld inspection,,zakres badań spoin
+en,scope of ultrasonic testing,,zakres badań ultradźwiękowych
+en,specified inspection scope,,określony zakres badań
+en,visual examination of welds,,badanie wizualne spoin
+en,magnetic particle examination of welds,,badanie magnetyczno-proszkowe spoin
+en,penetrant examination of welds,,badanie penetracyjne spoin
+en,acceptance criteria for welds,,kryteria akceptacji spoin
+en,acceptance level for radiographic testing,,poziom akceptacji w badaniach radiograficznych
+en,traceability of materials,,identyfikowalność materiałów
+en,heat number traceability,,identyfikowalność według numeru wytopu
+en,material identification marking,,oznakowanie identyfikacyjne materiału
+en,material inspection certificate 3.1,,świadectwo odbioru 3.1
+en,bill of materials item,,pozycja wykazu części
+en,bill of materials revision,,rewizja wykazu części
+en,welded assembly bill of materials,,wykaz części zespołu spawanego
+en,quantity per assembly,,liczba sztuk na zespół
+en,quantity per set,,liczba sztuk na komplet
+en,material grade designation,,oznaczenie gatunku materiału
+en,cut length tolerance,,tolerancja długości po cięciu
+en,raw material dimensions,,wymiary materiału wyjściowego
+en,part drawing number,,numer rysunku części
+en,assembly drawing number,,numer rysunku zespołu
+en,drawing revision index,,indeks rewizji rysunku
+en,part marking position,,miejsce oznakowania części
+en,material substitution approval,,zatwierdzenie zamiany materiału
+en,first article inspection report,,raport z kontroli pierwszej sztuki
+en,fusion with the base metal,,wtopienie w materiał rodzimy
+en,weld metal that replaces base metal,,metal spoiny zastępujący materiał rodzimy
+en,exposure of the base metal,,odsłonięcie materiału rodzimego
+de,Grundwerkstoff im Schweißbereich,,materiał rodzimy w strefie spawania
+de,Schweißgut und Grundwerkstoff,,metal spoiny i materiał rodzimy
+de,Grundwerkstoffoberfläche,,powierzchnia materiału rodzimego
+de,Grundwerkstoffdicke,,grubość materiału rodzimego
+de,Kennzeichnung des Grundwerkstoffs,,identyfikacja materiału rodzimego
+de,Zustand des Grundwerkstoffs,,stan materiału rodzimego
+de,Klassifizierung des Schweißzusatzwerkstoffs,,klasyfikacja spoiwa spawalniczego
+de,Hartlot,,spoiwo do lutowania twardego
+de,Wärmeeinbringung je Schweißraupe,,energia wprowadzona do złącza na jeden ścieg
+de,Wärmeeinbringung beim Schweißen,,energia wprowadzona do złącza podczas spawania
+de,Mindestzwischenlagentemperatur,,minimalna temperatura międzyściegowa
+de,maximale Zwischenlagentemperatur,,maksymalna temperatura międzyściegowa
+de,Übergang am Nahtübergang,,przejście od lica spoiny do materiału rodzimego
+de,Schleifen des Nahtübergangs,,szlifowanie brzegu spoiny
+de,Spalt an der Nahtwurzel,,szczelina w grani spoiny
+de,Steghöhe an der Nahtwurzel,,próg w grani spoiny
+de,Einbrand an der Nahtwurzel,,przetop w grani spoiny
+de,Stumpfnaht mit vollständiger Durchschweißung,,spoina czołowa z pełnym przetopem
+de,Stumpfnaht mit teilweiser Durchschweißung,,spoina czołowa z niepełnym przetopem
+de,einseitige Kehlnaht,,jednostronna spoina pachwinowa
+de,wirksame Kehlnahtdicke,,efektywna grubość spoiny pachwinowej
+de,Soll-Kehlnahtdicke,,wymagana grubość spoiny pachwinowej
+de,unterbrochene Kehlnaht,,przerywana spoina pachwinowa
+de,versetzte unterbrochene Schweißnaht,,przestawna spoina przerywana
+de,Nahtunterbrechung und Wiederansatz,,przerwanie i ponowne rozpoczęcie spawania
+de,vorläufige Anschweißteile entfernen,,usunąć tymczasowe elementy przyspawane
+de,Schlacke zwischen den Schweißraupen entfernen,,usuwać żużel pomiędzy ściegami
+de,Verfahren für Reparaturschweißungen,,procedura spawania naprawczego
+de,Protokoll der Schweißnahtreparatur,,protokół naprawy spoiny
+de,Nachweis der Schweißverfahrensprüfung,,protokół kwalifikowania technologii spawania
+de,Nummer der Schweißanweisung,,numer instrukcji technologicznej spawania
+de,Schweißfolgeplan,,plan kolejności spawania
+de,Verzugskontrolle beim Schweißen,,kontrola odkształceń podczas spawania
+de,Wärmebehandlungszyklus nach dem Schweißen,,cykl obróbki cieplnej po spawaniu
+de,Spezifikation des Beschichtungssystems,,specyfikacja systemu powłokowego
+de,Epoxidgrundierung,,grunt epoksydowy
+de,Fertigungsbeschichtung,,grunt warsztatowy
+de,Zinkoxidgrundierung,,grunt na bazie tlenku cynku
+de,Trockenschichtdicke der Grundierung,,grubość suchej warstwy gruntującej
+de,Haftfestigkeit der Grundierung,,przyczepność powłoki gruntującej
+de,Aufbringen der Grundierung,,nakładanie powłoki gruntującej
+de,Grundierung auftragen,,nałożyć powłokę gruntującą
+de,Auftrag der Grundierung,,nakładanie powłoki gruntującej
+de,maximale Überarbeitungszeit,,maksymalny czas do nałożenia kolejnej warstwy
+de,Aufbringen der Deckbeschichtung,,nakładanie powłoki nawierzchniowej
+de,maximale Trockenschichtdicke,,maksymalna grubość suchej powłoki
+de,Nenn-Trockenschichtdicke,,nominalna grubość suchej powłoki
+de,Messung der Nassschichtdicke,,pomiar grubości mokrej powłoki
+de,Messung der Trockenschichtdicke,,pomiar grubości suchej powłoki
+de,Streifbeschichtung,,powłoka paskowa
+de,Kantenvorbeschichtung,,dodatkowa warstwa powłoki na krawędziach
+de,Oberflächenvorbereitungsgrad,,stopień przygotowania powierzchni
+de,Oberflächenreinheit nach dem Strahlen,,czystość powierzchni po obróbce strumieniowo-ściernej
+de,strahlgereinigter Stahl,,stal oczyszczona strumieniowo-ściernie
+de,nichtmetallisches Strahlmittel,,ścierniwo niemetalowe
+de,Rautiefe der gestrahlten Oberfläche,,głębokość profilu powierzchni po obróbce strumieniowo-ściernej
+de,Verunreinigung durch lösliche Salze,,zanieczyszczenie solami rozpuszczalnymi
+de,Messung der löslichen Salze,,pomiar zawartości soli rozpuszczalnych
+de,Grenzwert der relativen Luftfeuchte,,graniczna wilgotność względna
+de,Aushärtezeit der Beschichtung,,czas utwardzania powłoki
+de,Verfahren zur Beschichtungsausbesserung,,procedura naprawy powłoki
+de,Abreißprüfung der Haftfestigkeit,,badanie przyczepności metodą odrywania
+de,Haftfestigkeit der Beschichtung,,przyczepność powłoki
+de,feuerverzinkte Oberfläche,,powierzchnia ocynkowana ogniowo
+de,Entlüftungs- und Ablauföffnungen,,otwory odpowietrzające i odpływowe
+de,Zinküberzugsdicke,,grubość powłoki cynkowej
+de,Duplex-Beschichtungssystem,,dupleksowy system powłokowy
+de,Fertigung von Stahltragwerken,,wykonanie stalowych konstrukcji nośnych
+de,Ausführungsklasse für Stahltragwerke,,klasa wykonania stalowych konstrukcji nośnych
+de,Steg des Stahlträgers,,środnik belki stalowej
+de,Dicke des Trägerstegs,,grubość środnika belki
+de,Stegdicke,,grubość środnika
+de,Stegsteife,,żebro usztywniające środnik
+de,Stegöffnung,,otwór w środniku
+de,Steg-Gurt-Schweißnaht,,spoina łącząca środnik z pasem
+de,Stahlträger mit offenem Fachwerksteg,,stalowe belki kratowe
+de,Vollwandträger,,belka pełnościenna
+de,Stützenfußplatte,,blacha podstawy słupa
+de,Stahlfußplatte,,stalowa blacha podstawy
+de,Diagonalverband,,stężenie ukośne
+de,temporäre Aussteifung,,stężenie tymczasowe
+de,dauerhafte Aussteifung,,stężenie stałe
+de,Schwerpunkt der Last,,środek ciężkości ładunku
+de,Lastschwerpunkt,,środek ciężkości ładunku
+de,Schwerpunkt des Bauteils,,środek ciężkości elementu
+de,Lage des Schwerpunkts,,położenie środka ciężkości
+de,Schwerpunktlage,,położenie środka ciężkości
+de,Position der Anschlagöse,,położenie ucha transportowego
+de,Kennzeichnung der Anschlagpunkte,,oznakowanie punktów podwieszenia
+de,Lochspiel der Schraubenverbindung,,luz otworu w połączeniu śrubowym
+de,Lochbild für Schrauben,,rozmieszczenie otworów pod śruby
+de,Anzugsreihenfolge der Schrauben,,kolejność dokręcania śrub
+de,Zustand der Kontaktflächen,,stan powierzchni styku
+de,Blechpaket zum Unterfüttern,,pakiet blach podkładkowych
+de,Bezug für die Bearbeitung,,odniesienie do bazy obróbkowej
+de,Aufmaß für die Fertigbearbeitung,,naddatek na obróbkę wykańczającą
+de,Aufmaß für die Schruppbearbeitung,,naddatek na obróbkę zgrubną
+de,Ebenheit der bearbeiteten Fläche,,płaskość powierzchni obrobionej
+de,Anforderung an die Oberflächenrauheit,,wymaganie dotyczące chropowatości powierzchni
+de,Gewindeeingriffslänge,,długość zazębienia gwintu
+de,blindes Gewindeloch,,nieprzelotowy otwór gwintowany
+de,durchgehende Gewindebohrung,,przelotowy otwór gwintowany
+de,geriebene Durchgangsbohrung,,otwór przelotowy obrobiony rozwiertakiem
+de,Durchmesser der Zylindersenkung,,średnica pogłębienia walcowego
+de,Senkwinkel,,kąt pogłębienia stożkowego
+de,Grate und scharfe Kanten entfernen,,usunąć zadziory i ostre krawędzie
+de,alle Schnittkanten fasen,,sfazować wszystkie krawędzie po cięciu
+de,Grenzwert des zulässigen Rundlaufs,,graniczna wartość dopuszczalnego bicia promieniowego
+de,Maßprüfprotokoll,,protokół kontroli wymiarowej
+de,Prüfumfang der Schweißnähte,,zakres badań spoin
+de,Ultraschallprüfumfang,,zakres badań ultradźwiękowych
+de,festgelegter Prüfumfang,,określony zakres badań
+de,Sichtprüfung von Schweißnähten,,badanie wizualne spoin
+de,Magnetpulverprüfung von Schweißnähten,,badanie magnetyczno-proszkowe spoin
+de,Eindringprüfung von Schweißnähten,,badanie penetracyjne spoin
+de,Abnahmekriterien für Schweißnähte,,kryteria akceptacji spoin
+de,Zulässigkeitsgrenze bei der Durchstrahlungsprüfung,,poziom akceptacji w badaniach radiograficznych
+de,Rückverfolgbarkeit der Werkstoffe,,identyfikowalność materiałów
+de,Rückverfolgbarkeit der Schmelzennummer,,identyfikowalność według numeru wytopu
+de,Werkstoffkennzeichnung,,oznakowanie identyfikacyjne materiału
+de,Stücklistenposition,,pozycja wykazu części
+de,Stücklistenrevision,,rewizja wykazu części
+de,Stückliste der Schweißbaugruppe,,wykaz części zespołu spawanego
+de,Menge je Baugruppe,,liczba sztuk na zespół
+de,Stückzahl je Satz,,liczba sztuk na komplet
+de,Kurzname des Werkstoffs,,oznaczenie gatunku materiału
+de,Schnittlängentoleranz,,tolerancja długości po cięciu
+de,Rohmaterialabmessungen,,wymiary materiału wyjściowego
+de,Zeichnungsnummer des Einzelteils,,numer rysunku części
+de,Zeichnungsnummer der Baugruppe,,numer rysunku zespołu
+de,Änderungsindex der Zeichnung,,indeks rewizji rysunku
+de,Position der Teilekennzeichnung,,miejsce oznakowania części
+de,Freigabe einer Werkstoffsubstitution,,zatwierdzenie zamiany materiału
+de,Erstmusterprüfbericht,,raport z kontroli pierwszej sztuki
+de,Verschmelzung mit dem Grundwerkstoff,,wtopienie w materiał rodzimy
+de,Schweißgut als Ersatz für Grundwerkstoff,,metal spoiny zastępujący materiał rodzimy
+de,Grundwerkstoff im Bereich der Beschädigung,,odsłonięcie materiału rodzimego
+de,Grundwerkstoff,materiał podstawowy,materiał rodzimy
+de,Prüfumfang,zakres kontroli,zakres badania

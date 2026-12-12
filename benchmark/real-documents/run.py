@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import pymupdf as fitz
-import openpyxl
+from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter
 import requests
 import xlrd
 from requests.adapters import HTTPAdapter
@@ -46,7 +46,7 @@ def table(path,delimiter=','):
         return list(csv.DictReader(stream,delimiter=delimiter))
 
 
-def glossary_indexes():
+def glossary_indexes(reviewed=False):
     baseline = {}
     expanded = {}
     extras = {'en':{},'de':{}}
@@ -58,7 +58,21 @@ def glossary_indexes():
     for lang in extras:
         original={row['source'].casefold():(row['source'],row['target']) for row in table(
             REPO/f'PDFMathTranslate-next-PL/pdf2zh_next/assets/glossaries/technical-{lang}-pl.csv')}
-        enriched={**original,**extras[lang]}
+        if reviewed:
+            enriched = original.copy()
+            for row in table(ROOT/'reviewed-glossary-changes.csv'):
+                if row['language'] != lang:
+                    continue
+                source = row['source']
+                key = source.casefold()
+                if enriched.get(key) != (source, row['reviewed_target']):
+                    raise ValueError(f'The review CSV and the app glossary disagree on {source}')
+                if row['previous_target']:
+                    original[key] = (source, row['previous_target'])
+                else:
+                    original.pop(key, None)
+        else:
+            enriched={**original,**extras[lang]}
         for fields, dest in ((original,baseline),(enriched,expanded)):
             groups=defaultdict(list)
             for source,target in fields.values():
@@ -123,6 +137,72 @@ def excel_signature(path):
     return result
 
 
+def worksheet_cells(root):
+    namespace = f'{{{formats.etree.QName(root).namespace}}}'
+    row_index = 0
+    for row in root.iter(f'{namespace}row'):
+        row_index = int(row.get('r', row_index + 1))
+        column = 0
+        for cell in row.iterchildren(f'{namespace}c'):
+            coordinate = cell.get('r')
+            if coordinate:
+                row_number, column = coordinate_to_tuple(coordinate)
+            else:
+                column += 1
+                row_number = row_index
+                coordinate = f'{get_column_letter(column)}{row_number}'
+            yield coordinate, row_number, column, cell
+
+
+def excel_cells(path, position=None):
+    with ZipFile(path) as book:
+        if sum(member.file_size for member in book.infolist()) > XML_LIMIT:
+            raise ValueError('Uncompressed workbook exceeds 128 MiB')
+        overrides, defaults = formats._package_content_types(book)
+        workbook, relationships = formats._excel_workbook(book, path.suffix, overrides, defaults)
+        linked_strings = next((name for kind, name in relationships.values() if kind == 'sharedStrings'), None)
+        shared = ()
+        if linked_strings:
+            shared = tuple(formats._xml(book.read(linked_strings)).findall('{*}si'))
+        parts = formats._xml(book.read(workbook)).findall('./{*}sheets/{*}sheet')
+        for sheet in parts[:5] if position is None else parts:
+            label = sheet.get('name', '')
+            if position is not None and label != position[0]:
+                continue
+            relation = next((value for key, value in sheet.attrib.items() if key.endswith('}id')), None)
+            kind, name = relationships.get(relation, ('', ''))
+            if kind != 'worksheet':
+                continue
+            root = formats._xml(book.read(name))
+            for coordinate, row, col, cell in worksheet_cells(root):
+                if position is not None:
+                    if coordinate != position[1]:
+                        continue
+                elif row > 240 or col > 36:
+                    continue
+                groups = tuple(group.text for group in formats._excel_cell_groups(cell, shared))
+                if groups:
+                    yield f'{label}!{coordinate}', groups
+
+
+def excel_cell_translation(client, groups, sample, result, language, glossary):
+    if len(groups) == 1 and groups[0] == sample:
+        return {sample: result}
+    translations = {}
+    for value in dict.fromkeys(groups):
+        stripped = value.strip()
+        if not stripped or not re.search(r'[a-zäöüß]{2}', stripped, re.I) or CODES.fullmatch(stripped):
+            continue
+        if stripped == sample.strip():
+            translated = result
+        else:
+            translated, truncated = llm(client, stripped, language, matching(stripped, glossary))
+            if truncated:
+                continue
+        translations[value] = value[:len(value)-len(value.lstrip())] + translated + value[len(value.rstrip()):]
+    return translations
+
+
 def readable(text):
     text=' '.join(text.split())
     if len(text)<12 or sum(ch.isalpha() for ch in text)<8:
@@ -169,19 +249,10 @@ def extract(path, kind, difference_indexes=None, language='auto'):
                         choices.append((piece,f'p. {i+1}'))
     elif kind in {'xlsx','xlsm'}:
         meta['formula_count']=len(excel_signature(path))
-        book=openpyxl.load_workbook(path,read_only=True,data_only=False,keep_links=False)
-        try:
-            meta['sheets']=len(book.worksheets)
-            for sheet in book.worksheets[:5]:
-                for cells in sheet.iter_rows(min_row=1,max_row=240,max_col=36):
-                    for cell in cells:
-                        if not isinstance(cell.value,str) or cell.data_type in ('f','e'):
-                            continue
-                        candidate=readable(cell.value)
-                        if candidate and len(cell.value)<=440:
-                            choices.append((cell.value,f'{sheet.title}!{cell.coordinate}'))
-        finally:
-            book.close()
+        for location, groups in excel_cells(path):
+            original = ''.join(groups)
+            if readable(original) and len(original) <= 440:
+                choices.append((original, location))
     elif kind=='xls':
         book=xlrd.open_workbook(str(path),on_demand=True)
         try:
@@ -318,6 +389,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--local-root',type=Path)
     p.add_argument('--only-read',action='store_true')
+    p.add_argument('--reviewed-glossary',action='store_true')
     p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
     p.add_argument('--limit',type=int)
     args=p.parse_args()
@@ -325,7 +397,7 @@ def main():
     docs=list(shard_rows(manifest,args.shard,args.shards))
     if args.limit:
         docs=docs[:args.limit]
-    baseline,expanded=glossary_indexes()
+    baseline,expanded=glossary_indexes(args.reviewed_glossary)
     differences = {
         language: {
             word: [pair for pair in pairs if pair not in baseline[language].get(word, [])]
@@ -377,17 +449,22 @@ def main():
                             outcome['term_checks']=[{'source':s,'target':t,'old':term_runner.term_present(old,[t]),
                                                      'new':term_runner.term_present(result,[t])} for s,t in difference]
                         outcome['status']='translated-sample'
-                        if row['format'] in {'xlsx','xlsm'} and result != sample:
-                            phase='xlsx-roundtrip'
-                            output_path=Path(name)/f'edited.{row["format"]}'
-                            formats.translate_document_text(path,output_path,lambda values:{sample:result})
-                            outcome['excel_formula_signature_equal'] = excel_signature(path) == excel_signature(output_path)
+                        if row['format'] in {'xlsx','xlsm'}:
+                            phase = 'xlsx-roundtrip'
                             sheet, _, coordinate = location.rpartition('!')
-                            workbook = openpyxl.load_workbook(output_path, read_only=True, keep_links=False)
-                            try:
-                                outcome['excel_sample_rewritten'] = workbook[sheet][coordinate].value == result
-                            finally:
-                                workbook.close()
+                            position = (sheet, coordinate)
+                            _, groups = next(excel_cells(path, position))
+                            replacements = excel_cell_translation(
+                                client, groups, sample, result, language, expanded[language]
+                            ) if len(groups) != 1 or result != sample else {}
+                            expected = tuple(replacements.get(group, group) for group in groups)
+                            if expected != groups:
+                                output_path = Path(name)/f'edited.{row["format"]}'
+                                formats.translate_document_text(path, output_path, lambda values: replacements)
+                                outcome['excel_formula_signature_equal'] = excel_signature(path) == excel_signature(output_path)
+                                _, written = next(excel_cells(output_path, position))
+                                outcome['excel_sample_rewritten'] = ''.join(written) == ''.join(expected)
+                                outcome['excel_sample_style_groups'] = len(groups)
             except Exception as error:
                 outcome['status']=phase+'-error'
                 message=str(error).splitlines()[0] if str(error).splitlines() else ''
