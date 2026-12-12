@@ -1,0 +1,325 @@
+﻿Język;Termin;Sugerowany odpowiednik;Różne dokumenty;Trafienia po zmianie;Regresje terminu;Regresje liczb lub jednostek;Status
+en;service;usługa;104;65;0;0;do weryfikacji
+en;Sections;Szlify;51;50;0;0;do weryfikacji
+en;opening;prześwit prasy;45;39;0;0;do weryfikacji
+en;activity;aktywność promieniotwórcza;36;36;0;0;do weryfikacji
+en;clearance;odstęp izolacyjny;31;31;0;0;do weryfikacji
+en;request;ogłoszenie;28;25;0;0;do weryfikacji
+de;Schutzmaßnahmen;zabezpieczenia techniczne;35;23;0;0;do weryfikacji
+en;fittings;osprzęt;24;23;0;0;do weryfikacji
+en;enclosures;element zabudowy;21;21;0;0;do weryfikacji
+de;Anlage;instalacja;27;20;0;0;do weryfikacji
+en;installation;instalacja;53;19;0;0;do weryfikacji
+en;resistance;opór czynny;22;16;0;0;do weryfikacji
+en;deceleration;opóźnienie;14;14;0;0;do weryfikacji
+en;Conductors;Przewodniki;20;13;0;0;do weryfikacji
+en;decompression;obniżenie ciśnienia;14;13;0;0;do weryfikacji
+de;Rahmen;podwozie;21;9;0;0;do weryfikacji
+en;Fasteners;Zaczepy;9;9;0;0;do weryfikacji
+en;Couplings;Mechanizmy sprzęgające;8;8;0;0;do weryfikacji
+en;interface;złącze;8;8;0;0;do weryfikacji
+en;Boilers;Kotły grzewcze;8;7;0;0;do weryfikacji
+en;Flanges;Kołnierze;11;7;0;0;do weryfikacji
+en;power supply;zasilanie energią;7;7;0;0;do weryfikacji
+en;seamless;bez szwu;9;7;0;0;do weryfikacji
+en;Pipelines;Rurociągi;35;6;0;0;do weryfikacji
+en;Sprinkler systems;Układy natryskowe;6;6;0;0;do weryfikacji
+en;sampling;próbkowanie;6;6;0;0;do weryfikacji
+en;Engines;Silniki do pojazdów;7;5;0;0;do weryfikacji
+en;gradient;nachylenie;5;5;0;0;do weryfikacji
+en;personal protective equipment;środki ochrony indywidualnej;24;5;0;0;do weryfikacji
+en;roofing;pokrywanie dachem;5;5;0;0;do weryfikacji
+en;substation;podstacja;5;5;0;0;do weryfikacji
+en;test procedures;procedury przeprowadzania testów;5;5;0;0;do weryfikacji
+de;Behälter;kontener do przewozu luzem;4;4;0;0;do weryfikacji
+en;Casings;Obudowy turbin;4;4;0;0;do weryfikacji
+en;control equipment;utrzymywać sprzęt;4;4;0;0;do weryfikacji
+en;strength;wytrzymałość;63;4;0;0;do weryfikacji
+en;translator;transformator separacyjny;4;4;0;0;do weryfikacji
+de;Rohrleitungen;Kanały;3;3;0;0;do weryfikacji
+de;Schweißverfahren;techniki lutownicze;3;3;0;0;do weryfikacji
+en;Asphalt;Asfalt;3;3;0;0;do weryfikacji
+en;Communications equipment;Urządzenia łączności;3;3;0;0;do weryfikacji
+en;Grinding wheels;Ściernice;3;3;0;0;do weryfikacji
+en;Power tools;Narzędzia ręczne z napędem mechanicznym;3;3;0;0;do weryfikacji
+en;electricity;elektryczność;3;3;0;0;do weryfikacji
+en;precision;precyzja;3;3;0;0;do weryfikacji
+de;Abluft;powietrze wylotowe systemu wentylacji;2;2;0;0;do weryfikacji
+de;Ausbau;rozbieranie;2;2;0;0;do weryfikacji
+de;Bohrmaschinen;Maszyny do wierceń;2;2;0;0;do weryfikacji
+de;Kunststoffe;materiały syntetyczne;2;2;0;0;do weryfikacji
+de;Oxidation;utlenianie;2;2;0;0;do weryfikacji
+de;Schalter;Przełączniki;2;2;0;0;do weryfikacji
+de;Verkleidung;owiewka;2;2;0;0;do weryfikacji
+de;Wartungsarbeiten;czynności konserwacyjne;2;2;0;0;do weryfikacji
+en;False floors;Podłogi z tworzyw sztucznych;2;2;0;0;do weryfikacji
+en;Roof supports;Wsporniki dachowe;2;2;0;0;do weryfikacji
+en;Shaft couplings;Zblocza sprzęgła;2;2;0;0;do weryfikacji
+en;Switches;Przełączniki;17;2;0;0;do weryfikacji
+en;Switchgear;Przekładnia;2;2;0;0;do weryfikacji
+en;Wellhead equipment;Sprzęt do głowicy odwiertu;2;2;0;0;do weryfikacji
+en;appliance;elektryczny sprzęt gospodarstwa domowego;2;2;0;0;do weryfikacji
+en;certificated;posiadacz certyfikatu;2;2;0;0;do weryfikacji
+en;coaming;zrębnica;2;2;0;0;do weryfikacji
+en;drawbar;dyszel;2;2;0;0;do weryfikacji
+en;footprint;powierzchnia postojowa;2;2;0;0;do weryfikacji
+en;luminance;luminancja;2;2;0;0;do weryfikacji
+en;printed circuit boards;płytki obwodu drukowanego;2;2;0;0;do weryfikacji
+en;right-of-way;korytarz linii energetycznej;2;2;0;0;do weryfikacji
+en;uncoupling;rozprzęganie;2;2;0;0;do weryfikacji
+en;voltage;napięcie;41;2;0;0;do weryfikacji
+en;winding;uzwojenie;2;2;0;0;do weryfikacji
+de;Bandbreite;szerokość pasma;1;1;0;0;za mało dowodów
+de;Batteriebestandteile;części składowe akumulatora;1;1;0;0;za mało dowodów
+de;Bauliche Anlagen;Roboty konstrukcyjne;1;1;0;0;za mało dowodów
+de;Bauprodukte;materiały budowlane;1;1;0;0;za mało dowodów
+de;Bearbeitung;obróbka skrawaniem;6;1;0;0;za mało dowodów
+de;Bestrahlungsstärke;natężenie promieniowania;1;1;0;0;za mało dowodów
+de;Druckmaschinen;Maszyny drukarskie;1;1;0;0;za mało dowodów
+de;Fertigungsverfahren;procesy wytwarzania;2;1;0;0;za mało dowodów
+de;Flansche;Kołnierze;1;1;0;0;za mało dowodów
+de;Gehäuse;Obudowy turbin;1;1;0;0;za mało dowodów
+de;Herstellungsverfahren;procesy produkcji i dystrybucji;1;1;0;0;za mało dowodów
+de;Holzbearbeitungsmaschinen;Urządzenia do obróbki drewna;2;1;0;0;za mało dowodów
+de;Kettenglieder;Części łańcuchów;1;1;0;0;za mało dowodów
+de;Klimaanlagen;Układy konfekcjonowania powietrza;1;1;0;0;za mało dowodów
+de;Kupplungen;Sprzęgła;1;1;0;0;za mało dowodów
+de;Leistung;zdolność produkcyjna;1;1;0;0;za mało dowodów
+de;Möbelindustrie;przemysł meblarski;1;1;0;0;za mało dowodów
+de;Oberflächentechnik;inżynieria powierzchni;1;1;0;0;za mało dowodów
+de;Pneumatik;pneumatyka;1;1;0;0;za mało dowodów
+de;Qualitätskontrolle durchführen;przeprowadzać analizę kontroli jakości;1;1;0;0;za mało dowodów
+de;Reifen;opona pneumatyczna;1;1;0;0;za mało dowodów
+de;Sanierung;dezynfekcja;1;1;0;0;za mało dowodów
+de;Schleifscheiben;Ściernice;1;1;0;0;za mało dowodów
+de;Sicht-;na żądanie;1;1;0;0;za mało dowodów
+de;Starkstromleitungen;Linie energetyczne;1;1;0;0;za mało dowodów
+de;Switch;przełącznik sieciowy;3;1;0;0;za mało dowodów
+de;Transportbehälter;pojemnik osłonowy;1;1;0;0;za mało dowodów
+de;Verpackungsmaschinen;Maszyny do pakowania zbiorczego;1;1;0;0;za mało dowodów
+de;Wartung und Instandhaltung;czynności konserwacyjne;1;1;0;0;za mało dowodów
+de;Werkstofftechnologie;inżynieria materiałowa;1;1;0;0;za mało dowodów
+de;Werkzeugmaschinen;obrabiarki;5;1;0;0;za mało dowodów
+de;Zusammenschluss;wzajemne połączenie;1;1;0;0;za mało dowodów
+en;Dampers;Przepustnice;1;1;0;0;za mało dowodów
+en;Sanding machines;Szlifierki do drewna;1;1;0;0;za mało dowodów
+en;Trailers;Przyczepy;5;1;0;0;za mało dowodów
+en;air pollution;zanieczyszczenie powietrza;1;1;0;0;za mało dowodów
+en;backfilling;wypełnianie wykopów;1;1;0;0;za mało dowodów
+en;climbing equipment;sprzęt do wspinaczki;1;1;0;0;za mało dowodów
+en;concentrate;koncentrat;1;1;0;0;za mało dowodów
+en;electric heating;elektryczne układy ogrzewania;1;1;0;0;za mało dowodów
+en;electronics;elektronika;5;1;0;0;za mało dowodów
+en;filament;żarnik;2;1;0;0;za mało dowodów
+en;firmware;oprogramowanie układowe;1;1;0;0;za mało dowodów
+en;in accordance with;zgodnie z;37;1;1;0;za mało dowodów
+en;inspect material;przeprowadzać inspekcje materiałów;1;1;0;0;za mało dowodów
+en;lifting;podnoszenie;6;1;0;0;za mało dowodów
+en;maintenance operations;czynności konserwacyjne;1;1;0;0;za mało dowodów
+en;material tests;testować materiały;1;1;0;0;za mało dowodów
+en;materials science;inżynieria materiałowa;1;1;0;0;za mało dowodów
+en;microelectronics;mikroelektronika;1;1;0;0;za mało dowodów
+en;misfire;przerwa w zapłonie;1;1;0;0;za mało dowodów
+en;pollution;zanieczyszczenie;1;1;0;0;za mało dowodów
+en;solvent;rozpuszczalnik;14;1;0;0;za mało dowodów
+en;stalling;zgaśnięcie silnika;4;1;0;0;za mało dowodów
+en;tapping;spuszczanie;2;1;0;0;za mało dowodów
+en;to ground;uziemiać;3;1;0;0;za mało dowodów
+en;vibration;wibracja;1;1;0;0;za mało dowodów
+en;welding;spawanie;35;1;0;0;za mało dowodów
+de;Alkalimetalle;Metale alkaliczne;1;0;0;0;za mało dowodów
+de;Arbeitsschutz;ochrona zdrowia w miejscu pracy;3;0;0;0;za mało dowodów
+de;Arbeitssicherheit;bezpieczeństwo w miejscu pracy;3;0;0;0;za mało dowodów
+de;Barcode;kod kreskowy;1;0;0;0;za mało dowodów
+de;Batterie;akumulator;1;0;0;0;za mało dowodów
+de;Binnenschiff;statek żeglugi śródlądowej;1;0;0;0;za mało dowodów
+de;Brenner;Palniki;1;0;0;0;za mało dowodów
+de;Dichtungen;Uszczelki;1;0;0;0;za mało dowodów
+de;Drehzahl;prędkość obrotowa;3;0;0;0;za mało dowodów
+de;Elektronik;elektronika;1;0;0;0;za mało dowodów
+de;Elektrotechnik;elektrotechnika;1;0;0;0;za mało dowodów
+de;Energieversorgung;dostawa energii;1;0;0;0;za mało dowodów
+de;Fräsmaschinen;Frezarki;2;0;0;0;za mało dowodów
+de;Geometrie;geometria;2;0;0;0;za mało dowodów
+de;Geräuschemission;emisja dźwięku;1;0;0;0;za mało dowodów
+de;Gerüste;Rusztowania;2;0;0;0;za mało dowodów
+de;Heizkessel;Kotły grzewcze;1;0;0;0;za mało dowodów
+de;Hydraulik;hydraulika;2;0;0;0;za mało dowodów
+de;Industrieroboter;Roboty przemysłowe;3;0;0;0;za mało dowodów
+de;Kalander;Gładzarki;1;0;0;0;za mało dowodów
+de;Kenntnisse;know-how;2;0;0;0;za mało dowodów
+de;Klebstoff;klej;1;0;0;0;za mało dowodów
+de;Kompressoren;Sprężarki;1;0;0;0;za mało dowodów
+de;Korrosionsschutz;ochrona antykorozyjna;1;0;0;0;za mało dowodów
+de;Kühlschmierstoff;ciecz chłodząco-smarująca;1;0;0;0;za mało dowodów
+de;Luftsauerstoff;tlen atmosferyczny;1;0;0;0;za mało dowodów
+de;Lösemittel;rozpuszczalnik;1;0;0;0;za mało dowodów
+de;Polymer;polimer;1;0;0;0;za mało dowodów
+de;Polypropylen;polipropylen;1;0;0;0;za mało dowodów
+de;Präzision;precyzja;1;0;0;0;za mało dowodów
+de;Reflexion;odbicie;2;0;0;0;za mało dowodów
+de;Richtigkeit;poprawność;1;0;0;0;za mało dowodów
+de;Robotik;robotyka;4;0;0;0;za mało dowodów
+de;Rotationskompressoren;Sprężarki obrotowe;1;0;0;0;za mało dowodów
+de;Schnittgeschwindigkeit;prędkość skrawania;1;0;0;0;za mało dowodów
+de;Schweißposition;pozycja spawania;1;0;0;0;za mało dowodów
+de;Schweißstrom;natężenie prądu spawania;1;0;0;0;za mało dowodów
+de;Schweißverfahrensprüfung;badanie technologii spawania;1;0;0;0;za mało dowodów
+de;Sensoren;czujniki;2;0;0;0;za mało dowodów
+de;Sicherheitsdatenblatt;karta charakterystyki;1;0;0;0;za mało dowodów
+de;Sicherheitsniveau;poziom bezpieczeństwa;2;0;0;0;za mało dowodów
+de;Spindel;wrzeciono;1;0;0;0;za mało dowodów
+de;Spritzpistolen;Pistolety natryskowe;1;0;0;0;za mało dowodów
+de;Stahlrohr;stalowa rura;1;0;0;0;za mało dowodów
+de;Standard;wzorzec jednostki miary;1;0;0;0;za mało dowodów
+de;Staubsauger;odkurzacz;1;0;0;0;za mało dowodów
+de;Strahlung;promieniowanie;4;0;0;0;za mało dowodów
+de;Umgebungsluft;powietrze;1;0;0;0;za mało dowodów
+de;Verbindung;związek chemiczny;3;0;0;0;za mało dowodów
+de;Verbund;przyczepność;1;0;0;0;za mało dowodów
+de;WIG-Schweißen;spawanie TIG;1;0;0;0;za mało dowodów
+de;Winkel;kątnik rurkowy;1;0;0;0;za mało dowodów
+de;Zentralnervensystem;ośrodkowy układ nerwowy;1;0;0;0;za mało dowodów
+de;einweg;simpleks;1;0;0;0;za mało dowodów
+de;elektronisches Dokument;dokument elektroniczny;1;0;0;0;za mało dowodów
+de;spanende Bearbeitung;obróbka skrawaniem;1;0;0;0;za mało dowodów
+de;zerstörungsfreie Prüfungen;badania nieniszczące;1;0;0;0;za mało dowodów
+en;ASTM International;ASTM;2;0;0;0;za mało dowodów
+en;Air compressors;Sprężarki powietrza;1;0;0;0;za mało dowodów
+en;American Society for Testing and Materials;ASTM;2;0;0;0;za mało dowodów
+en;Cable connectors;Złącza kablowe;1;0;0;0;za mało dowodów
+en;Clutches;Sprzęgła;1;0;0;0;za mało dowodów
+en;Compressors;Sprężarki;2;0;0;0;za mało dowodów
+en;Conveyors;Przenośniki;13;0;0;0;za mało dowodów
+en;Ducting;Kanały;3;0;0;0;za mało dowodów
+en;Firefighting equipment;Sprzęt gaśniczy;2;0;0;0;za mało dowodów
+en;Food and Drug Administration;Urząd ds. Żywności i Leków;1;0;0;0;za mało dowodów
+en;Gaskets;Uszczelki;1;0;0;0;za mało dowodów
+en;Hand tools;Narzędzia ręczne;4;0;0;0;za mało dowodów
+en;Insulators;Izolatory;1;0;0;0;za mało dowodów
+en;Scaffolding;Rusztowania;2;0;0;0;za mało dowodów
+en;Seat belts;Pasy bezpieczeństwa;1;0;0;0;za mało dowodów
+en;Spray guns;Pistolety natryskowe;3;0;0;0;za mało dowodów
+en;Springs;Sprężyny;2;0;0;0;za mało dowodów
+en;Transducers;Przetworniki;1;0;0;0;za mało dowodów
+en;Transformers;Transformatory;2;0;0;0;za mało dowodów
+en;Washers;Podkładki;1;0;0;0;za mało dowodów
+en;abrasive blasting;obróbka strumieniowo-ścierna;1;0;0;0;za mało dowodów
+en;action level;interwencyjny poziom narażenia;2;0;0;0;za mało dowodów
+en;additional requirements;dodatkowe wymagania;3;0;0;0;za mało dowodów
+en;air monitoring;monitoring powietrza atmosferycznego;11;0;0;0;za mało dowodów
+en;airless spray;natrysk hydrodynamiczny;2;0;0;0;za mało dowodów
+en;alternating current;prąd przemienny;5;0;0;0;za mało dowodów
+en;aluminum oxide;tlenek glinu;1;0;0;0;za mało dowodów
+en;approved type;typ homologowany;1;0;0;0;za mało dowodów
+en;asphalt concrete;asfaltobeton;1;0;0;0;za mało dowodów
+en;base metal;metal podstawowy;1;0;0;0;za mało dowodów
+en;buoyancy;pływalność;3;0;0;0;za mało dowodów
+en;carbon content;zawartość węgla pierwiastkowego;4;0;0;0;za mało dowodów
+en;carbon dioxide;dwutlenek węgla;1;0;0;0;za mało dowodów
+en;carbon monoxide;tlenek węgla;2;0;0;0;za mało dowodów
+en;carbon steel;stal węglowa;4;0;0;0;za mało dowodów
+en;cast iron;żeliwo;4;0;0;0;za mało dowodów
+en;coating;płaszcz;31;0;0;0;za mało dowodów
+en;coating specification;specyfikacja powłok;1;0;0;0;za mało dowodów
+en;cold forging;kucie na zimno;1;0;0;0;za mało dowodów
+en;combustible material;materiał palny;5;0;0;0;za mało dowodów
+en;composite materials;materiały kompozytowe;1;0;0;0;za mało dowodów
+en;connection point;punkt przyłączenia;1;0;0;0;za mało dowodów
+en;control device;urządzenie sterujące;1;0;0;0;za mało dowodów
+en;conversion;konwertorowanie;1;0;0;0;za mało dowodów
+en;corrective action;działanie korygujące;1;0;0;0;za mało dowodów
+en;corrosion;działanie żrące;14;0;0;0;za mało dowodów
+en;counter;lada wystawowa;8;0;0;0;za mało dowodów
+en;coupling;sprzęganie;5;0;1;0;za mało dowodów
+en;cubic feet;stopa sześcienna;1;0;0;0;za mało dowodów
+en;density;gęstość;2;0;0;0;za mało dowodów
+en;design pressure;ciśnienie obliczeniowe;3;0;0;0;za mało dowodów
+en;die casting;odlewanie ciśnieniowe;2;0;0;0;za mało dowodów
+en;direct current;prąd stały;5;0;0;0;za mało dowodów
+en;drop test;próba zrzutowa;2;0;0;0;za mało dowodów
+en;ductile iron;żeliwo sferoidalne;2;0;0;0;za mało dowodów
+en;electric motors;silniki elektryczne;1;0;0;0;za mało dowodów
+en;electric power;moc elektryczna;3;0;0;0;za mało dowodów
+en;electrical and electronic equipment;sprzęt elektryczny i elektroniczny;2;0;0;0;za mało dowodów
+en;electrical resistance;opór czynny;1;0;0;0;za mało dowodów
+en;electroplating;galwanizacja;3;0;0;0;za mało dowodów
+en;emission;emisja;3;0;0;0;za mało dowodów
+en;energy density;wartość opałowa;1;0;0;0;za mało dowodów
+en;engine room;siłownia;3;0;0;0;za mało dowodów
+en;epoxy coating;powłoka epoksydowa;1;0;0;0;za mało dowodów
+en;exhaust emission;gazy spalinowe;1;0;0;0;za mało dowodów
+en;exhaust gas;gaz spalinowy;1;0;0;0;za mało dowodów
+en;fillet weld;spoina pachwinowa;1;0;0;0;za mało dowodów
+en;fire resistance;odporność ogniowa;9;0;0;0;za mało dowodów
+en;galvanizing;cynkowanie;2;0;0;0;za mało dowodów
+en;geometry;geometria;1;0;0;0;za mało dowodów
+en;hand brake;hamulec postojowy;1;0;0;0;za mało dowodów
+en;hazardous chemical;niebezpieczne chemikalia;1;0;0;0;za mało dowodów
+en;headlight;reflektor;2;0;0;0;za mało dowodów
+en;heat input;ilość ciepła wprowadzonego podczas spawania;1;0;0;0;za mało dowodów
+en;heat source;źródło energii;1;0;0;0;za mało dowodów
+en;heat treatment;obróbka cieplna;2;0;0;0;za mało dowodów
+en;incorporation by reference;wskazanie materialnoprawne;1;0;0;0;za mało dowodów
+en;input power;moc pobierana;1;0;0;0;za mało dowodów
+en;light source;źródło światła;2;0;0;0;za mało dowodów
+en;lower explosive limit;górna granica palności;3;0;0;0;za mało dowodów
+en;lubrication;smarowanie;1;0;0;0;za mało dowodów
+en;machining;obróbka skrawaniem;1;0;0;0;za mało dowodów
+en;manifold;kolektor wydechowy;1;0;0;0;za mało dowodów
+en;manufacturing processes;procesy wytwarzania;1;0;0;0;za mało dowodów
+en;materials engineering;inżynieria materiałowa;3;0;0;0;za mało dowodów
+en;mechanics;mechanika;4;0;0;0;za mało dowodów
+en;metal working;obróbka metali;1;0;0;0;za mało dowodów
+en;microprocessor;mikroprocesor;3;0;0;0;za mało dowodów
+en;motor vehicle;pojazd silnikowy;3;0;0;0;za mało dowodów
+en;nondestructive testing;badania nieniszczące;1;0;0;0;za mało dowodów
+en;occupational safety and health;bezpieczeństwo i higiena pracy;3;0;0;0;za mało dowodów
+en;open circuit voltage;napięcie obwodu otwartego;1;0;0;0;za mało dowodów
+en;open web steel joists;stalowe belki kratowe;3;0;0;0;za mało dowodów
+en;operating space;przestrzeń robocza;2;0;0;0;za mało dowodów
+en;particle;zrębek;1;0;0;0;za mało dowodów
+en;phosphorus pentoxide;pięciotlenek fosforu;1;0;0;0;za mało dowodów
+en;pickling;trawienie;4;0;0;0;za mało dowodów
+en;polymer;polimer;2;0;0;0;za mało dowodów
+en;precious metals;metale szlachetne;2;0;0;0;za mało dowodów
+en;printed circuit board;obwód drukowany;7;0;0;0;za mało dowodów
+en;quality assurance;zapewnienie jakości;1;0;0;0;za mało dowodów
+en;radiation;promieniowanie;20;0;0;0;za mało dowodów
+en;rated speed;prędkość znamionowa;1;0;0;0;za mało dowodów
+en;rechargeable battery;bateria wielokrotnego ładowania;1;0;0;0;za mało dowodów
+en;rectifier;prostownik;1;0;0;0;za mało dowodów
+en;restraint system;system ograniczania ruchu;1;0;0;0;za mało dowodów
+en;safe for hot work;strefa bezpieczna dla prowadzenia tzw. prac gorących;3;0;0;0;za mało dowodów
+en;sensors;czujniki;1;0;0;0;za mało dowodów
+en;service station;stacja paliw;2;0;0;0;za mało dowodów
+en;shall be documented;należy udokumentować;1;0;0;0;za mało dowodów
+en;shall not be less than;nie może być mniejsze niż;2;0;0;0;za mało dowodów
+en;shall not exceed;nie może przekraczać;18;0;7;0;za mało dowodów
+en;shop primer;grunt czasowej ochrony nakładany w warsztacie;1;0;0;0;za mało dowodów
+en;silicon;krzem;2;0;0;0;za mało dowodów
+en;smelting;wytapianie;2;0;0;0;za mało dowodów
+en;spontaneous combustion;samozapłon;1;0;0;0;za mało dowodów
+en;stainless steel;stal nierdzewna;1;0;0;0;za mało dowodów
+en;static load;obciążenie statyczne;5;0;0;0;za mało dowodów
+en;steel pipe;stalowa rura;3;0;0;0;za mało dowodów
+en;stop line;linia bezwzględnego zatrzymania — stop;1;0;0;0;za mało dowodów
+en;structural steel;stal konstrukcyjna;6;0;0;0;za mało dowodów
+en;surface contamination;zanieczyszczenie powierzchni;1;0;0;0;za mało dowodów
+en;surface grinding;szlifowanie płaszczyzn;1;0;0;0;za mało dowodów
+en;surface preparation;przygotowanie powierzchni;1;0;0;0;za mało dowodów
+en;tank truck;pojazd-cysterna;1;0;0;0;za mało dowodów
+en;tensile strength;wytrzymałość na rozciąganie;2;0;0;0;za mało dowodów
+en;traction;siła pociągowa;1;0;0;0;za mało dowodów
+en;transmission line;linia przesyłowa;1;0;0;0;za mało dowodów
+en;ultimate tensile strength;wytrzymałość na rozciąganie;1;0;0;0;za mało dowodów
+en;viscosity;lepkość;2;0;0;0;za mało dowodów
+en;visual inspection;kontrola wizualna;1;0;0;0;za mało dowodów
+en;waste management;gospodarka odpadami;1;0;0;0;za mało dowodów
+en;water pressure;ciśnienie wody;1;0;0;0;za mało dowodów
+en;water spray;wodny spryskiwacz;5;0;0;0;za mało dowodów
+en;wavelength;długość fali;1;0;0;0;za mało dowodów
+en;weld metal that replaces base metal;metal spoiny zastępujący materiał rodzimy;1;0;0;0;za mało dowodów
+en;welding machine;maszyna do spawania;1;0;0;0;za mało dowodów
+en;welding operator;operator urządzeń spawalniczych;1;0;0;0;za mało dowodów
+en;yield strength;granica plastyczności;5;0;0;0;za mało dowodów
