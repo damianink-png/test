@@ -1,0 +1,351 @@
+{
+  "scheduled": 7364,
+  "reported": 7364,
+  "missing": 0,
+  "status": {
+    "read-only": 743,
+    "translated-sample": 2755,
+    "structure-only": 3574,
+    "read-error": 191,
+    "download-error": 101
+  },
+  "formats": {
+    "csv": {
+      "read-only": 23,
+      "translated-sample": 35,
+      "structure-only": 8
+    },
+    "xlsx": {
+      "read-only": 112,
+      "structure-only": 619,
+      "translated-sample": 312,
+      "read-error": 32
+    },
+    "pdf": {
+      "translated-sample": 1320,
+      "structure-only": 1250,
+      "read-only": 140,
+      "read-error": 53,
+      "download-error": 101
+    },
+    "txt": {
+      "translated-sample": 100
+    },
+    "fcmat": {
+      "translated-sample": 121,
+      "read-only": 87
+    },
+    "pptx": {
+      "structure-only": 395,
+      "translated-sample": 92,
+      "read-only": 45,
+      "read-error": 13
+    },
+    "docx": {
+      "structure-only": 887,
+      "translated-sample": 570,
+      "read-only": 255,
+      "read-error": 28
+    },
+    "xls": {
+      "structure-only": 406,
+      "translated-sample": 198,
+      "read-only": 78,
+      "read-error": 63
+    },
+    "xlsm": {
+      "translated-sample": 7,
+      "structure-only": 9,
+      "read-error": 2,
+      "read-only": 3
+    }
+  },
+  "families": {
+    "bom": {
+      "read-only": 41,
+      "translated-sample": 70,
+      "structure-only": 1
+    },
+    "coating": {
+      "translated-sample": 36,
+      "download-error": 3
+    },
+    "industrial_requirements": {
+      "translated-sample": 923,
+      "download-error": 47
+    },
+    "machining": {
+      "translated-sample": 20,
+      "download-error": 15
+    },
+    "materials": {
+      "translated-sample": 141,
+      "read-only": 87,
+      "download-error": 8
+    },
+    "office-fixture": {
+      "structure-only": 1290,
+      "translated-sample": 673,
+      "read-only": 301,
+      "read-error": 41
+    },
+    "pdf-fixture": {
+      "structure-only": 1242,
+      "translated-sample": 257,
+      "read-only": 139,
+      "read-error": 53
+    },
+    "spreadsheet-fixture": {
+      "structure-only": 1041,
+      "translated-sample": 482,
+      "read-only": 175,
+      "read-error": 97
+    },
+    "steel_requirements": {
+      "translated-sample": 41,
+      "download-error": 21
+    },
+    "welding": {
+      "translated-sample": 72,
+      "download-error": 7
+    },
+    "context-regression": {
+      "translated-sample": 40
+    }
+  },
+  "checks": {
+    "translations": 2755,
+    "base_standard_codes_kept": 73,
+    "base_standard_codes": 73,
+    "base_numeric_tokens_kept": 3916,
+    "base_numeric_tokens": 3980,
+    "base_numeric_tokens_added": 52,
+    "base_values_with_units": 122,
+    "base_values_with_units_kept": 118,
+    "base_technical_constraints": 20,
+    "base_technical_constraints_kept": 17,
+    "base_technical_constraints_added": 3,
+    "base_fragments": 2755,
+    "base_truncated": 0,
+    "base_fragments_with_numeric_changes": 50,
+    "parallel_glossary_comparisons": 1094,
+    "paired_base_standard_codes_kept": 60,
+    "paired_base_standard_codes": 60,
+    "paired_base_numeric_tokens_kept": 2448,
+    "paired_base_numeric_tokens": 2481,
+    "paired_base_numeric_tokens_added": 35,
+    "paired_base_values_with_units": 67,
+    "paired_base_values_with_units_kept": 63,
+    "paired_base_technical_constraints": 20,
+    "paired_base_technical_constraints_kept": 17,
+    "paired_base_technical_constraints_added": 3,
+    "paired_base_fragments": 1094,
+    "paired_base_truncated": 0,
+    "paired_base_fragments_with_numeric_changes": 26,
+    "paired_expanded_standard_codes_kept": 60,
+    "paired_expanded_standard_codes": 60,
+    "paired_expanded_numeric_tokens_kept": 2449,
+    "paired_expanded_numeric_tokens": 2481,
+    "paired_expanded_numeric_tokens_added": 35,
+    "paired_expanded_values_with_units": 67,
+    "paired_expanded_values_with_units_kept": 63,
+    "paired_expanded_technical_constraints": 20,
+    "paired_expanded_technical_constraints_kept": 17,
+    "paired_expanded_technical_constraints_added": 2,
+    "paired_expanded_fragments": 1094,
+    "paired_expanded_truncated": 0,
+    "paired_expanded_fragments_with_numeric_changes": 25,
+    "excel_roundtrip": 293,
+    "excel_formula_signature_equal": 293,
+    "excel_text_rewritten": 293,
+    "excel_mixed_style_cells_checked": 11,
+    "excel_mixed_style_cells_rewritten": 11,
+    "saved_workbooks_with_formulas": 111,
+    "formulas_inspected": 23822,
+    "paired_numeric_tokens_kept_improved": 1
+  },
+  "translation_by_language": {
+    "de": {
+      "base_standard_codes_kept": 39,
+      "base_standard_codes": 39,
+      "base_numeric_tokens_kept": 631,
+      "base_numeric_tokens": 631,
+      "base_numeric_tokens_added": 0,
+      "base_values_with_units": 18,
+      "base_values_with_units_kept": 18,
+      "base_technical_constraints": 9,
+      "base_technical_constraints_kept": 9,
+      "base_technical_constraints_added": 1,
+      "base_fragments": 347,
+      "base_truncated": 0,
+      "base_fragments_with_numeric_changes": 0,
+      "paired_base_standard_codes_kept": 34,
+      "paired_base_standard_codes": 34,
+      "paired_base_numeric_tokens_kept": 336,
+      "paired_base_numeric_tokens": 336,
+      "paired_base_numeric_tokens_added": 0,
+      "paired_base_values_with_units": 14,
+      "paired_base_values_with_units_kept": 14,
+      "paired_base_technical_constraints": 9,
+      "paired_base_technical_constraints_kept": 9,
+      "paired_base_technical_constraints_added": 1,
+      "paired_base_fragments": 197,
+      "paired_base_truncated": 0,
+      "paired_base_fragments_with_numeric_changes": 0,
+      "paired_expanded_standard_codes_kept": 34,
+      "paired_expanded_standard_codes": 34,
+      "paired_expanded_numeric_tokens_kept": 336,
+      "paired_expanded_numeric_tokens": 336,
+      "paired_expanded_numeric_tokens_added": 0,
+      "paired_expanded_values_with_units": 14,
+      "paired_expanded_values_with_units_kept": 14,
+      "paired_expanded_technical_constraints": 9,
+      "paired_expanded_technical_constraints_kept": 9,
+      "paired_expanded_technical_constraints_added": 0,
+      "paired_expanded_fragments": 197,
+      "paired_expanded_truncated": 0,
+      "paired_expanded_fragments_with_numeric_changes": 0
+    },
+    "en": {
+      "base_standard_codes_kept": 34,
+      "base_standard_codes": 34,
+      "base_numeric_tokens_kept": 3285,
+      "base_numeric_tokens": 3349,
+      "base_numeric_tokens_added": 52,
+      "base_values_with_units": 104,
+      "base_values_with_units_kept": 100,
+      "base_technical_constraints": 11,
+      "base_technical_constraints_kept": 8,
+      "base_technical_constraints_added": 2,
+      "base_fragments": 2408,
+      "base_truncated": 0,
+      "base_fragments_with_numeric_changes": 50,
+      "paired_base_standard_codes_kept": 26,
+      "paired_base_standard_codes": 26,
+      "paired_base_numeric_tokens_kept": 2112,
+      "paired_base_numeric_tokens": 2145,
+      "paired_base_numeric_tokens_added": 35,
+      "paired_base_values_with_units": 53,
+      "paired_base_values_with_units_kept": 49,
+      "paired_base_technical_constraints": 11,
+      "paired_base_technical_constraints_kept": 8,
+      "paired_base_technical_constraints_added": 2,
+      "paired_base_fragments": 897,
+      "paired_base_truncated": 0,
+      "paired_base_fragments_with_numeric_changes": 26,
+      "paired_expanded_standard_codes_kept": 26,
+      "paired_expanded_standard_codes": 26,
+      "paired_expanded_numeric_tokens_kept": 2113,
+      "paired_expanded_numeric_tokens": 2145,
+      "paired_expanded_numeric_tokens_added": 35,
+      "paired_expanded_values_with_units": 53,
+      "paired_expanded_values_with_units_kept": 49,
+      "paired_expanded_technical_constraints": 11,
+      "paired_expanded_technical_constraints_kept": 8,
+      "paired_expanded_technical_constraints_added": 2,
+      "paired_expanded_fragments": 897,
+      "paired_expanded_truncated": 0,
+      "paired_expanded_fragments_with_numeric_changes": 25
+    }
+  },
+  "paired_term_hits": {
+    "all": {
+      "added": {
+        "checks": 94,
+        "before": 3,
+        "after": 92,
+        "gains": 89,
+        "losses": 0
+      },
+      "existing": {
+        "checks": 393,
+        "before": 364,
+        "after": 371,
+        "gains": 11,
+        "losses": 4
+      }
+    },
+    "de": {
+      "added": {
+        "checks": 56,
+        "before": 3,
+        "after": 56,
+        "gains": 53,
+        "losses": 0
+      },
+      "existing": {
+        "checks": 45,
+        "before": 43,
+        "after": 43,
+        "gains": 1,
+        "losses": 1
+      }
+    },
+    "en": {
+      "existing": {
+        "checks": 348,
+        "before": 321,
+        "after": 328,
+        "gains": 10,
+        "losses": 3
+      },
+      "added": {
+        "checks": 38,
+        "before": 0,
+        "after": 36,
+        "gains": 36,
+        "losses": 0
+      }
+    }
+  },
+  "control_cases": {
+    "all": {
+      "before": {
+        "scored": 40,
+        "hits": 22,
+        "forbidden": 12,
+        "constraints": 39,
+        "all_passed": 20
+      },
+      "after": {
+        "scored": 40,
+        "hits": 40,
+        "forbidden": 0,
+        "constraints": 39,
+        "all_passed": 39
+      }
+    },
+    "en": {
+      "before": {
+        "scored": 20,
+        "hits": 8,
+        "forbidden": 8,
+        "constraints": 19,
+        "all_passed": 7
+      },
+      "after": {
+        "scored": 20,
+        "hits": 20,
+        "forbidden": 0,
+        "constraints": 19,
+        "all_passed": 19
+      }
+    },
+    "de": {
+      "before": {
+        "scored": 20,
+        "hits": 14,
+        "forbidden": 4,
+        "constraints": 20,
+        "all_passed": 13
+      },
+      "after": {
+        "scored": 20,
+        "hits": 20,
+        "forbidden": 0,
+        "constraints": 20,
+        "all_passed": 20
+      }
+    }
+  }
+}

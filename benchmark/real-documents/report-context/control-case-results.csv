@@ -1,0 +1,41 @@
+﻿ID;Język;Temat;Tekst źródłowy;Stan;XL termin;XL błąd;XL warunek;Kontekst termin;Kontekst błąd;Kontekst warunek
+CTX-001;en;regression;The sections of the pipeline shall be inspected before commissioning.;translated-sample;False;True;True;True;False;True
+CTX-002;en;regression;Sections 4 and 6 of the standard govern the status of the inspection.;translated-sample;False;True;True;True;False;True
+CTX-003;en;regression;The opening in the pipe wall shall remain visible after assembly.;translated-sample;False;True;True;True;False;True
+CTX-004;en;regression;The clearance between machines shall be at least 0.8 m.;translated-sample;False;True;True;True;False;True
+CTX-005;en;regression;The employer shall provide the inspection report upon request.;translated-sample;False;False;True;True;False;True
+CTX-006;en;regression;Record the steel erection activity in the installation log.;translated-sample;False;False;True;True;False;True
+CTX-007;en;regression;Return the machine to service only after the inspection.;translated-sample;False;True;True;True;False;True
+CTX-008;en;regression;Mechanical fasteners shall remain accessible after the support is installed.;translated-sample;False;True;True;True;False;True
+CTX-009;en;regression;Install a bidirectional voltage level translator in the control cabinet.;translated-sample;False;True;True;True;False;True
+CTX-010;en;regression;Inspect the high-voltage switchgear before energising the circuit.;translated-sample;False;True;True;True;False;True
+CTX-011;en;welding;Grind the weld flush with the base metal before visual inspection.;translated-sample;False;False;True;True;False;True
+CTX-012;en;welding;The throat thickness shall be at least 5 mm.;translated-sample;True;False;True;True;False;True
+CTX-013;en;welding;The height of the weld reinforcement is limited to ≤ 0.8 mm.;translated-sample;True;False;True;True;False;True
+CTX-014;en;coating;The minimum dry film thickness per coat is 80 µm.;translated-sample;True;False;True;True;False;True
+CTX-015;en;coating;Apply the coating only when the surface temperature is at least 3 °C above the dew point.;translated-sample;True;False;False;True;False;False
+CTX-016;en;coating;The acceptable dry film thickness is 80–120 µm.;translated-sample;True;False;True;True;False;True
+CTX-017;en;machining;Machine the mating surface after welding.;translated-sample;True;False;True;True;False;True
+CTX-018;en;machining;The allowable deviation is ±0.05 mm.;translated-sample;True;False;True;True;False;True
+CTX-019;en;machining;The radial clearance of the bearing must not exceed 0.2 mm.;translated-sample;False;False;True;True;False;True
+CTX-020;en;bom;Record the heat number on the material certificate.;translated-sample;True;False;True;True;False;True
+CTX-021;de;regression;Das Schweißverfahren ist in der freigegebenen Schweißanweisung angegeben.;translated-sample;False;False;True;True;False;True
+CTX-022;de;regression;Die Eignung ist im Rahmen der Prüfung nachzuweisen.;translated-sample;True;True;True;True;False;True
+CTX-023;de;regression;Die Öffnung in der Rohrwand muss für die Prüfung zugänglich bleiben.;translated-sample;True;False;True;True;False;True
+CTX-024;de;regression;Der Abstand zwischen Maschinen muss mindestens 0,8 m betragen.;translated-sample;True;False;True;True;False;True
+CTX-025;de;regression;Der Prüfbericht ist auf Anfrage bereitzustellen.;translated-sample;True;False;True;True;False;True
+CTX-026;de;regression;Die Schutzmaßnahmen vor der Inbetriebnahme sind im Protokoll dokumentiert.;translated-sample;False;False;True;True;False;True
+CTX-027;de;regression;Die Rohrleitungen müssen vor der Endabnahme geprüft werden.;translated-sample;False;True;True;True;False;True
+CTX-028;de;regression;Den Behälter vor der Sichtprüfung reinigen.;translated-sample;False;True;True;True;False;True
+CTX-029;de;welding;Die Schweißnaht bündig mit dem Grundwerkstoff verschleifen.;translated-sample;True;False;True;True;False;True
+CTX-030;de;welding;Die Kehlnahtdicke muss mindestens 5 mm betragen.;translated-sample;True;False;True;True;False;True
+CTX-031;de;welding;Der Wurzelspalt muss zwischen 2 und 4 mm liegen.;translated-sample;True;False;True;True;False;True
+CTX-032;de;coating;Die Mindesttrockenschichtdicke je Beschichtungslage beträgt 80 µm.;translated-sample;True;False;True;True;False;True
+CTX-033;de;coating;Die relative Luftfeuchtigkeit darf 85 % nicht überschreiten.;translated-sample;True;False;True;True;False;True
+CTX-034;de;coating;Die zulässige Trockenschichtdicke liegt bei 80–120 µm.;translated-sample;True;False;True;True;False;True
+CTX-035;de;machining;Passfläche nach dem Schweißen bearbeiten.;translated-sample;False;False;True;True;False;True
+CTX-036;de;machining;Das radiale Lagerspiel darf 0,2 mm nicht überschreiten.;translated-sample;True;False;True;True;False;True
+CTX-037;de;machining;Die zulässige Abweichung vom Nennwert beträgt ±0,05 mm.;translated-sample;True;False;True;True;False;True
+CTX-038;de;bom;Schmelzennummer auf dem Werkstoffzeugnis dokumentieren.;translated-sample;True;False;True;True;False;True
+CTX-039;de;bom;Alle mitgelieferten Verbindungselemente in die Stückliste aufnehmen.;translated-sample;False;True;True;True;False;True
+CTX-040;de;bom;Teilenummer der übergeordneten Baugruppe mit der Bestellung abgleichen.;translated-sample;True;False;True;True;False;True
