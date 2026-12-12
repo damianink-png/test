@@ -1917,7 +1917,7 @@ Grundwasseroberfläche,strefa saturacji,pl
 Grundwasserspiegel,strefa saturacji,pl
 Grundwasserstand,strefa saturacji,pl
 Grundwelle,podstawowa harmoniczna,pl
-Grundwerkstoff,materiał podstawowy,pl
+Grundwerkstoff,materiał rodzimy,pl
 Gruppe für Frequenzpolitik,Zespół ds. Polityki Spektrum Radiowego,pl
 Gruppe zur Bewertung bereits registrierter Nanomaterialien,grupa ds. oceny już zarejestrowanych nanomateriałów,pl
 Grömokupplung,złącze bagnetowe,pl
@@ -3497,7 +3497,7 @@ Prüfstand,stanowisko badawcze,pl
 Prüfstrichgeschwindigkeit,prędkość przesuwu testowego,pl
 Prüfstrichlänge,długość suwu testowego,pl
 Prüftisch,stół kontrolny,pl
-Prüfumfang,zakres kontroli,pl
+Prüfumfang,zakres badania,pl
 Prüfung auf Doppelbilder,badanie powstawania obrazu wtórnego,pl
 Prüfung der akuten Toxizität bei Regenwürmern,badanie toksyczności ostrej na dżdżownicach,pl
 Prüfung der Lichtdurchlässigkeit,badanie przepuszczalności światła,pl
@@ -5459,3 +5459,140 @@ Zündzeit,czas zapłonu lampy,pl
 Überwachungssignal,sygnał sterujący,pl
 Überziehwarnanlage,system ostrzegania o przeciągnięciu,pl
 λ-Verschiebungsfaktor,współczynnik zmiany lambda,pl
+Grundwerkstoff im Schweißbereich,materiał rodzimy w strefie spawania,pl
+Schweißgut und Grundwerkstoff,metal spoiny i materiał rodzimy,pl
+Grundwerkstoffoberfläche,powierzchnia materiału rodzimego,pl
+Grundwerkstoffdicke,grubość materiału rodzimego,pl
+Kennzeichnung des Grundwerkstoffs,identyfikacja materiału rodzimego,pl
+Zustand des Grundwerkstoffs,stan materiału rodzimego,pl
+Klassifizierung des Schweißzusatzwerkstoffs,klasyfikacja spoiwa spawalniczego,pl
+Hartlot,spoiwo do lutowania twardego,pl
+Wärmeeinbringung je Schweißraupe,energia wprowadzona do złącza na jeden ścieg,pl
+Wärmeeinbringung beim Schweißen,energia wprowadzona do złącza podczas spawania,pl
+Mindestzwischenlagentemperatur,minimalna temperatura międzyściegowa,pl
+maximale Zwischenlagentemperatur,maksymalna temperatura międzyściegowa,pl
+Übergang am Nahtübergang,przejście od lica spoiny do materiału rodzimego,pl
+Schleifen des Nahtübergangs,szlifowanie brzegu spoiny,pl
+Spalt an der Nahtwurzel,szczelina w grani spoiny,pl
+Steghöhe an der Nahtwurzel,próg w grani spoiny,pl
+Einbrand an der Nahtwurzel,przetop w grani spoiny,pl
+Stumpfnaht mit vollständiger Durchschweißung,spoina czołowa z pełnym przetopem,pl
+Stumpfnaht mit teilweiser Durchschweißung,spoina czołowa z niepełnym przetopem,pl
+einseitige Kehlnaht,jednostronna spoina pachwinowa,pl
+wirksame Kehlnahtdicke,efektywna grubość spoiny pachwinowej,pl
+Soll-Kehlnahtdicke,wymagana grubość spoiny pachwinowej,pl
+unterbrochene Kehlnaht,przerywana spoina pachwinowa,pl
+versetzte unterbrochene Schweißnaht,przestawna spoina przerywana,pl
+Nahtunterbrechung und Wiederansatz,przerwanie i ponowne rozpoczęcie spawania,pl
+vorläufige Anschweißteile entfernen,usunąć tymczasowe elementy przyspawane,pl
+Schlacke zwischen den Schweißraupen entfernen,usuwać żużel pomiędzy ściegami,pl
+Verfahren für Reparaturschweißungen,procedura spawania naprawczego,pl
+Protokoll der Schweißnahtreparatur,protokół naprawy spoiny,pl
+Nachweis der Schweißverfahrensprüfung,protokół kwalifikowania technologii spawania,pl
+Nummer der Schweißanweisung,numer instrukcji technologicznej spawania,pl
+Schweißfolgeplan,plan kolejności spawania,pl
+Verzugskontrolle beim Schweißen,kontrola odkształceń podczas spawania,pl
+Wärmebehandlungszyklus nach dem Schweißen,cykl obróbki cieplnej po spawaniu,pl
+Spezifikation des Beschichtungssystems,specyfikacja systemu powłokowego,pl
+Epoxidgrundierung,grunt epoksydowy,pl
+Fertigungsbeschichtung,grunt warsztatowy,pl
+Zinkoxidgrundierung,grunt na bazie tlenku cynku,pl
+Trockenschichtdicke der Grundierung,grubość suchej warstwy gruntującej,pl
+Haftfestigkeit der Grundierung,przyczepność powłoki gruntującej,pl
+Aufbringen der Grundierung,nakładanie powłoki gruntującej,pl
+Grundierung auftragen,nałożyć powłokę gruntującą,pl
+Auftrag der Grundierung,nakładanie powłoki gruntującej,pl
+maximale Überarbeitungszeit,maksymalny czas do nałożenia kolejnej warstwy,pl
+Aufbringen der Deckbeschichtung,nakładanie powłoki nawierzchniowej,pl
+maximale Trockenschichtdicke,maksymalna grubość suchej powłoki,pl
+Nenn-Trockenschichtdicke,nominalna grubość suchej powłoki,pl
+Messung der Nassschichtdicke,pomiar grubości mokrej powłoki,pl
+Messung der Trockenschichtdicke,pomiar grubości suchej powłoki,pl
+Streifbeschichtung,powłoka paskowa,pl
+Kantenvorbeschichtung,dodatkowa warstwa powłoki na krawędziach,pl
+Oberflächenvorbereitungsgrad,stopień przygotowania powierzchni,pl
+Oberflächenreinheit nach dem Strahlen,czystość powierzchni po obróbce strumieniowo-ściernej,pl
+strahlgereinigter Stahl,stal oczyszczona strumieniowo-ściernie,pl
+nichtmetallisches Strahlmittel,ścierniwo niemetalowe,pl
+Rautiefe der gestrahlten Oberfläche,głębokość profilu powierzchni po obróbce strumieniowo-ściernej,pl
+Verunreinigung durch lösliche Salze,zanieczyszczenie solami rozpuszczalnymi,pl
+Messung der löslichen Salze,pomiar zawartości soli rozpuszczalnych,pl
+Grenzwert der relativen Luftfeuchte,graniczna wilgotność względna,pl
+Aushärtezeit der Beschichtung,czas utwardzania powłoki,pl
+Verfahren zur Beschichtungsausbesserung,procedura naprawy powłoki,pl
+Abreißprüfung der Haftfestigkeit,badanie przyczepności metodą odrywania,pl
+Haftfestigkeit der Beschichtung,przyczepność powłoki,pl
+feuerverzinkte Oberfläche,powierzchnia ocynkowana ogniowo,pl
+Entlüftungs- und Ablauföffnungen,otwory odpowietrzające i odpływowe,pl
+Zinküberzugsdicke,grubość powłoki cynkowej,pl
+Duplex-Beschichtungssystem,dupleksowy system powłokowy,pl
+Fertigung von Stahltragwerken,wykonanie stalowych konstrukcji nośnych,pl
+Ausführungsklasse für Stahltragwerke,klasa wykonania stalowych konstrukcji nośnych,pl
+Steg des Stahlträgers,środnik belki stalowej,pl
+Dicke des Trägerstegs,grubość środnika belki,pl
+Stegdicke,grubość środnika,pl
+Stegsteife,żebro usztywniające środnik,pl
+Stegöffnung,otwór w środniku,pl
+Steg-Gurt-Schweißnaht,spoina łącząca środnik z pasem,pl
+Stahlträger mit offenem Fachwerksteg,stalowe belki kratowe,pl
+Vollwandträger,belka pełnościenna,pl
+Stützenfußplatte,blacha podstawy słupa,pl
+Stahlfußplatte,stalowa blacha podstawy,pl
+Diagonalverband,stężenie ukośne,pl
+temporäre Aussteifung,stężenie tymczasowe,pl
+dauerhafte Aussteifung,stężenie stałe,pl
+Schwerpunkt der Last,środek ciężkości ładunku,pl
+Lastschwerpunkt,środek ciężkości ładunku,pl
+Schwerpunkt des Bauteils,środek ciężkości elementu,pl
+Lage des Schwerpunkts,położenie środka ciężkości,pl
+Schwerpunktlage,położenie środka ciężkości,pl
+Position der Anschlagöse,położenie ucha transportowego,pl
+Kennzeichnung der Anschlagpunkte,oznakowanie punktów podwieszenia,pl
+Lochspiel der Schraubenverbindung,luz otworu w połączeniu śrubowym,pl
+Lochbild für Schrauben,rozmieszczenie otworów pod śruby,pl
+Anzugsreihenfolge der Schrauben,kolejność dokręcania śrub,pl
+Zustand der Kontaktflächen,stan powierzchni styku,pl
+Blechpaket zum Unterfüttern,pakiet blach podkładkowych,pl
+Bezug für die Bearbeitung,odniesienie do bazy obróbkowej,pl
+Aufmaß für die Fertigbearbeitung,naddatek na obróbkę wykańczającą,pl
+Aufmaß für die Schruppbearbeitung,naddatek na obróbkę zgrubną,pl
+Ebenheit der bearbeiteten Fläche,płaskość powierzchni obrobionej,pl
+Anforderung an die Oberflächenrauheit,wymaganie dotyczące chropowatości powierzchni,pl
+Gewindeeingriffslänge,długość zazębienia gwintu,pl
+blindes Gewindeloch,nieprzelotowy otwór gwintowany,pl
+durchgehende Gewindebohrung,przelotowy otwór gwintowany,pl
+geriebene Durchgangsbohrung,otwór przelotowy obrobiony rozwiertakiem,pl
+Durchmesser der Zylindersenkung,średnica pogłębienia walcowego,pl
+Senkwinkel,kąt pogłębienia stożkowego,pl
+Grate und scharfe Kanten entfernen,usunąć zadziory i ostre krawędzie,pl
+alle Schnittkanten fasen,sfazować wszystkie krawędzie po cięciu,pl
+Grenzwert des zulässigen Rundlaufs,graniczna wartość dopuszczalnego bicia promieniowego,pl
+Maßprüfprotokoll,protokół kontroli wymiarowej,pl
+Prüfumfang der Schweißnähte,zakres badań spoin,pl
+Ultraschallprüfumfang,zakres badań ultradźwiękowych,pl
+festgelegter Prüfumfang,określony zakres badań,pl
+Sichtprüfung von Schweißnähten,badanie wizualne spoin,pl
+Magnetpulverprüfung von Schweißnähten,badanie magnetyczno-proszkowe spoin,pl
+Eindringprüfung von Schweißnähten,badanie penetracyjne spoin,pl
+Abnahmekriterien für Schweißnähte,kryteria akceptacji spoin,pl
+Zulässigkeitsgrenze bei der Durchstrahlungsprüfung,poziom akceptacji w badaniach radiograficznych,pl
+Rückverfolgbarkeit der Werkstoffe,identyfikowalność materiałów,pl
+Rückverfolgbarkeit der Schmelzennummer,identyfikowalność według numeru wytopu,pl
+Werkstoffkennzeichnung,oznakowanie identyfikacyjne materiału,pl
+Stücklistenposition,pozycja wykazu części,pl
+Stücklistenrevision,rewizja wykazu części,pl
+Stückliste der Schweißbaugruppe,wykaz części zespołu spawanego,pl
+Menge je Baugruppe,liczba sztuk na zespół,pl
+Stückzahl je Satz,liczba sztuk na komplet,pl
+Kurzname des Werkstoffs,oznaczenie gatunku materiału,pl
+Schnittlängentoleranz,tolerancja długości po cięciu,pl
+Rohmaterialabmessungen,wymiary materiału wyjściowego,pl
+Zeichnungsnummer des Einzelteils,numer rysunku części,pl
+Zeichnungsnummer der Baugruppe,numer rysunku zespołu,pl
+Änderungsindex der Zeichnung,indeks rewizji rysunku,pl
+Position der Teilekennzeichnung,miejsce oznakowania części,pl
+Freigabe einer Werkstoffsubstitution,zatwierdzenie zamiany materiału,pl
+Erstmusterprüfbericht,raport z kontroli pierwszej sztuki,pl
+Verschmelzung mit dem Grundwerkstoff,wtopienie w materiał rodzimy,pl
+Schweißgut als Ersatz für Grundwerkstoff,metal spoiny zastępujący materiał rodzimy,pl
+Grundwerkstoff im Bereich der Beschädigung,odsłonięcie materiału rodzimego,pl

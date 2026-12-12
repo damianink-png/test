@@ -45,7 +45,7 @@ def test_polish_catalogue_is_available_in_gui(monkeypatch):
         (
             "en",
             "pl",
-            7453,
+            7586,
             "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2.",
             {
                 "fillet weld": "spoina pachwinowa",
@@ -57,7 +57,7 @@ def test_polish_catalogue_is_available_in_gui(monkeypatch):
         (
             "de-DE",
             "pl-PL",
-            5460,
+            5597,
             "Kehlnaht mit Trockenschichtdicke und Bearbeitungszugabe. "
             "Magnetpulverprüfung nach EN ISO 17638. Wärmeeinflusszone berücksichtigen.",
             {
@@ -97,7 +97,7 @@ def test_manual_glossary_and_custom_prompt_are_kept(tmp_path):
     settings = _settings(glossaries=str(custom_file), custom_system_prompt="/no_think")
     custom, builtin = _get_glossaries(settings)
     assert custom.entries[0].target == "termin użytkownika"
-    assert len(builtin.entries) == 7452
+    assert len(builtin.entries) == 7585
     assert "fillet weld" not in builtin.normalized_lookup
     assert _get_system_prompt(settings) == f"/no_think\n\n{TECHNICAL_SYSTEM_PROMPT}"
     settings.translation.disable_technical_profile = True
@@ -138,10 +138,31 @@ def test_full_glossary_csv_can_be_uploaded_and_read(monkeypatch):
     path = BUNDLED_GLOSSARIES["de"]
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    assert len(rows) == 5460
+    assert len(rows) == 5597
     assert all(
         row["source"] and row["target"] and row["tgt_lng"] == "pl" for row in rows
     )
     preview = gui.on_glossary_file_change([path.read_bytes()])
     assert preview["visible"]
     assert ["Kehlnaht", "spoina pachwinowa"] in preview["value"]
+
+
+@pytest.mark.parametrize(
+    ("language", "text", "present", "absent"),
+    [
+        ("en", "Check the web site for details.", None, "środnik"),
+        ("en", "Measure the web thickness.", "grubość środnika", None),
+        ("en", "Measure primer adhesion.", "przyczepność powłoki gruntującej", None),
+        ("en", "This primer introduces the subject.", None, "powłoka gruntująca"),
+        ("de", "Der Schwerpunkt liegt auf der Ausbildung.", None, "środek ciężkości"),
+        ("de", "Die Lage des Schwerpunkts hängt von der Last ab.", "położenie środka ciężkości", None),
+        ("de", "Der Prüfumfang ist im Bericht angegeben.", "zakres badania", None),
+    ],
+)
+def test_contextual_terms_do_not_match_unrelated_uses(language, text, present, absent):
+    (glossary,) = _get_glossaries(_settings(language))
+    translations = [target for _, target in glossary.get_active_entries_for_text(text)]
+    if present:
+        assert present in translations
+    if absent:
+        assert all(absent not in target for target in translations)
