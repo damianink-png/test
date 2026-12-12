@@ -1,0 +1,30 @@
+﻿Język;Termin;Sugerowany odpowiednik;Różne dokumenty;Trafienia po zmianie;Regresje terminu;Regresje liczb lub jednostek;Status
+en;web;środnik;21;20;0;0;do weryfikacji
+en;primer;powłoka gruntująca;13;11;0;0;do weryfikacji
+en;base plate;płyta podstawy;10;10;0;0;do weryfikacji
+en;bracing;stężenie;12;8;0;0;do weryfikacji
+en;base metal;materiał rodzimy;4;4;0;0;do weryfikacji
+en;topcoat;powłoka nawierzchniowa;4;4;0;0;do weryfikacji
+de;Schwerpunkt;środek ciężkości;5;3;0;0;do weryfikacji
+en;filler metal;spoiwo spawalnicze;3;3;0;0;do weryfikacji
+en;heat input;energia wprowadzona do złącza;3;3;0;0;do weryfikacji
+de;Grundwerkstoff;materiał rodzimy;2;2;0;0;do weryfikacji
+de;Prüfumfang;zakres badania;2;2;0;0;do weryfikacji
+en;bill of materials;wykaz części;2;2;0;0;do weryfikacji
+en;coating adhesion;przyczepność powłoki;2;2;0;0;do weryfikacji
+en;intermediate coat;powłoka pośrednia;3;2;0;0;do weryfikacji
+en;stripe coat;powłoka paskowa;2;2;0;0;do weryfikacji
+de;Auflagefläche;powierzchnia oporowa;1;1;0;0;za mało dowodów
+de;Entgraten;gratowanie;1;1;0;0;za mało dowodów
+de;Entlüftungsöffnungen;otwory odpowietrzające;1;1;0;0;za mało dowodów
+de;Verzinken;cynkowanie;2;1;0;0;za mało dowodów
+en;soluble salts;sole rozpuszczalne;1;1;0;0;za mało dowodów
+en;stiffeners;żebra usztywniające;1;1;0;0;za mało dowodów
+en;webs;środniki;1;1;0;0;za mało dowodów
+en;weld discontinuity;nieciągłość spoiny;2;1;0;0;za mało dowodów
+de;Ebenheit;płaskość;1;0;0;0;za mało dowodów
+en;batch number;numer partii;2;0;0;0;za mało dowodów
+en;liquid penetrant testing;badanie penetracyjne;3;0;0;0;za mało dowodów
+en;magnetic particle testing;badanie magnetyczno-proszkowe;2;0;0;0;za mało dowodów
+en;nominal dimension;wymiar nominalny;1;0;0;0;za mało dowodów
+en;ultrasonic testing;badanie ultradźwiękowe;3;0;0;0;za mało dowodów
