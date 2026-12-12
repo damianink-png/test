@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.5-Windows-x64
-  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.5
+  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.6-Windows-x64
+  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.6
 
 jobs:
   build:
@@ -144,7 +144,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-              --title 'PDFMathTranslate Next PL 2.10.2+pl.5 — Windows x64' \
-              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. W ustawieniach usługi Ollama wybierzesz Gemmę 3 4B lub 12B i pobierzesz model z poziomu przeglądarki. Użycie Gemmy wymaga uruchomionej Ollama. Nadal można korzystać z SiliconFlow Free. Profil techniczny dobiera słowniki EN–PL i DE–PL.'
+              --title 'PDFMathTranslate Next PL 2.10.2+pl.6 — Windows x64' \
+              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. W ustawieniach usługi Ollama wybierzesz Gemmę 3 4B lub 12B i pobierzesz model z poziomu przeglądarki. Użycie Gemmy wymaga uruchomionej Ollama. Nadal można korzystać z SiliconFlow Free. Poprawiono zapis części skoroszytów XLSX i rozszerzono słowniki o zwroty dotyczące spawania, powłok, obróbki i list materiałowych.'
           fi
           printf 'ZIP: https://github.com/%s/releases/download/%s/%s.zip\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$PACKAGE_NAME" >> "$GITHUB_STEP_SUMMARY"

@@ -117,6 +117,55 @@ def test_excel_preserves_formulas_styles_and_package_parts(tmp_path, suffix):
         assert len(shared.findall(".//s:b", ns)) == 2
 
 
+def test_excel_uses_default_workbook_type_and_actual_relationships(tmp_path):
+    source = tmp_path / "input.xlsx"
+    output = tmp_path / "translated.xlsx"
+    relationships = "http://schemas.openxmlformats.org/package/2006/relationships"
+    relation_type = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    with ZipFile(source, "w") as archive:
+        archive.writestr(
+            "[Content_Types].xml",
+            f'<Types xmlns="{OPC}">'
+            '<Default Extension="xml" ContentType="application/vnd.openxmlformats-'
+            'officedocument.spreadsheetml.sheet.main+xml"/>'
+            '<Override PartName="/xl/worksheets/deleted.xml" ContentType="application/'
+            'vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            "</Types>",
+        )
+        archive.writestr(
+            "_rels/.rels",
+            f'<Relationships xmlns="{relationships}"><Relationship Id="rId1" '
+            f'Type="{relation_type}/officeDocument" Target="/xl/book.xml"/></Relationships>',
+        )
+        archive.writestr(
+            "xl/_rels/book.xml.rels",
+            f'<Relationships xmlns="{relationships}"><Relationship Id="rId1" '
+            f'Type="{relation_type}/worksheet" Target="worksheets/actual.xml"/>'
+            "</Relationships>",
+        )
+        archive.writestr("xl/book.xml", f'<workbook xmlns="{XLS}"/>')
+        archive.writestr(
+            "xl/worksheets/actual.xml",
+            f'<worksheet xmlns="{XLS}"><sheetData><row r="1">'
+            '<c r="A1" t="inlineStr"><is><r><rPr><b/></rPr><t>Kehlnaht</t></r>'
+            '<r><rPr><i/></rPr><t>Prüfbericht</t></r></is></c>'
+            '<c r="B1"><f>SUM(1,2)</f><v>3</v></c>'
+            "</row></sheetData></worksheet>",
+        )
+
+    translate_document_text(source, output, _translated)
+
+    with ZipFile(output) as archive:
+        assert "xl/worksheets/deleted.xml" not in archive.namelist()
+        root = etree.fromstring(archive.read("xl/worksheets/actual.xml"))
+        bold, italic = root.findall(".//{*}r")
+        assert bold.find("{*}rPr/{*}b") is not None
+        assert bold.findtext("{*}t") == "spoina pachwinowa"
+        assert italic.find("{*}rPr/{*}i") is not None
+        assert italic.findtext("{*}t") == "protokół badania"
+        assert root.findtext(".//{*}c[@r='B1']/{*}f") == "SUM(1,2)"
+
+
 def test_word_and_powerpoint_retain_fields_and_style(tmp_path):
     docx = tmp_path / "Report.docx"
     docx_out = tmp_path / "Report.pl.docx"

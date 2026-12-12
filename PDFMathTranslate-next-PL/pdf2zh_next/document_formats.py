@@ -3,6 +3,7 @@
 import codecs
 import csv
 import io
+import posixpath
 import re
 import shutil
 from collections.abc import Callable
@@ -10,6 +11,7 @@ from collections.abc import Iterable
 from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 from zipfile import ZipFile
 
 import chardet
@@ -23,6 +25,10 @@ _XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 _DRAWINGML_PARAGRAPHS = (
     "{http://schemas.openxmlformats.org/drawingml/2006/main}p",
     "{http://purl.oclc.org/ooxml/drawingml/main}p",
+)
+_EXCEL_WORKBOOK_ROOTS = (
+    "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}workbook",
+    "{http://purl.oclc.org/ooxml/spreadsheetml/main}workbook",
 )
 _OFFICE_PARTS = {
     ".xlsx": ("spreadsheetml.worksheet+xml", "spreadsheetml.sharedStrings+xml"),
@@ -42,6 +48,7 @@ _OFFICE_MAIN = {
     ".docx": "wordprocessingml.document.main+xml",
     ".pptx": "presentationml.presentation.main+xml",
 }
+_EXCEL_PARTS = dict(zip(("worksheet", "sharedStrings"), _OFFICE_PARTS[".xlsx"]))
 
 TranslateTexts = Callable[[Iterable[str]], dict[str, str]]
 
@@ -101,28 +108,43 @@ def _same_style_runs(items, ns: str, *, run_property="rPr"):
 def _excel_strings(root):
     ns = f"{{{etree.QName(root).namespace}}}"
     if root.tag == f"{ns}sst":
-        strings = root.iterchildren(f"{ns}si")
+        for string in root.iterchildren(f"{ns}si"):
+            yield from _excel_text_groups(string)
     elif root.tag == f"{ns}worksheet":
-        strings = (
-            cell.find(f"{ns}is")
-            for cell in root.iter(f"{ns}c")
-            if cell.get("t") == "inlineStr" and cell.find(f"{ns}f") is None
-        )
         for cell in root.iter(f"{ns}c"):
-            if cell.get("t") == "str" and cell.find(f"{ns}f") is None:
-                value = cell.find(f"{ns}v")
-                if value is not None:
-                    yield TextGroup([value])
-    else:
+            if cell.get("t") in ("str", "inlineStr"):
+                yield from _excel_cell_groups(cell, ())
+
+
+def _excel_text_groups(string):
+    ns = f"{{{etree.QName(string).namespace}}}"
+    if string.find(f"{ns}rPh") is not None:
         return
-    for string in strings:
-        if string is None or string.find(f"{ns}rPh") is not None:
-            continue
-        direct = string.find(f"{ns}t")
-        if direct is not None:
-            yield TextGroup([direct])
-        else:
-            yield from _same_style_runs(string, ns)
+    direct = string.find(f"{ns}t")
+    if direct is not None:
+        yield TextGroup([direct])
+    else:
+        yield from _same_style_runs(string, ns)
+
+
+def _excel_cell_groups(cell, shared_strings):
+    ns = f"{{{etree.QName(cell).namespace}}}"
+    if cell.find(f"{ns}f") is not None:
+        return
+    kind = cell.get("t")
+    if kind == "s":
+        index = cell.findtext(f"{ns}v", "")
+        if index.isascii() and index.isdecimal() and len(index) <= 10:
+            if (index := int(index)) < len(shared_strings):
+                yield from _excel_text_groups(shared_strings[index])
+    elif kind == "inlineStr":
+        string = cell.find(f"{ns}is")
+        if string is not None:
+            yield from _excel_text_groups(string)
+    elif kind == "str":
+        value = cell.find(f"{ns}v")
+        if value is not None:
+            yield TextGroup([value])
 
 
 def _word_paragraphs(root):
@@ -185,6 +207,85 @@ def _slide_paragraphs(root):
         )
 
 
+def _package_content_types(archive):
+    try:
+        root = _xml(archive.read("[Content_Types].xml"))
+    except KeyError as error:
+        raise ValueError("Missing Office package content types") from error
+    overrides = {}
+    defaults = {}
+    for entry in root:
+        if not isinstance(entry.tag, str):
+            continue
+        kind = etree.QName(entry).localname
+        mime_type = entry.get("ContentType", "")
+        if kind == "Override":
+            overrides[unquote(entry.get("PartName", "")).lstrip("/")] = mime_type
+        elif kind == "Default":
+            defaults[entry.get("Extension", "").lower()] = mime_type
+    return overrides, defaults
+
+
+def _package_relationships(archive, part=""):
+    directory, filename = posixpath.split(part)
+    relationships = posixpath.join(directory, "_rels", f"{filename}.rels")
+    if relationships not in archive.namelist():
+        return {}
+    links = {}
+    for entry in _xml(archive.read(relationships)):
+        if not isinstance(entry.tag, str) or entry.get("TargetMode") == "External":
+            continue
+        target = unquote(entry.get("Target", ""))
+        if not target:
+            continue
+        path = posixpath.normpath(posixpath.join(directory, target)).lstrip("/")
+        links[entry.get("Id")] = (entry.get("Type", "").rsplit("/", 1)[-1], path)
+    return links
+
+
+def _excel_workbook(archive, extension, overrides, defaults):
+    files = set(archive.namelist())
+    workbook = next(
+        (part for kind, part in _package_relationships(archive).values()
+         if kind == "officeDocument"),
+        None,
+    )
+    if workbook is None:
+        workbook = next(
+            (part for part, kind in overrides.items()
+             if part in files and kind.endswith(_OFFICE_MAIN[extension])),
+            None,
+        )
+    if workbook is None or workbook not in files:
+        raise ValueError(f"Missing workbook part for {extension}")
+    kind = overrides.get(workbook)
+    if kind is None:
+        suffix = posixpath.splitext(workbook)[1][1:].lower()
+        kind = defaults.get(suffix, "")
+        if _xml(archive.read(workbook)).tag not in _EXCEL_WORKBOOK_ROOTS:
+            raise ValueError(f"File contents do not match {extension}")
+    if extension == ".xlsx" and kind.endswith(_OFFICE_MAIN[".xlsm"]):
+        raise ValueError("Macro-enabled workbook must use the .xlsm extension")
+    if not kind.endswith(_OFFICE_MAIN[extension]):
+        raise ValueError(f"File contents do not match {extension}")
+    return workbook, _package_relationships(archive, workbook)
+
+
+def _excel_archive_parts(archive, extension, overrides, defaults):
+    _, relationships = _excel_workbook(archive, extension, overrides, defaults)
+    names = set(archive.namelist())
+    parts = {
+        part: kind for part, kind in overrides.items()
+        if part in names and kind.endswith(_OFFICE_PARTS[extension])
+    }
+    for kind, part in relationships.values():
+        if kind in _EXCEL_PARTS:
+            if part not in names:
+                raise ValueError(f"Missing referenced workbook part: {part}")
+            parts[part] = _EXCEL_PARTS[kind]
+    return parts
+
+
 def _translate_archive(
     source: Path, destination: Path, translate: TranslateTexts
 ) -> None:
@@ -192,24 +293,19 @@ def _translate_archive(
     with ZipFile(source) as incoming:
         if any(name.startswith("_xmlsignatures/") for name in incoming.namelist()):
             raise ValueError("Digitally signed Office documents need an unsigned copy")
-        try:
-            content_types = _xml(incoming.read("[Content_Types].xml"))
-        except KeyError as error:
-            raise ValueError("Missing Office package content types") from error
-
-        overrides = {
-            entry.get("PartName", "").lstrip("/"): entry.get("ContentType", "")
-            for entry in content_types
-            if isinstance(entry.tag, str) and etree.QName(entry).localname == "Override"
-        }
-        if not any(
-            value.endswith(_OFFICE_MAIN[extension]) for value in overrides.values()
-        ):
-            raise ValueError(f"File contents do not match {extension}")
+        overrides, defaults = _package_content_types(incoming)
+        if extension in (".xlsx", ".xlsm"):
+            parts = _excel_archive_parts(incoming, extension, overrides, defaults)
+        else:
+            if not any(
+                value.endswith(_OFFICE_MAIN[extension]) for value in overrides.values()
+            ):
+                raise ValueError(f"File contents do not match {extension}")
+            parts = overrides
 
         groups_by_part = {}
         roots = {}
-        for part, kind in overrides.items():
+        for part, kind in parts.items():
             if not kind.endswith(_OFFICE_PARTS[extension]):
                 continue
             root = _xml(incoming.read(part))

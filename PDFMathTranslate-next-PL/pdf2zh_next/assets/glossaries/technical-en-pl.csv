@@ -7452,3 +7452,136 @@ zinc-rich paint,farba bogata w cynk,pl
 zinc-rich primer,farba gruntująca bogata w cynk,pl
 zirconia aluminosilicate refractory ceramic fibre,cyrkoniowe glinokrzemianowe ogniotrwałe włókna ceramiczne,pl
 zwitterionic compound,jon dwubiegunowy,pl
+base metal in the weld zone,materiał rodzimy w strefie spawania,pl
+weld metal and base metal,metal spoiny i materiał rodzimy,pl
+base metal surface,powierzchnia materiału rodzimego,pl
+parent material thickness,grubość materiału rodzimego,pl
+base metal identification,identyfikacja materiału rodzimego,pl
+base metal condition,stan materiału rodzimego,pl
+weld filler metal,spoiwo spawalnicze,pl
+filler metal classification,klasyfikacja spoiwa spawalniczego,pl
+brazing filler metal,spoiwo do lutowania twardego,pl
+heat input per pass,energia wprowadzona do złącza na jeden ścieg,pl
+welding heat input,energia wprowadzona do złącza podczas spawania,pl
+minimum interpass temperature,minimalna temperatura międzyściegowa,pl
+maximum interpass temperature,maksymalna temperatura międzyściegowa,pl
+weld toe transition,przejście od lica spoiny do materiału rodzimego,pl
+weld toe grinding,szlifowanie brzegu spoiny,pl
+weld root opening,szczelina w grani spoiny,pl
+weld root face,próg w grani spoiny,pl
+weld root penetration,przetop w grani spoiny,pl
+full penetration butt weld,spoina czołowa z pełnym przetopem,pl
+partial penetration butt weld,spoina czołowa z niepełnym przetopem,pl
+single-sided fillet weld,jednostronna spoina pachwinowa,pl
+double-sided fillet weld,dwustronna spoina pachwinowa,pl
+specified weld throat,wymagana grubość spoiny pachwinowej,pl
+intermittent fillet weld,przerywana spoina pachwinowa,pl
+weld stop and restart,przerwanie i ponowne rozpoczęcie spawania,pl
+remove the temporary attachments,usunąć tymczasowe elementy przyspawane,pl
+repair weld procedure,procedura spawania naprawczego,pl
+weld repair record,protokół naprawy spoiny,pl
+welding procedure specification number,numer instrukcji technologicznej spawania,pl
+welding sequence plan,plan kolejności spawania,pl
+distortion control during welding,kontrola odkształceń podczas spawania,pl
+post-weld heat treatment cycle,cykl obróbki cieplnej po spawaniu,pl
+coating system specification,specyfikacja systemu powłokowego,pl
+zinc-oxide primer,grunt na bazie tlenku cynku,pl
+primer coat thickness,grubość suchej warstwy gruntującej,pl
+primer adhesion,przyczepność powłoki gruntującej,pl
+primer application,nakładanie powłoki gruntującej,pl
+apply the primer,nałożyć powłokę gruntującą,pl
+application of primer,nakładanie powłoki gruntującej,pl
+minimum recoat interval,minimalny czas do nałożenia kolejnej warstwy,pl
+maximum recoat interval,maksymalny czas do nałożenia kolejnej warstwy,pl
+intermediate coating layer,warstwa pośrednia,pl
+topcoat,powłoka nawierzchniowa,pl
+topcoat application,nakładanie powłoki nawierzchniowej,pl
+minimum dry film thickness,minimalna grubość suchej powłoki,pl
+maximum dry film thickness,maksymalna grubość suchej powłoki,pl
+wet film thickness measurement,pomiar grubości mokrej powłoki,pl
+dry film thickness measurement,pomiar grubości suchej powłoki,pl
+stripe coating on edges,dodatkowa warstwa powłoki na krawędziach,pl
+surface preparation grade,stopień przygotowania powierzchni,pl
+surface cleanliness after blasting,czystość powierzchni po obróbce strumieniowo-ściernej,pl
+abrasive blast-cleaned steel,stal oczyszczona strumieniowo-ściernie,pl
+non-metallic blasting abrasive,ścierniwo niemetalowe,pl
+surface profile depth,głębokość profilu powierzchni po obróbce strumieniowo-ściernej,pl
+soluble salt measurement,pomiar zawartości soli rozpuszczalnych,pl
+dew point difference,różnica między temperaturą podłoża a punktem rosy,pl
+substrate temperature,temperatura podłoża,pl
+relative humidity limit,graniczna wilgotność względna,pl
+coating cure time,czas utwardzania powłoki,pl
+coating repair procedure,procedura naprawy powłoki,pl
+coating adhesion,przyczepność powłoki,pl
+cross-cut adhesion test,badanie przyczepności metodą siatki nacięć,pl
+hot-dip galvanized surface,powierzchnia ocynkowana ogniowo,pl
+vent and drain holes,otwory odpowietrzające i odpływowe,pl
+structural steelwork fabrication,wykonanie stalowych konstrukcji nośnych,pl
+steelwork execution class,klasa wykonania stalowych konstrukcji nośnych,pl
+steel beam web,środnik belki stalowej,pl
+beam web thickness,grubość środnika belki,pl
+web thickness,grubość środnika,pl
+web stiffener,żebro usztywniające środnik,pl
+web plate,blacha środnika,pl
+web opening,otwór w środniku,pl
+web-to-flange weld,spoina łącząca środnik z pasem,pl
+open web steel joists,stalowe belki kratowe,pl
+solid web beam,belka pełnościenna,pl
+steel base plate,stalowa blacha podstawy,pl
+diagonal bracing,stężenie ukośne,pl
+permanent bracing,stężenie stałe,pl
+centre of gravity of the load,środek ciężkości ładunku,pl
+center of gravity of the load,środek ciężkości ładunku,pl
+centre of gravity of the component,środek ciężkości elementu,pl
+center of gravity position,położenie środka ciężkości,pl
+position of the centre of gravity,położenie środka ciężkości,pl
+lifting lug position,położenie ucha transportowego,pl
+lifting point marking,oznakowanie punktów podwieszenia,pl
+bolt hole pattern,rozmieszczenie otworów pod śruby,pl
+preloaded bolted connection,sprężone połączenie śrubowe,pl
+tightening torque sequence,kolejność dokręcania śrub,pl
+faying surface conditions,stan powierzchni styku,pl
+shim pack,pakiet blach podkładkowych,pl
+machining datum reference,odniesienie do bazy obróbkowej,pl
+finish machining allowance,naddatek na obróbkę wykańczającą,pl
+rough machining allowance,naddatek na obróbkę zgrubną,pl
+machined surface flatness,płaskość powierzchni obrobionej,pl
+surface roughness requirement,wymaganie dotyczące chropowatości powierzchni,pl
+thread engagement length,długość zazębienia gwintu,pl
+reamed through hole,otwór przelotowy obrobiony rozwiertakiem,pl
+counterbore diameter,średnica pogłębienia walcowego,pl
+countersink angle,kąt pogłębienia stożkowego,pl
+remove burrs and sharp edges,usunąć zadziory i ostre krawędzie,pl
+chamfer all cut edges,sfazować wszystkie krawędzie po cięciu,pl
+limit of permissible runout,graniczna wartość dopuszczalnego bicia promieniowego,pl
+total radial runout,całkowite bicie promieniowe,pl
+dimensional inspection report,protokół kontroli wymiarowej,pl
+scope of weld inspection,zakres badań spoin,pl
+scope of ultrasonic testing,zakres badań ultradźwiękowych,pl
+specified inspection scope,określony zakres badań,pl
+visual examination of welds,badanie wizualne spoin,pl
+magnetic particle examination of welds,badanie magnetyczno-proszkowe spoin,pl
+penetrant examination of welds,badanie penetracyjne spoin,pl
+acceptance criteria for welds,kryteria akceptacji spoin,pl
+acceptance level for radiographic testing,poziom akceptacji w badaniach radiograficznych,pl
+traceability of materials,identyfikowalność materiałów,pl
+heat number traceability,identyfikowalność według numeru wytopu,pl
+material identification marking,oznakowanie identyfikacyjne materiału,pl
+material inspection certificate 3.1,świadectwo odbioru 3.1,pl
+bill of materials item,pozycja wykazu części,pl
+bill of materials revision,rewizja wykazu części,pl
+welded assembly bill of materials,wykaz części zespołu spawanego,pl
+quantity per assembly,liczba sztuk na zespół,pl
+quantity per set,liczba sztuk na komplet,pl
+material grade designation,oznaczenie gatunku materiału,pl
+cut length tolerance,tolerancja długości po cięciu,pl
+raw material dimensions,wymiary materiału wyjściowego,pl
+part drawing number,numer rysunku części,pl
+assembly drawing number,numer rysunku zespołu,pl
+drawing revision index,indeks rewizji rysunku,pl
+part marking position,miejsce oznakowania części,pl
+material substitution approval,zatwierdzenie zamiany materiału,pl
+first article inspection report,raport z kontroli pierwszej sztuki,pl
+fusion with the base metal,wtopienie w materiał rodzimy,pl
+weld metal that replaces base metal,metal spoiny zastępujący materiał rodzimy,pl
+exposure of the base metal,odsłonięcie materiału rodzimego,pl
