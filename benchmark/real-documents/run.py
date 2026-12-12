@@ -18,6 +18,8 @@ import pymupdf as fitz
 import openpyxl
 import requests
 import xlrd
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from langdetect import DetectorFactory, LangDetectException, detect_langs
 
 
@@ -95,6 +97,8 @@ def download(client, row, path):
                 stream.write(block)
                 digest.update(block)
         content_sha=digest.hexdigest()
+    if row.get('content_sha256') and content_sha != row['content_sha256']:
+        raise ValueError('LFS object checksum differs from pinned repository source')
     if row.get('git_blob'):
         identity=hashlib.sha1(f'blob {total}\0'.encode()+path.read_bytes()).hexdigest()
         if identity!=row['git_blob']:
@@ -141,7 +145,7 @@ def limit_excerpt(text):
     return heading[:boundary] if boundary>=120 else heading
 
 
-def extract(path, kind):
+def extract(path, kind, difference_indexes=None, language='auto'):
     choices=[]
     meta={}
     if kind=='pdf':
@@ -190,6 +194,25 @@ def extract(path, kind):
                             choices.append((candidate,f'{sheet.name}!R{y+1}C{x+1}'))
         finally:
             book.release_resources()
+    elif kind in {'docx', 'pptx'}:
+        with ZipFile(path) as book:
+            if sum(member.file_size for member in book.infolist()) > XML_LIMIT:
+                raise ValueError('Uncompressed Office file exceeds 128 MiB')
+            if kind == 'docx':
+                part_names = [name for name in book.namelist()
+                              if re.fullmatch(r'word/(document|header\d+|footer\d+)\.xml', name)]
+                groups = formats._word_paragraphs
+            else:
+                part_names = [name for name in book.namelist()
+                              if re.fullmatch(r'ppt/slides/slide\d+\.xml', name)]
+                groups = formats._slide_paragraphs
+            if not part_names or '[Content_Types].xml' not in book.namelist():
+                raise ValueError('Missing Office document parts')
+            for name in sorted(part_names)[:25]:
+                root = formats._xml(book.read(name))
+                for index, group in enumerate(groups(root), 1):
+                    if candidate := readable(group.text):
+                        choices.append((candidate, f'{name} #{index}'))
     else:
         contents=path.read_bytes()
         if b'\x00' in contents[:200] and not contents.startswith((b'\xff\xfe',b'\xfe\xff')):
@@ -215,8 +238,18 @@ def extract(path, kind):
                     choices.append((candidate,f'L{i}'))
     if not choices:
         return '',None,meta
-    candidate,location=max(choices,key=lambda item:excerpt_score(item[0]))
-    return limit_excerpt(candidate),location,meta
+    ranked = sorted(choices, key=lambda item: excerpt_score(item[0]), reverse=True)
+    if difference_indexes:
+        possible = [difference_indexes[language]] if language in difference_indexes else difference_indexes.values()
+
+        def compare(item):
+            sample = limit_excerpt(item[0])
+            return (any(matching(sample, index) for index in possible), excerpt_score(item[0]))
+
+        candidate, location = max(ranked[:35], key=compare)
+    else:
+        candidate, location = ranked[0]
+    return limit_excerpt(candidate), location, meta
 
 
 def language_hint(sample, hint):
@@ -239,13 +272,14 @@ def llm(client, text, language, hints):
     prompt=(vocabulary+f'Translate the following {name} text into Polish. Preserve part numbers, standards, '
             f'dimensions, numbers and units. Output only the translation.\n\n{text}')
     body={'messages':[{'role':'user','content':prompt}], 'temperature':0.7,'top_p':0.6,'top_k':20,
-          'repeat_penalty':1.05,'seed':42,'max_tokens':180}
+          'repeat_penalty':1.05,'seed':42,'max_tokens':400}
     response=client.post('http://127.0.0.1:11436/v1/chat/completions',json=body,timeout=(5,135))
     response.raise_for_status()
-    result=response.json()['choices'][0]['message']['content'].strip()
+    choice = response.json()['choices'][0]
+    result=choice['message']['content'].strip()
     if not result:
         raise ValueError('Model returned an empty translation')
-    return result
+    return result, choice.get('finish_reason') == 'length'
 
 
 def preserved(source,target):
@@ -253,8 +287,21 @@ def preserved(source,target):
     codes={normalize(code) for code in CODES.findall(source)}
     expected=Counter(re.findall(r'\d+(?:[.,]\d+)?',source.replace(',','.')))
     actual=Counter(re.findall(r'\d+(?:[.,]\d+)?',target.replace(',','.')))
+    units = re.compile(
+        r'(?<![\w.,])(\d+(?:[.,]\d+)?)\s*(mm|cm|m|µm|μm|kg|g|mpa|kpa|pa|kn|n|bar|psi|°\s*[cf]|%)'
+        r'(?![\w²³])', re.I,
+    )
+    def number_units(text):
+        return Counter(
+            (number.replace(',', '.'), unit.casefold().replace('μ', 'µ').replace(' ', ''))
+            for number, unit in units.findall(text)
+        )
+    source_units, result_units = number_units(source), number_units(target)
     return {'standard_codes_kept':sum(code in normalize(target) for code in codes),'standard_codes':len(codes),
-            'numeric_tokens_kept':sum((expected&actual).values()),'numeric_tokens':sum(expected.values())}
+            'numeric_tokens_kept':sum((expected&actual).values()),'numeric_tokens':sum(expected.values()),
+            'numeric_tokens_added':sum((actual - expected).values()),
+            'values_with_units':sum(source_units.values()),
+            'values_with_units_kept':sum((source_units & result_units).values())}
 
 
 def shard_rows(manifest,shard,count):
@@ -279,9 +326,19 @@ def main():
     if args.limit:
         docs=docs[:args.limit]
     baseline,expanded=glossary_indexes()
+    differences = {
+        language: {
+            word: [pair for pair in pairs if pair not in baseline[language].get(word, [])]
+            for word, pairs in groups.items()
+        }
+        for language, groups in expanded.items()
+    }
     args.out.parent.mkdir(parents=True,exist_ok=True)
     counts=Counter()
     with requests.Session() as client, args.out.open('w',encoding='utf-8') as output:
+        retry = Retry(total=1, connect=1, status=1, allowed_methods={'GET'},
+                      status_forcelist=(429, 502, 503, 504), respect_retry_after_header=False)
+        client.mount('https://', HTTPAdapter(max_retries=retry))
         for n,row in enumerate(docs,1):
             outcome={k:row[k] for k in ('id','family','source','format','url','detail')}
             phase='download'
@@ -293,7 +350,9 @@ def main():
                     else:
                         outcome['bytes'],outcome['sha256']=download(client,row,path)
                     phase='read'
-                    sample,location,meta=extract(path,row['format'])
+                    is_industry = not row['family'].endswith('-fixture')
+                    indexes = differences if is_industry else None
+                    sample,location,meta=extract(path,row['format'],indexes,row['lang'])
                     outcome.update(meta)
                     outcome['location']=location
                     if not sample:
@@ -305,22 +364,30 @@ def main():
                         outcome['language']=language
                         outcome['sample_sha256']=hashlib.sha256(sample.encode()).hexdigest()
                         old_hints=matching(sample,baseline[language])
-                        old=llm(client,sample,language,old_hints)
+                        old, old_truncated = llm(client,sample,language,old_hints)
                         outcome['before']=preserved(sample,old)
-                        after_hints=matching(sample,expanded[language]) if row['family'] not in ('spreadsheet-fixture','pdf-fixture') else old_hints
-                        result=llm(client,sample,language,after_hints) if after_hints!=old_hints else old
+                        outcome['base_truncated'] = old_truncated
+                        after_hints=matching(sample,expanded[language]) if is_industry else old_hints
+                        result=old
                         if after_hints!=old_hints:
+                            result, expanded_truncated = llm(client,sample,language,after_hints)
+                            outcome['expanded_truncated'] = expanded_truncated
                             difference=[(s,t) for s,t in after_hints if (s,t) not in old_hints]
                             outcome['after']=preserved(sample,result)
                             outcome['term_checks']=[{'source':s,'target':t,'old':term_runner.term_present(old,[t]),
                                                      'new':term_runner.term_present(result,[t])} for s,t in difference]
                         outcome['status']='translated-sample'
-                        if row['format'] in {'xlsx','xlsm'} and old!=sample:
+                        if row['format'] in {'xlsx','xlsm'} and result != sample:
                             phase='xlsx-roundtrip'
                             output_path=Path(name)/f'edited.{row["format"]}'
                             formats.translate_document_text(path,output_path,lambda values:{sample:result})
-                            outcome['excel_formula_signature_equal']=excel_signature(path)==excel_signature(output_path)
-                            outcome['excel_sample_rewritten']=path.read_bytes()!=output_path.read_bytes()
+                            outcome['excel_formula_signature_equal'] = excel_signature(path) == excel_signature(output_path)
+                            sheet, _, coordinate = location.rpartition('!')
+                            workbook = openpyxl.load_workbook(output_path, read_only=True, keep_links=False)
+                            try:
+                                outcome['excel_sample_rewritten'] = workbook[sheet][coordinate].value == result
+                            finally:
+                                workbook.close()
             except Exception as error:
                 outcome['status']=phase+'-error'
                 message=str(error).splitlines()[0] if str(error).splitlines() else ''

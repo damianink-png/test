@@ -1,0 +1,101 @@
+name: Expanded technical document and spreadsheet audit with Hy-MT3
+
+on:
+  push:
+    branches: [pdfmathtranslate-real-docs-expanded]
+    paths:
+      - .github/workflows/pdfmathtranslate-real-docs-expanded.yml
+      - benchmark/real-documents/**
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            benchmark/real-documents
+            benchmark/hy-large
+            benchmark/hy-glossary
+            PDFMathTranslate-next-PL/pdf2zh_next
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install document readers
+        run: python -m pip install --disable-pip-version-check pymupdf openpyxl xlrd langdetect chardet lxml requests
+      - name: Read and translate samples with Hy-MT3 7B
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          llama_build=b13171
+          archive="$RUNNER_TEMP/llama.tar.gz"
+          weights="$RUNNER_TEMP/Hy-MT3-7B-Q4_K_M.gguf"
+          curl --retry 2 -fsSL --max-time 120 \
+            "https://github.com/ggml-org/llama.cpp/releases/download/$llama_build/llama-$llama_build-bin-ubuntu-x64.tar.gz" -o "$archive"
+          printf '%s  %s\n' 9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          curl --retry 2 -fsSL --max-time 580 \
+            'https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf' -o "$weights"
+          printf '%s  %s\n' e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9 "$weights" | sha256sum --check
+          "$RUNNER_TEMP/llama-$llama_build/llama-server" -m "$weights" --host 127.0.0.1 --port 11436 -c 2048 -t 4 -tb 4 -ngl 0 -np 1 > "$RUNNER_TEMP/model.log" 2>&1 &
+          model_pid=$!
+          trap 'kill "$model_pid" || true; tail -20 "$RUNNER_TEMP/model.log"' EXIT
+          for i in {1..75}; do
+            if curl -fsS http://127.0.0.1:11436/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11436/health
+          python benchmark/real-documents/run.py --shard "$SHARD" --shards 36 \
+            --manifest benchmark/real-documents/manifest-expanded.jsonl --out "results/shard-$SHARD.jsonl"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: expanded-documents-shard-${{ matrix.shard }}
+          path: results/shard-${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
+  report:
+    needs: benchmark
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: pdfmathtranslate-real-docs-expanded
+          sparse-checkout: benchmark/real-documents
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: expanded-documents-shard-*
+          path: downloaded-results
+          merge-multiple: true
+      - name: Aggregate results and glossary candidates
+        run: |
+          python benchmark/real-documents/summarize.py --results downloaded-results \
+            --manifest benchmark/real-documents/manifest-expanded.jsonl --report benchmark/real-documents/report-expanded
+          cat benchmark/real-documents/report-expanded/Raport.md >> "$GITHUB_STEP_SUMMARY"
+          git add benchmark/real-documents/report-expanded
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save the expanded technical document audit'
+            git push origin HEAD:refs/heads/pdfmathtranslate-real-docs-expanded
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: expanded-documents-audit-report
+          path: benchmark/real-documents/report-expanded
+          if-no-files-found: warn
+          retention-days: 14

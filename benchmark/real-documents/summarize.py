@@ -14,15 +14,26 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--results',type=Path,required=True)
     p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
     args=p.parse_args()
-    manifest={row['id']:row for line in (ROOT/'manifest.jsonl').read_text(encoding='utf-8').splitlines()
+    manifest={row['id']:row for line in args.manifest.read_text(encoding='utf-8').splitlines()
               for row in [json.loads(line)]}
     received={}
     status=Counter()
     formats=defaultdict(Counter)
     families=defaultdict(Counter)
-    terms=defaultdict(lambda:{'documents':set(),'supported':set(),'regressed':set()})
+    terms=defaultdict(lambda:{'documents':set(),'supported':set(),'regressed':set(),'numeric_regression':set()})
     total=Counter()
+    by_language = defaultdict(Counter)
+
+    def count_translation(counter, prefix, values, truncated):
+        for key, value in values.items():
+            counter[prefix + key] += value
+        counter[prefix + 'fragments'] += 1
+        counter[prefix + 'truncated'] += truncated
+        counter[prefix + 'fragments_with_numeric_changes'] += (
+            values['numeric_tokens_kept'] != values['numeric_tokens'] or values.get('numeric_tokens_added', 0) > 0
+        )
     for path in sorted(args.results.rglob('*.jsonl')):
         for line in path.read_text(encoding='utf-8').splitlines():
             record=json.loads(line)
@@ -37,14 +48,23 @@ def main():
                 total['excel_roundtrip']+=1
                 total['excel_formula_signature_equal']+=record['excel_formula_signature_equal']
                 total['excel_text_rewritten']+=record.get('excel_sample_rewritten',False)
+            if record.get('excel_formula_signature_equal') is not None:
+                if record['formula_count'] > 0:
+                    total['saved_workbooks_with_formulas'] += 1
+                    total['formulas_inspected'] += record['formula_count']
             if 'before' in record:
-                total['translations']+=1
-                total['base_numbers']+=record['before']['numeric_tokens']
-                total['base_numbers_kept']+=record['before']['numeric_tokens_kept']
-                total['base_standard_codes']+=record['before']['standard_codes']
-                total['base_standard_codes_kept']+=record['before']['standard_codes_kept']
+                total['translations'] += 1
+                language_checks = by_language[record['language']]
+                for counter in (total, language_checks):
+                    count_translation(counter, 'base_', record['before'], record.get('base_truncated', False))
             if 'after' in record:
-                total['parallel_glossary_comparisons']+=1
+                total['parallel_glossary_comparisons'] += 1
+                for counter in (total, language_checks):
+                    count_translation(counter, 'paired_base_', record['before'], record.get('base_truncated', False))
+                    count_translation(counter, 'paired_expanded_', record['after'], record.get('expanded_truncated', False))
+                if record.get('base_truncated') or record.get('expanded_truncated'):
+                    total['truncated_pairs_removed_from_glossary_review'] += 1
+                    continue
             for term in record.get('term_checks',[]):
                 group=terms[record['language'],term['source'],term['target']]
                 group['documents'].add(record.get('sha256') or record['id'])
@@ -52,34 +72,46 @@ def main():
                     group['supported'].add(record.get('sha256') or record['id'])
                 if term['old'] and not term['new']:
                     group['regressed'].add(record.get('sha256') or record['id'])
+                if term['new'] and not term['old'] and 'after' in record:
+                    if any(record['after'].get(key, 0) < record['before'].get(key, 0)
+                           for key in ('numeric_tokens_kept', 'values_with_units_kept', 'standard_codes_kept')):
+                        group['numeric_regression'].add(record.get('sha256') or record['id'])
     summary={'scheduled':len(manifest),'reported':len(received),'missing':len(manifest)-len(received),
-             'status':dict(status),'formats':formats,'families':families,'checks':dict(total)}
+             'status':dict(status),'formats':formats,'families':families,'checks':dict(total),'translation_by_language':by_language}
     args.report.mkdir(parents=True,exist_ok=True)
     (args.report/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (args.report/'document-status.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream,delimiter=';')
         writer.writerow(['ID','URL','Źródło','Kategoria','Format','Stan','Język próbki','Strona/komórka','SHA256',
-                         'Strony PDF','Liczba formuł','Formuły zachowane po zapisie','Błąd'])
+                         'Strony PDF','Liczba formuł','Formuły zachowane po zapisie','Błąd','Tekst sprawdzony po zapisie'])
         for id_,row in manifest.items():
             result=received.get(id_,{})
             writer.writerow([id_,row['url'],row['source'],row['family'],row['format'],result.get('status','brak wyniku'),
                              result.get('language',''),result.get('location',''),result.get('sha256',''),result.get('pages',''),
-                             result.get('formula_count',''),result.get('excel_formula_signature_equal',''),result.get('error','')])
+                             result.get('formula_count',''),result.get('excel_formula_signature_equal',''),result.get('error',''),
+                             result.get('excel_sample_rewritten','')])
     with (args.report/'glossary-review.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream,delimiter=';')
-        writer.writerow(['Język','Termin','Sugerowany odpowiednik','Różne dokumenty','Trafienia po zmianie','Regresje','Status'])
+        writer.writerow(['Język','Termin','Sugerowany odpowiednik','Różne dokumenty','Trafienia po zmianie','Regresje terminu','Regresje liczb lub jednostek','Status'])
         for (language,source,target),group in sorted(terms.items(),key=lambda x:(-len(x[1]['supported']),x[0])):
             evidence=len(group['supported'])
             worse=len(group['regressed'])
-            writer.writerow([language,source,target,len(group['documents']),evidence,worse,
-                             'do weryfikacji' if evidence>=2 and not worse else 'za mało dowodów'])
+            numerical = len(group['numeric_regression'])
+            state = 'do weryfikacji' if evidence >= 2 and not worse else 'za mało dowodów'
+            if numerical:
+                state = 'wymaga sprawdzenia liczb w kontekście'
+            writer.writerow([language, source, target, len(group['documents']), evidence, worse, numerical, state])
     lines=['# Test publicznego korpusu dokumentów','',f'Zaplanowano {len(manifest)} plików. Zapisano {len(received)} wyników.',
            '', '| Status | Liczba |','| --- | ---: |']
     lines.extend(f'| {key} | {value} |' for key,value in sorted(status.items()))
     if len(received)!=len(manifest):
         lines.append(f'| Brak rekordu | {len(manifest)-len(received)} |')
     lines.extend(['','Test mierzy odczyt, przekład wybranych fragmentów i techniczne kontrole.',
-                  'Plik `glossary-review.csv` zawiera propozycje do sprawdzenia na podstawie powtarzalnych wyników.'])
+                  'Plik `glossary-review.csv` zawiera propozycje do sprawdzenia na podstawie powtarzalnych wyników.',
+                  '', '| Język | Przetłumaczone fragmenty | Porównania słowników |',
+                  '| --- | ---: | ---: |'])
+    lines.extend(f"| {key} | {value['base_fragments']} | {value['paired_expanded_fragments']} |"
+                 for key, value in sorted(by_language.items()))
     (args.report/'Raport.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print('\n'.join(lines))
 
