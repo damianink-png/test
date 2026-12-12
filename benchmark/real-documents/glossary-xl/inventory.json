@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "source_zip": "Slownik-techniczny-EN-DE-PL-rozszerzony.zip",
+    "dictionaries": {
+      "EN": {
+        "rows": 584,
+        "sha256": "6388da77f2df2f9d5aa79b45ffa4e83973e65f93c1a6c2f476f940288ee30dd8"
+      },
+      "DE": {
+        "rows": 603,
+        "sha256": "b86db8b0d672c30ba5459cf1ae46019a5331666d834d9c4d54fd19e2a376b99e"
+      }
+    }
+  },
+  "xl": {
+    "source_zip": "Slownik-techniczny-XL-EN-DE-PL.zip",
+    "dictionaries": {
+      "EN": {
+        "rows": 8158,
+        "sha256": "29f70c685b2a9f86089f28cd060e67678bc53764b8214d4ea498a5a8066354fc"
+      },
+      "DE": {
+        "rows": 6002,
+        "sha256": "b9bcd1caae4962391943c164584848e31cb416323629dcc307b1b9e6c48b58bf"
+      }
+    }
+  }
+}

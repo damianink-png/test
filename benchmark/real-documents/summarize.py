@@ -25,6 +25,7 @@ def main():
     terms=defaultdict(lambda:{'documents':set(),'supported':set(),'regressed':set(),'numeric_regression':set()})
     total=Counter()
     by_language = defaultdict(Counter)
+    glossary_hits = defaultdict(lambda: defaultdict(Counter))
 
     def count_translation(counter, prefix, values, truncated):
         for key, value in values.items():
@@ -68,7 +69,20 @@ def main():
                 if record.get('base_truncated') or record.get('expanded_truncated'):
                     total['truncated_pairs_removed_from_glossary_review'] += 1
                     continue
+                before, after = record['before'], record['after']
+                for metric in ('numeric_tokens_kept', 'values_with_units_kept', 'standard_codes_kept'):
+                    if before.get(metric, 0) != after.get(metric, 0):
+                        change = 'improved' if after.get(metric, 0) > before.get(metric, 0) else 'regressed'
+                        total[f'paired_{metric}_{change}'] += 1
             for term in record.get('term_checks',[]):
+                group_name = term.get('kind', 'added')
+                for language in ('all', record['language']):
+                    outcomes = glossary_hits[language][group_name]
+                    outcomes['checks'] += 1
+                    outcomes['before'] += term['old']
+                    outcomes['after'] += term['new']
+                    outcomes['gains'] += term['new'] and not term['old']
+                    outcomes['losses'] += term['old'] and not term['new']
                 group=terms[record['language'],term['source'],term['target']]
                 group['documents'].add(record.get('sha256') or record['id'])
                 if term['new'] and not term['old']:
@@ -80,7 +94,8 @@ def main():
                            for key in ('numeric_tokens_kept', 'values_with_units_kept', 'standard_codes_kept')):
                         group['numeric_regression'].add(record.get('sha256') or record['id'])
     summary={'scheduled':len(manifest),'reported':len(received),'missing':len(manifest)-len(received),
-             'status':dict(status),'formats':formats,'families':families,'checks':dict(total),'translation_by_language':by_language}
+             'status':dict(status),'formats':formats,'families':families,'checks':dict(total),
+             'translation_by_language':by_language,'paired_term_hits':glossary_hits}
     args.report.mkdir(parents=True,exist_ok=True)
     (args.report/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (args.report/'document-status.csv').open('w',encoding='utf-8-sig',newline='') as stream:
@@ -115,6 +130,18 @@ def main():
                   '| --- | ---: | ---: |'])
     lines.extend(f"| {key} | {value['base_fragments']} | {value['paired_expanded_fragments']} |"
                  for key, value in sorted(by_language.items()))
+    if glossary_hits:
+        lines.extend(['', '| Język | Hasła | Liczba ocen | Trafienia przed | Trafienia po | Poprawy | Pogorszenia |',
+                      '| --- | --- | ---: | ---: | ---: | ---: | ---: |'])
+        labels = {'added': 'dodane', 'existing': 'obecne wcześniej'}
+        for language, counters in sorted(glossary_hits.items()):
+            if language == 'all':
+                continue
+            for kind, counts in sorted(counters.items()):
+                lines.append(
+                    f"| {language} | {labels.get(kind, kind)} | {counts['checks']} | "
+                    f"{counts['before']} | {counts['after']} | {counts['gains']} | {counts['losses']} |"
+                )
     (args.report/'Raport.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print('\n'.join(lines))
 

@@ -46,7 +46,37 @@ def table(path,delimiter=','):
         return list(csv.DictReader(stream,delimiter=delimiter))
 
 
-def glossary_indexes(reviewed=False):
+def glossary_groups(entries):
+    groups = defaultdict(list)
+    for source, target in entries.values():
+        words = re.findall(r'\w+', source.casefold())
+        if words:
+            groups[words[0]].append((source, target))
+    return groups
+
+
+def comparison_indexes(directory):
+    def pairs(path):
+        return {
+            ' '.join(row['source'].lower().split()): (row['source'], row['target'])
+            for row in table(path)
+        }
+
+    baseline, expanded = {}, {}
+    for language in ('en', 'de'):
+        bundled = pairs(REPO / f'PDFMathTranslate-next-PL/pdf2zh_next/assets/glossaries/technical-{language}-pl.csv')
+        previous = pairs(directory / 'baseline' / f'Zwroty-{language.upper()}-PL.csv')
+        xl = pairs(directory / 'xl' / f'Zwroty-{language.upper()}-PL.csv')
+        if not previous or not previous.items() <= xl.items() or not xl.keys() - previous.keys():
+            raise ValueError(f'The XL glossary must preserve and extend the previous {language} glossary')
+        baseline[language] = glossary_groups({**bundled, **previous})
+        expanded[language] = glossary_groups({**bundled, **xl})
+    return baseline, expanded
+
+
+def glossary_indexes(reviewed=False, comparison=None):
+    if comparison is not None:
+        return comparison_indexes(comparison)
     baseline = {}
     expanded = {}
     extras = {'en':{},'de':{}}
@@ -74,12 +104,7 @@ def glossary_indexes(reviewed=False):
         else:
             enriched={**original,**extras[lang]}
         for fields, dest in ((original,baseline),(enriched,expanded)):
-            groups=defaultdict(list)
-            for source,target in fields.values():
-                words=re.findall(r'\w+',source.casefold())
-                if words:
-                    groups[words[0]].append((source,target))
-            dest[lang]=groups
+            dest[lang] = glossary_groups(fields)
     return baseline,expanded
 
 
@@ -91,6 +116,19 @@ def matching(text, groups):
             if re.search(rf'(?<!\w){re.escape(source)}(?!\w)',text,re.I):
                 found.append((source,target))
     return sorted(found,key=lambda pair:(-len(pair[0]),pair[0]))[:12]
+
+
+def reference_terms(text, pairs):
+    covered = []
+    for pair in sorted(set(pairs), key=lambda pair: (-len(pair[0]), pair[0])):
+        matches = [
+            match.span()
+            for match in re.finditer(rf'(?<!\w){re.escape(pair[0])}(?!\w)', text, re.I)
+        ]
+        if any(not any(left <= start and end <= right for left, right in covered)
+               for start, end in matches):
+            yield pair
+            covered.extend(matches)
 
 
 def download(client, row, path):
@@ -389,7 +427,9 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--local-root',type=Path)
     p.add_argument('--only-read',action='store_true')
-    p.add_argument('--reviewed-glossary',action='store_true')
+    glossaries = p.add_mutually_exclusive_group()
+    glossaries.add_argument('--reviewed-glossary',action='store_true')
+    glossaries.add_argument('--comparison-glossaries',type=Path)
     p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
     p.add_argument('--limit',type=int)
     args=p.parse_args()
@@ -397,13 +437,17 @@ def main():
     docs=list(shard_rows(manifest,args.shard,args.shards))
     if args.limit:
         docs=docs[:args.limit]
-    baseline,expanded=glossary_indexes(args.reviewed_glossary)
+    baseline,expanded=glossary_indexes(args.reviewed_glossary, args.comparison_glossaries)
     differences = {
         language: {
             word: [pair for pair in pairs if pair not in baseline[language].get(word, [])]
             for word, pairs in groups.items()
         }
         for language, groups in expanded.items()
+    }
+    new_terms = {
+        language: {pair for pairs in groups.values() for pair in pairs}
+        for language, groups in differences.items()
     }
     args.out.parent.mkdir(parents=True,exist_ok=True)
     counts=Counter()
@@ -444,18 +488,29 @@ def main():
                         if after_hints!=old_hints:
                             result, expanded_truncated = llm(client,sample,language,after_hints)
                             outcome['expanded_truncated'] = expanded_truncated
-                            difference=[(s,t) for s,t in after_hints if (s,t) not in old_hints]
                             outcome['after']=preserved(sample,result)
-                            outcome['term_checks']=[{'source':s,'target':t,'old':term_runner.term_present(old,[t]),
-                                                     'new':term_runner.term_present(result,[t])} for s,t in difference]
+                            if args.comparison_glossaries:
+                                checked = reference_terms(sample, old_hints + after_hints)
+                            else:
+                                checked = [pair for pair in after_hints if pair not in old_hints]
+                            outcome['term_checks'] = [
+                                {
+                                    'source': source, 'target': target,
+                                    'old': term_runner.term_present(old, [target]),
+                                    'new': term_runner.term_present(result, [target]),
+                                    'kind': 'added' if (source, target) in new_terms[language] else 'existing',
+                                }
+                                for source, target in checked
+                            ]
                         outcome['status']='translated-sample'
                         if row['format'] in {'xlsx','xlsm'}:
                             phase = 'xlsx-roundtrip'
                             sheet, _, coordinate = location.rpartition('!')
                             position = (sheet, coordinate)
                             _, groups = next(excel_cells(path, position))
+                            cell_glossary = expanded[language] if is_industry else baseline[language]
                             replacements = excel_cell_translation(
-                                client, groups, sample, result, language, expanded[language]
+                                client, groups, sample, result, language, cell_glossary
                             ) if len(groups) != 1 or result != sample else {}
                             expected = tuple(replacements.get(group, group) for group in groups)
                             if expected != groups:
