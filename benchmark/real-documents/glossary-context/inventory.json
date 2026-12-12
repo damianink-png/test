@@ -1,0 +1,24 @@
+{
+  "en": {
+    "entries": 893,
+    "preserved": 584,
+    "new": 309,
+    "new_or_corrected_against_xl": 238,
+    "excluded audited entries": 9,
+    "korekta XL": 4,
+    "opracowanie": 234,
+    "existing": 3,
+    "ESCO 1.2.1": 71
+  },
+  "de": {
+    "entries": 913,
+    "preserved": 603,
+    "new": 310,
+    "new_or_corrected_against_xl": 239,
+    "korekta XL": 3,
+    "excluded audited entries": 3,
+    "opracowanie": 236,
+    "existing": 1,
+    "ESCO 1.2.1": 71
+  }
+}

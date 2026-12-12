@@ -1,0 +1,620 @@
+language,source,target,domain,origin,reference
+en,Fasteners,elementy złączne,,korekta XL,
+en,Switchgear,aparatura rozdzielcza i łączeniowa,,korekta XL,
+en,control equipment,urządzenia sterujące,,korekta XL,
+en,Shaft couplings,sprzęgła wałów,,korekta XL,
+en,grind the weld flush with the base metal,zeszlifować spoinę na równo z powierzchnią materiału rodzimego,spawanie,opracowanie,
+en,transverse sections of welds,przekroje poprzeczne spoin,spawanie,opracowanie,
+en,examine the macrosection of the weld,zbadać zgład makroskopowy spoiny,spawanie,opracowanie,
+en,record the weld number in the register,zapisać numer spoiny w rejestrze,spawanie,opracowanie,
+en,assign a unique weld number,nadać spoinie jednoznaczny numer,spawanie,opracowanie,
+en,welding process used,zastosowany proces spawania,spawanie,opracowanie,
+en,welding processes for metallic materials,procesy spawania materiałów metalowych,spawanie,opracowanie,
+en,qualify the welding procedure before production,zakwalifikować technologię spawania przed rozpoczęciem produkcji,spawanie,opracowanie,
+en,record the essential variables of the WPS,zapisać zmienne istotne instrukcji technologicznej spawania,spawanie,opracowanie,
+en,review the supporting qualification records,sprawdzić dokumenty potwierdzające kwalifikowanie technologii,spawanie,opracowanie,
+en,qualification range for material thickness,zakres kwalifikowania według grubości materiału,spawanie,opracowanie,
+en,welder qualification for the welding position,kwalifikacje spawacza w danej pozycji spawania,spawanie,opracowanie,
+en,verify the validity of the welder qualification,sprawdzić ważność kwalifikacji spawacza,spawanie,opracowanie,
+en,joint preparation before tack welding,przygotowanie złącza przed spawaniem sczepnym,spawanie,opracowanie,
+en,check the root gap along the joint,sprawdzić szczelinę w grani na całej długości złącza,spawanie,opracowanie,
+en,check the bevel angle before fit-up,sprawdzić kąt ukosowania przed spasowaniem,spawanie,opracowanie,
+en,measure the root face thickness,zmierzyć grubość progu w grani,spawanie,opracowanie,
+en,misalignment of the joint edges,przesunięcie krawędzi złącza,spawanie,opracowanie,
+en,limit the mismatch at the joint,ograniczyć przesunięcie krawędzi złącza,spawanie,opracowanie,
+en,use run-on and run-off tabs,użyć płytek dobiegowych i wybiegowych,spawanie,opracowanie,
+en,remove the backing strip after welding,usunąć podkładkę spawalniczą po spawaniu,spawanie,opracowanie,
+en,remove the run-off tabs after welding,usunąć płytki wybiegowe po spawaniu,spawanie,opracowanie,
+en,avoid arc strikes outside the joint,unikać zajarzeń łuku poza złączem,spawanie,opracowanie,
+en,verify complete penetration at the root,sprawdzić pełny przetop w grani spoiny,spawanie,opracowanie,
+en,check the effective weld length,sprawdzić efektywną długość spoiny,spawanie,opracowanie,
+en,weld length excluding the end craters,długość spoiny z wyłączeniem kraterów końcowych,spawanie,opracowanie,
+en,weld around the entire perimeter,wykonać spoinę na całym obwodzie,spawanie,opracowanie,
+en,continuous fillet weld on both sides,ciągła spoina pachwinowa po obu stronach,spawanie,opracowanie,
+en,weld throat dimension on the drawing,grubość spoiny pachwinowej podana na rysunku,spawanie,opracowanie,
+en,do not weld over existing cracks,nie nadspawywać istniejących pęknięć,spawanie,opracowanie,
+en,remove the defective weld to sound metal,usunąć wadliwą spoinę aż do zdrowego metalu,spawanie,opracowanie,
+en,check for remaining cracks after grinding,"sprawdzić, czy po szlifowaniu pozostały pęknięcia",spawanie,opracowanie,
+en,weld repair requires written approval,naprawa spoiny wymaga pisemnego zatwierdzenia,spawanie,opracowanie,
+en,record the extent of the weld repair,udokumentować zakres naprawy spoiny,spawanie,opracowanie,
+en,measure the hardness across the weld,zmierzyć twardość w przekroju spoiny,spawanie,opracowanie,
+en,heat-affected zone hardness,twardość strefy wpływu ciepła,spawanie,opracowanie,
+en,measure from the weld toe,mierzyć od brzegu spoiny,spawanie,opracowanie,
+en,remove slag and spatter before inspection,usunąć żużel i odpryski przed badaniem,spawanie,opracowanie,
+en,welds shall be accessible for inspection,zapewnić dostęp do spoin na potrzeby badań,spawanie,opracowanie,
+en,carry out the volumetric examination,przeprowadzić badanie objętościowe,spawanie,opracowanie,
+en,approve the weld repair procedure,zatwierdzić procedurę naprawy spoiny,spawanie,opracowanie,
+en,identify the batch of welding consumables,zidentyfikować partię materiałów dodatkowych do spawania,spawanie,opracowanie,
+en,store the electrodes in a dry cabinet,przechowywać elektrody w szafie suszarniczej,spawanie,opracowanie,
+en,check the shielding gas designation,sprawdzić oznaczenie gazu osłonowego,spawanie,opracowanie,
+en,measure the shielding gas flow rate,zmierzyć natężenie przepływu gazu osłonowego,spawanie,opracowanie,
+en,release the welded assembly for inspection,przekazać zespół spawany do kontroli,spawanie,opracowanie,
+en,minimum dry film thickness per coat,minimalna grubość suchej powłoki dla każdej warstwy,powłoki,opracowanie,
+en,total dry film thickness of the coating system,łączna grubość suchej powłoki całego systemu,powłoki,opracowanie,
+en,measure coating thickness at the specified locations,zmierzyć grubość powłoki we wskazanych miejscach,powłoki,opracowanie,
+en,average of the individual coating thickness readings,średnia z poszczególnych odczytów grubości powłoki,powłoki,opracowanie,
+en,individual reading below the minimum,pojedynczy odczyt poniżej wartości minimalnej,powłoki,opracowanie,
+en,calibrate the dry film thickness gauge,wzorcować miernik grubości suchej powłoki,powłoki,opracowanie,
+en,check the gauge on an uncoated reference plate,sprawdzić miernik na niepowleczonej płycie odniesienia,powłoki,opracowanie,
+en,apply the zinc-rich primer to prepared steel,nanieść grunt wysokocynkowy na przygotowaną stal,powłoki,opracowanie,
+en,allow the primer to cure before overcoating,pozostawić grunt do utwardzenia przed nałożeniem kolejnej warstwy,powłoki,opracowanie,
+en,protect the coating from condensation,chronić powłokę przed kondensacją wilgoci,powłoki,opracowanie,
+en,check for condensation on the steel surface,"sprawdzić, czy na powierzchni stali występuje kondensacja",powłoki,opracowanie,
+en,apply when the surface is above the dew point,"nakładać, gdy temperatura powierzchni przekracza punkt rosy",powłoki,opracowanie,
+en,the steel temperature shall be at least,temperatura stali musi wynosić co najmniej,powłoki,opracowanie,
+en,measure the dew point margin,wyznaczyć różnicę między temperaturą podłoża a punktem rosy,powłoki,opracowanie,
+en,check ambient conditions before each coat,sprawdzić warunki otoczenia przed nałożeniem każdej warstwy,powłoki,opracowanie,
+en,record conditions in the painting log,zapisać warunki w dzienniku malowania,powłoki,opracowanie,
+en,do not coat a damp surface,nie nakładać powłoki na wilgotną powierzchnię,powłoki,opracowanie,
+en,remove oil and grease from the substrate,usunąć olej i tłuszcz z podłoża,powłoki,opracowanie,
+en,remove flash rust before coating,usunąć rdzę nalotową przed nakładaniem powłoki,powłoki,opracowanie,
+en,inspect blast-cleaned steel before priming,skontrolować stal po oczyszczeniu strumieniowo-ściernym przed gruntowaniem,powłoki,opracowanie,
+en,check the cleanliness of the blasting abrasive,sprawdzić czystość ścierniwa,powłoki,opracowanie,
+en,check retained dust with adhesive tape,sprawdzić obecność pozostałego pyłu taśmą samoprzylepną,powłoki,opracowanie,
+en,check surface contamination before application,sprawdzić zanieczyszczenia powierzchni przed nałożeniem powłoki,powłoki,opracowanie,
+en,repair coating holidays before delivery,naprawić nieciągłości powłoki przed dostawą,powłoki,opracowanie,
+en,check for pinholes in the coating,"sprawdzić, czy w powłoce występują pory",powłoki,opracowanie,
+en,do not paint identification plates,nie zamalowywać tabliczek identyfikacyjnych,powłoki,opracowanie,
+en,protect threaded holes during painting,zabezpieczyć otwory gwintowane podczas malowania,powłoki,opracowanie,
+en,mask contact surfaces before painting,zabezpieczyć powierzchnie styku przed malowaniem,powłoki,opracowanie,
+en,power tool cleaning of small areas,oczyszczanie małych powierzchni narzędziami z napędem,powłoki,opracowanie,
+en,extend the coating repair beyond the damaged area,wyprowadzić naprawę powłoki poza obszar uszkodzony,powłoki,opracowanie,
+en,check coating adhesion on the witness panel,sprawdzić przyczepność powłoki na płytce kontrolnej,powłoki,opracowanie,
+en,record the batch number of each component,zapisać numer partii każdego składnika,powłoki,opracowanie,
+en,stir the paint before use,wymieszać farbę przed użyciem,powłoki,opracowanie,
+en,check the permitted thinner amount,sprawdzić dopuszczalną ilość rozcieńczalnika,powłoki,opracowanie,
+en,protect freshly coated parts during handling,chronić świeżo powleczone elementy podczas przemieszczania,powłoki,opracowanie,
+en,apply the topcoat after the intermediate coat,nałożyć powłokę nawierzchniową po warstwie pośredniej,powłoki,opracowanie,
+en,record the date of the final coat,zapisać datę nałożenia ostatniej warstwy,powłoki,opracowanie,
+en,check dry film thickness before packing,sprawdzić grubość suchej powłoki przed pakowaniem,powłoki,opracowanie,
+en,sections of the pipeline,odcinki rurociągu,konstrukcje,opracowanie,
+en,clearance between machines,odstęp między maszynami,konstrukcje,opracowanie,
+en,clearance above the stair tread,wolna wysokość nad stopniem schodów,konstrukcje,opracowanie,
+en,electrical clearance between live parts,odstęp izolacyjny powietrzny między częściami pod napięciem,konstrukcje,opracowanie,
+en,opening in the pipe wall,otwór w ściance rury,konstrukcje,opracowanie,
+en,opening in a beam web,otwór w środniku belki,konstrukcje,opracowanie,
+en,clear opening of the press,prześwit prasy,konstrukcje,opracowanie,
+en,steel erection activity,prace przy montażu konstrukcji stalowej,konstrukcje,opracowanie,
+en,sections of the standard,rozdziały normy,konstrukcje,opracowanie,
+en,sections of the code,rozdziały przepisów,konstrukcje,opracowanie,
+en,structural hollow sections,profile zamknięte do konstrukcji stalowych,konstrukcje,opracowanie,
+en,mechanical fasteners,mechaniczne elementy złączne,konstrukcje,opracowanie,
+en,adhesive anchor bolts,kotwy wklejane,konstrukcje,opracowanie,
+en,anchor bolt projection,wysunięcie śrub kotwiących,konstrukcje,opracowanie,
+en,measure bolt spacing,zmierzyć rozstaw śrub,konstrukcje,opracowanie,
+en,edge distance to bolt holes,odległość otworów na śruby od krawędzi,konstrukcje,opracowanie,
+en,check bolted surfaces for contamination,sprawdzić czystość powierzchni przylegania połączeń śrubowych,konstrukcje,opracowanie,
+en,check weld access around stiffeners,sprawdzić dostęp do spawania przy żebrach,konstrukcje,opracowanie,
+en,verify the column is plumb,sprawdzić pionowość słupa,konstrukcje,opracowanie,
+en,plumb tolerance of the column,tolerancja pionowości słupa,konstrukcje,opracowanie,
+en,check the level of the base plates,sprawdzić poziom osadzenia blach podstaw,konstrukcje,opracowanie,
+en,preassemble the frame on the shop floor,wstępnie zmontować ramę na hali,konstrukcje,opracowanie,
+en,temporary support during erection,podparcie tymczasowe podczas montażu,konstrukcje,opracowanie,
+en,assembly sequence of the steel frame,kolejność montażu ramy stalowej,konstrukcje,opracowanie,
+en,confirm alignment before final tightening,potwierdzić ustawienie przed końcowym dokręceniem,konstrukcje,opracowanie,
+en,check opening dimensions against the drawing,sprawdzić wymiary otworu z rysunkiem,konstrukcje,opracowanie,
+en,within the scope of the inspection,w ramach badania,konstrukcje,opracowanie,
+en,steel support frame,stalowa rama nośna,konstrukcje,opracowanie,
+en,structural steel members,elementy nośne konstrukcji stalowej,konstrukcje,opracowanie,
+en,temporary lifting frame,tymczasowa rama do podnoszenia,konstrukcje,opracowanie,
+en,install the base plate on leveling shims,zamontować blachę podstawy na podkładkach poziomujących,konstrukcje,opracowanie,
+en,check the grout beneath the base plate,sprawdzić podlewkę pod blachą podstawy,konstrukcje,opracowanie,
+en,perform trial assembly before dispatch,wykonać próbny montaż przed wysyłką,konstrukcje,opracowanie,
+en,mark corresponding faces for assembly,oznaczyć odpowiadające sobie powierzchnie do montażu,konstrukcje,opracowanie,
+en,clearance around the flange bolts,zapas miejsca wokół śrub kołnierza,konstrukcje,opracowanie,
+en,machine the mating surface after welding,obrobić powierzchnię pasowaną po spawaniu,obróbka,opracowanie,
+en,rough machine before stress relief,wykonać obróbkę zgrubną przed wyżarzaniem odprężającym,obróbka,opracowanie,
+en,finish all datum surfaces in one setup,wykończyć wszystkie powierzchnie bazowe w jednym zamocowaniu,obróbka,opracowanie,
+en,recheck the datum after reclamping,ponownie sprawdzić bazę po zmianie zamocowania,obróbka,opracowanie,
+en,measure the slot width at both ends,zmierzyć szerokość rowka na obu końcach,obróbka,opracowanie,
+en,check the depth of the blind hole,sprawdzić głębokość otworu nieprzelotowego,obróbka,opracowanie,
+en,leave the bottom of the hole flat,wykonać płaskie dno otworu,obróbka,opracowanie,
+en,check the diameter before reaming,sprawdzić średnicę przed rozwiercaniem,obróbka,opracowanie,
+en,finish the bore to the specified tolerance,wykonać otwór z wymaganą tolerancją,obróbka,opracowanie,
+en,measure the bore with an internal micrometer,zmierzyć otwór mikrometrem wewnętrznym,obróbka,opracowanie,
+en,check the fit with the mating shaft,sprawdzić pasowanie z wałem współpracującym,obróbka,opracowanie,
+en,clearance fit of the pin,pasowanie luźne sworznia,obróbka,opracowanie,
+en,interference fit of the bush,pasowanie wciskowe tulei,obróbka,opracowanie,
+en,measure the radial clearance of the bearing,zmierzyć luz promieniowy łożyska,obróbka,opracowanie,
+en,check the position of the threaded holes,sprawdzić położenie otworów gwintowanych,obróbka,opracowanie,
+en,check thread depth before assembly,sprawdzić głębokość gwintu przed montażem,obróbka,opracowanie,
+en,clean the threads after machining,oczyścić gwinty po obróbce,obróbka,opracowanie,
+en,remove sharp corners after milling,usunąć ostre naroża po frezowaniu,obróbka,opracowanie,
+en,check the countersink diameter,sprawdzić średnicę pogłębienia,obróbka,opracowanie,
+en,check a full revolution for runout,sprawdzić bicie podczas pełnego obrotu,obróbka,opracowanie,
+en,protect machined surfaces with a corrosion inhibitor,zabezpieczyć powierzchnie obrobione środkiem antykorozyjnym,obróbka,opracowanie,
+en,check the surface roughness along the machined face,sprawdzić chropowatość na powierzchni obrobionej,obróbka,opracowanie,
+en,measure the parallelism of the mating faces,zmierzyć równoległość powierzchni przylegania,obróbka,opracowanie,
+en,check the squareness between adjacent faces,sprawdzić prostopadłość sąsiednich powierzchni,obróbka,opracowanie,
+en,material allowance for surface grinding,naddatek na szlifowanie powierzchni płaskich,obróbka,opracowanie,
+en,remove chips from blind holes,usunąć wióry z otworów nieprzelotowych,obróbka,opracowanie,
+en,measure part dimensions at room temperature,zmierzyć wymiary części w temperaturze pokojowej,obróbka,opracowanie,
+en,check the length after facing,sprawdzić długość po planowaniu,obróbka,opracowanie,
+en,protect sealing surfaces against scratches,chronić powierzchnie uszczelniające przed zarysowaniem,obróbka,opracowanie,
+en,deburr the edges of machined holes,usunąć zadziory z krawędzi obrobionych otworów,obróbka,opracowanie,
+en,keep the mating surfaces free of burrs,zapewnić brak zadziorów na powierzchniach przylegania,obróbka,opracowanie,
+en,check the partial profile with a template,sprawdzić częściowy profil za pomocą szablonu,obróbka,opracowanie,
+en,centre bore for subsequent turning,nakiełek do dalszej obróbki tokarskiej,obróbka,opracowanie,
+en,check the pitch of the internal thread,sprawdzić skok gwintu wewnętrznego,obróbka,opracowanie,
+en,measure the end face runout,zmierzyć bicie czołowe powierzchni,obróbka,opracowanie,
+en,check compliance with the specified tolerance,sprawdzić zgodność z podaną tolerancją,kontrola,opracowanie,
+en,allowable deviation from nominal value,dopuszczalna odchyłka od wartości nominalnej,kontrola,opracowanie,
+en,do not exceed the specified limit,nie przekraczać podanej wartości granicznej,kontrola,opracowanie,
+en,shall not be less than the specified value,nie może być mniejsze od podanej wartości,kontrola,opracowanie,
+en,shall not be greater than the specified value,nie może być większe od podanej wartości,kontrola,opracowanie,
+en,hold point before release,punkt zatrzymania przed zwolnieniem wyrobu,kontrola,opracowanie,
+en,witness point for dimensional inspection,punkt obserwacji podczas kontroli wymiarowej,kontrola,opracowanie,
+en,inspection test plan revision,rewizja planu kontroli i badań,kontrola,opracowanie,
+en,inspect the sample before cutting,skontrolować próbkę przed cięciem,kontrola,opracowanie,
+en,mark the discontinuity location,oznaczyć położenie niezgodności,kontrola,opracowanie,
+en,record the size of the indication,zapisać wielkość wskazania,kontrola,opracowanie,
+en,report indications above the evaluation threshold,zgłosić wskazania powyżej progu oceny,kontrola,opracowanie,
+en,check the calibration date of the instrument,sprawdzić datę wzorcowania przyrządu,kontrola,opracowanie,
+en,use a calibrated thickness gauge,użyć wzorcowanego grubościomierza,kontrola,opracowanie,
+en,confirm that the probe is suitable,potwierdzić przydatność głowicy badawczej,kontrola,opracowanie,
+en,mark the inspected surfaces,oznaczyć skontrolowane powierzchnie,kontrola,opracowanie,
+en,repeat inspection of the affected area,ponownie skontrolować obszar objęty zmianą,kontrola,opracowanie,
+en,include photographs in the inspection report,dołączyć zdjęcia do protokołu badania,kontrola,opracowanie,
+en,include measurement uncertainty in the report,podać niepewność pomiaru w raporcie,kontrola,opracowanie,
+en,release the parts only after final acceptance,zwolnić części dopiero po odbiorze końcowym,kontrola,opracowanie,
+en,issue a nonconformity report,sporządzić raport niezgodności,kontrola,opracowanie,
+en,check the disposition of nonconforming parts,sprawdzić sposób postępowania z częściami niezgodnymi,kontrola,opracowanie,
+en,suspend production until approval,wstrzymać produkcję do uzyskania zatwierdzenia,kontrola,opracowanie,
+en,do not remove the identification mark,nie usuwać oznaczenia identyfikacyjnego,kontrola,opracowanie,
+en,record the inspection date,zapisać datę kontroli,kontrola,opracowanie,
+en,add the inspector signature,dodać podpis kontrolera,kontrola,opracowanie,
+en,verify the document approval status,sprawdzić status zatwierdzenia dokumentu,kontrola,opracowanie,
+en,latest approved revision of the drawing,najnowsza zatwierdzona rewizja rysunku,kontrola,opracowanie,
+en,lot acceptance sampling,kontrola wyrywkowa przy odbiorze partii,kontrola,opracowanie,
+en,inspect from the accessible side,przeprowadzić badanie od dostępnej strony,kontrola,opracowanie,
+en,record the method and test extent,podać metodę i zakres badania,kontrola,opracowanie,
+en,check whether retesting is required,"sprawdzić, czy wymagane jest ponowne badanie",kontrola,opracowanie,
+en,heat number on the material certificate,numer wytopu na świadectwie materiałowym,materiały,opracowanie,
+en,match the heat number to the certificate,sprawdzić zgodność numeru wytopu ze świadectwem,materiały,opracowanie,
+en,record the batch on the delivery note,zapisać partię na dokumencie dostawy,materiały,opracowanie,
+en,material traceability after cutting,identyfikowalność materiału po cięciu,materiały,opracowanie,
+en,mark the material grade on each blank,oznaczyć gatunek materiału na każdej formatce,materiały,opracowanie,
+en,verify the plate thickness against the certificate,sprawdzić grubość blachy według świadectwa,materiały,opracowanie,
+en,approved substitute material,zatwierdzony materiał zastępczy,materiały,opracowanie,
+en,material specification on the purchase order,specyfikacja materiałowa w zamówieniu,materiały,opracowanie,
+en,record the delivery condition of the material,zapisać stan dostawy materiału,materiały,opracowanie,
+en,tensile test across the rolling direction,próba rozciągania w poprzek kierunku walcowania,materiały,opracowanie,
+en,impact test at the specified temperature,próba udarności w określonej temperaturze,materiały,opracowanie,
+en,seamless steel tubes,rury stalowe bez szwu,materiały,opracowanie,
+en,part number of the welded assembly,numer części zespołu spawanego,BOM,opracowanie,
+en,parent assembly part number,numer części zespołu nadrzędnego,BOM,opracowanie,
+en,bill of materials item position,numer pozycji w wykazie części,BOM,opracowanie,
+en,include all supplied fasteners in the bill of materials,uwzględnić wszystkie dostarczane elementy złączne w wykazie części,BOM,opracowanie,
+en,quantity by drawing position,liczba sztuk według pozycji rysunku,BOM,opracowanie,
+en,part quantity before assembly,liczba części przed montażem,BOM,opracowanie,
+en,quantity in the order unit,ilość w jednostce zamówienia,BOM,opracowanie,
+en,total material weight for the order,łączna masa materiału dla zamówienia,BOM,opracowanie,
+en,supply in manufacturer's standard lengths,dostarczyć w standardowych długościach producenta,BOM,opracowanie,
+en,include cutting allowance in the stock length,uwzględnić naddatek na cięcie w długości materiału,BOM,opracowanie,
+en,do not change the part number,nie zmieniać numeru części,BOM,opracowanie,
+en,drawing supersedes previous revision,rysunek zastępuje wcześniejszą rewizję,BOM,opracowanie,
+en,part position number on assembly drawing,numer pozycji części na rysunku zespołu,BOM,opracowanie,
+en,customer material identifier,identyfikator materiału klienta,BOM,opracowanie,
+en,issue the updated parts list,wydać zaktualizowany wykaz części,BOM,opracowanie,
+en,compare the delivery quantity with the order,porównać ilość dostarczoną z zamówieniem,BOM,opracowanie,
+en,pack the parts by item number,pakować części według numeru pozycji,BOM,opracowanie,
+en,attach the packing list to the shipment,dołączyć listę pakunkową do przesyłki,BOM,opracowanie,
+en,mark each package with the order number,oznaczyć każde opakowanie numerem zamówienia,BOM,opracowanie,
+en,preserve the heat number on remaining stock,zachować numer wytopu na pozostałym materiale,BOM,opracowanie,
+en,return the machine to service,przywrócić maszynę do eksploatacji,utrzymanie,opracowanie,
+en,service life of the coating,trwałość powłoki,utrzymanie,opracowanie,
+en,make available upon request,udostępnić na żądanie,utrzymanie,opracowanie,
+en,status of the equipment after maintenance,stan urządzenia po konserwacji,utrzymanie,opracowanie,
+en,inspection after putting into service,kontrola po oddaniu do eksploatacji,utrzymanie,opracowanie,
+en,protective measures before commissioning,środki ochronne przed uruchomieniem,utrzymanie,opracowanie,
+en,bidirectional voltage level translator,dwukierunkowy konwerter poziomów napięcia,utrzymanie,opracowanie,
+en,high-voltage switchgear,rozdzielnica wysokiego napięcia,utrzymanie,opracowanie,
+en,contact resistance of the terminals,rezystancja stykowa zacisków,utrzymanie,opracowanie,
+en,check the operating clearance of the fan,sprawdzić wolną przestrzeń potrzebną do pracy wentylatora,utrzymanie,opracowanie,
+en,remove the protective cover before inspection,zdjąć osłonę przed kontrolą,utrzymanie,opracowanie,
+en,replace the damaged protective cover,wymienić uszkodzoną osłonę,utrzymanie,opracowanie,
+en,inspect the bearing for excessive play,"sprawdzić, czy łożysko nie ma nadmiernego luzu",utrzymanie,opracowanie,
+en,check the orientation of the coupling,sprawdzić ustawienie sprzęgła,utrzymanie,opracowanie,
+en,check the seal for leakage,sprawdzić szczelność uszczelnienia,utrzymanie,opracowanie,
+en,record the tightening torque actually applied,zapisać faktycznie zastosowany moment dokręcania,utrzymanie,opracowanie,
+en,attach PEX pipe,podłączać rury z polietylenu usieciowanego,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/ab3d3d36-0242-41b0-bf5e-d8301171b14a
+en,clean painting equipment,czyścić sprzęt do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/c45efdbc-08f7-4d95-b9c9-1fc63c9b40c4
+en,lay pipe installation,układać instalację rurową,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/5db4eeb9-e064-474b-a9de-85cc6bbf97e4
+en,lay sewer pipe,kłaść rury kanalizacyjne,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/f0d4e3d4-2fb0-4ee2-bfee-f06416f7097a
+en,paint with a paint gun,malować pistoletem natryskowym do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/4c68d1c3-66d9-4631-a6ff-b13d2ce9ff17
+en,prepare vehicles for painting,przygotować pojazdy do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/9a8cc769-a41a-4873-8fb1-fdda0aedc94d
+en,provide pipe bedding,kłaść podłoże pod rurami,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/2d82ef7d-788f-4ee5-a5dc-2c43a2006fe0
+en,use measurement instruments,korzystać z przyrządów pomiarowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/b92758d4-4591-4df1-9ceb-f907aa71ebd9
+en,install automotive electrical equipment,instalować motoryzacyjny sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/7bb2bd48-0da4-427a-a94f-1eddf5565eba
+en,maintain vehicle electrical equipment,utrzymywać urządzenia elektryczne zamontowane w pojazdach,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/ec7ec825-4d6d-4cd1-9993-a96c479e049e
+en,repair vehicle's electrical equipment,naprawiać sprzęt elektryczny w pojeździe,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/32285d7b-8c1f-4174-bff3-db01cbd7de44
+en,test electrical equipment,testować sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3f6dc31c-ceef-4e93-9d8a-b4b862cf9b51
+en,use precision tools,posługiwać się narzędziami o wysokiej precyzji,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/a99c6783-50c0-4f7a-99df-bf93429ef6dc
+en,design heat pump installations,projektować instalacje pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3e37d714-4d65-416d-a138-46f7e2a98073
+en,design pipelines with different coating solutions,projektować rurociągi z różnymi powłokami,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/3ef76cca-f763-4ec0-b4b7-71971e0f35ff
+en,develop new welding techniques,opracowywać nowe techniki spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/d73a88a6-6325-4c2b-887c-5d598580afad
+en,dispose of soldering waste,utylizować odpady lutownicze,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3a2f0b3f-8203-466f-89f9-207316ade4da
+en,operate electronic measuring instruments,obsługiwać elektroniczne narzędzia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/a9b68e58-766a-403d-b5fe-955b57bdad1b
+en,operate precision machinery,obsługiwać maszyny precyzyjne,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/d8045ecd-22f3-4711-bb51-58969d9f28c7
+en,operate scientific measuring equipment,obsługiwać przyrządy do przeprowadzania pomiarów w celach naukowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/cb1a2fbf-242d-4a4e-a466-588378f124c1
+en,perform a feasibility study on heat pumps,przeprowadzać studia wykonalności dotyczące pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/395ace35-e463-4dc7-8181-c2dd43885107
+en,research welding techniques,badać techniki spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/8ed0f653-795d-422b-8856-a55ec250bb88
+en,apply coating to electrical equipment,pokrywać urządzenia elektryczne powłoką ochronną,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/27f461a7-3bf9-47e5-9e46-a2aa13cf4064
+en,apply soldering techniques,stosować techniki lutownicze,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/136596a4-00b5-4ed3-bb6e-717198c1ccbe
+en,operate wave soldering machine,obsługiwać maszynę do lutowania falowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/7c4c12fa-a7fa-4a9c-a7e8-cf781527948e
+en,prepare board for soldering,przygotowywać płytkę do lutowania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a942690f-e4a2-497f-b66a-69ed2bf77615
+en,abrasive blasting processes,procesy obróbki strumieniowo-ściernej,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/27247d7e-d327-4ba2-87fe-215143be6453
+en,apply arc welding techniques,stosować techniki spawania łukowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/27d26fd6-5795-4f0a-884e-112df7c68314
+en,apply brazing techniques,stosować techniki lutowania twardego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/43032597-223c-4559-bdf9-abf0a312839a
+en,apply precision metalworking techniques,stosować precyzyjne techniki obróbki metali,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/98d0c976-2966-4f72-831b-ffd1f531a2c6
+en,apply spot welding techniques,stosować techniki zgrzewania punktowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/38a32307-bb1e-4593-8fa2-e31384417649
+en,install hydraulic systems,montować układy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/753b1781-ea44-4eea-b84a-f8a76fbd6c4d
+en,install pneumatic systems,instalować układy pneumatyczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/82da5835-1759-4eeb-9d58-a834ee80384e
+en,maintain hydraulic forging press,dbać o hydrauliczną prasę kuźniczą,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/1d52ab5a-56b7-4b14-b84d-9e7583602b39
+en,manufacturing of pumps and compressors,produkcja pomp i sprężarek,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a6f8dabe-476b-433f-9f89-c0f839a9991c
+en,manufacturing of steel drums and similar containers,produkcja bębnów stalowych i podobnych pojemników,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/92e05418-6986-4374-b3e9-00becdf54b57
+en,measure parts of manufactured products,dokonywać pomiaru części wytwarzanych produktów,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/36aa8d72-84b2-4abc-a30b-cdee19363cb3
+en,operate oxy-fuel welding torch,obsługiwać tlenowo-paliwowy palnik do spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/14b4a40e-da80-452a-86d6-88a959052219
+en,operate precision measuring equipment,obsługiwać precyzyjne urządzenia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/42c25baf-ccb3-47d9-a872-bb2ceb615538
+en,operate soldering equipment,obsługiwać sprzęt do lutowania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/f30a7ea4-77dd-452c-8a2d-b06c12606a7f
+en,operate welding equipment,obsługiwać sprzęt spawalniczy,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/2fcd95a4-1f9a-41cf-95a9-4701bde476b4
+en,perform metal active gas welding,spawać metodą MAG,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/60ff3eac-7d4d-4e51-87b8-74c3b5d62498
+en,perform tungsten inert gas welding,spawać metodą TIG,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a51adea8-bf02-488a-a0d8-b0961caca5b0
+en,position cross slide of a lathe,ustawiać suport poprzeczny tokarki,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/3ac73c5e-2b4a-46c4-8096-2b5d2af00591
+en,remove scale from metal workpiece,usuwać zgorzelinę z przedmiotów obrabianych,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/d8e4be26-e875-4e1a-a136-86d7d8eb024e
+en,tie reinforcing steel,wiązać stal zbrojeniową,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/e9b19e2f-7ee7-4a6c-9ca9-639e02252824
+en,verify laser beam measurement,weryfikować pomiary wiązek laserowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/b0b3e72c-f6fb-4b02-b867-267e781cfdf1
+en,adjust measuring machines,dostosowywać maszyny pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/236c446a-f4ff-4893-850a-0d93250c551f
+en,apply phosphate coating to metal workpiece,nakładać powłokę fosforanową na metalowy przedmiot obrabiany,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/474a346e-fe75-4bbb-ae59-4c64936a68ad
+en,buff finished paintwork,polerować gotową powłokę lakierniczą,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/f5acdfb9-0e81-4732-a658-e13c03d3c51b
+en,galvanise metal workpiece,galwanizować metalowe przedmioty obrabiane,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/1974b36d-df02-4a61-910d-90f91699759c
+en,measure furnace temperature,dokonywać pomiaru temperatury w piecu,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/1a0d7ac7-71d6-4efd-84d3-199f88821bc3
+en,monitor coating specifications,monitorować zgodność ze specyfikacjami technicznymi wykonywania powłok,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/71475d96-7a21-447f-921a-67392e3702d2
+en,operate grinding hand tools,obsługiwać ręczne narzędzia do szlifowania,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/e2992bda-8a68-4eae-b78a-697b07800334
+en,operate hydraulic pumps,obsługiwać pompy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a6dcd5bd-d498-4469-96c9-cbc46e8efd04
+en,operate lifting equipment,obsługiwać sprzęt do podnoszenia,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/c3d61bcf-e698-4d39-8db1-388284dbfc74
+en,parkerise metal workpiece,parkeryzować metalowe przedmioty obrabiane,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/1ff6b3ea-2ab7-4a33-bfa2-4c6111b399b1
+en,assemble measuring equipment,składać urządzenia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/940d02e8-0199-4b5b-bba4-19547aa9b498
+en,calibrate precision instrument,kalibrować przyrządy do przeprowadzania precyzyjnych pomiarów,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/6532ef3b-1685-4de7-a858-d31fdaa435ca
+en,electrical equipment components,części składowe sprzętu elektrycznego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/e5ad0cce-e3d5-4c60-8504-5d1c7e3b55b9
+en,electrical equipment regulations,przepisy dotyczące sprzętu elektrycznego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/2aff3316-15b8-4ca1-8ae2-270bd5fd22e1
+en,handle refrigerant transfer pumps,obsługiwać pompy do przesyłu czynnika chłodniczego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/0654d206-36a6-4d37-bb98-eb8bd33af3c5
+en,install heat pump,montować pompy ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/00735755-adc6-4ea0-b034-b8caff339c9f
+en,maintain electrical equipment,dbać o sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/386774ac-fe5b-431a-b485-9aec0bf5c09e
+en,maintain hydraulic systems,dbać o systemy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/8eebf05f-4495-4fd5-b1f0-cb85750295be
+en,measure electrical characteristics,dokonywać pomiaru właściwości elektrycznych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/270de514-3206-4cf9-b122-0f148ab06fa1
+en,operate hydraulic jack lift,obsługiwać dźwignik hydrauliczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/910d3486-db3e-40ec-a632-fea4db55dc59
+en,operate hydraulic machinery controls,obsługiwać panel sterowania maszyn hydraulicznych,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/bb75528c-a953-459e-bd48-f90a8a7a0cf3
+en,recognise signs of corrosion,rozpoznawać oznaki korozji,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/b0279338-ddfa-473d-b961-fa51b1185612
+en,types of heat pumps,rodzaje pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/59998878-fa14-458a-9085-06b45e89df1b
+en,use testing equipment,korzystać z urządzeń do badań,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/74374d09-7a54-4a05-ae78-d5940423de7c
+de,Schweißverfahren,proces spawania,,korekta XL,
+de,Schutzmaßnahmen,środki ochronne,,korekta XL,
+de,Rohrleitungen,rurociągi,,korekta XL,
+de,Schweißnaht bündig mit dem Grundwerkstoff verschleifen,zeszlifować spoinę na równo z powierzchnią materiału rodzimego,spawanie,opracowanie,
+de,Querschnitte von Schweißnähten,przekroje poprzeczne spoin,spawanie,opracowanie,
+de,Makroschliff der Schweißnaht untersuchen,zbadać zgład makroskopowy spoiny,spawanie,opracowanie,
+de,Schweißnahtnummer im Verzeichnis erfassen,zapisać numer spoiny w rejestrze,spawanie,opracowanie,
+de,eindeutige Schweißnahtnummer vergeben,nadać spoinie jednoznaczny numer,spawanie,opracowanie,
+de,angewendetes Schweißverfahren,zastosowany proces spawania,spawanie,opracowanie,
+de,Schweißverfahren für metallische Werkstoffe,procesy spawania materiałów metalowych,spawanie,opracowanie,
+de,Schweißverfahren vor Fertigungsbeginn qualifizieren,zakwalifikować technologię spawania przed rozpoczęciem produkcji,spawanie,opracowanie,
+de,wesentliche Einflussgrößen der Schweißanweisung dokumentieren,zapisać zmienne istotne instrukcji technologicznej spawania,spawanie,opracowanie,
+de,zugehörige Qualifizierungsnachweise prüfen,sprawdzić dokumenty potwierdzające kwalifikowanie technologii,spawanie,opracowanie,
+de,Geltungsbereich der Qualifizierung für die Werkstoffdicke,zakres kwalifikowania według grubości materiału,spawanie,opracowanie,
+de,Schweißerprüfung für die Schweißposition,kwalifikacje spawacza w danej pozycji spawania,spawanie,opracowanie,
+de,Gültigkeit der Schweißerprüfung prüfen,sprawdzić ważność kwalifikacji spawacza,spawanie,opracowanie,
+de,Fugenvorbereitung vor dem Heften,przygotowanie złącza przed spawaniem sczepnym,spawanie,opracowanie,
+de,Wurzelspalt entlang der Fuge prüfen,sprawdzić szczelinę w grani na całej długości złącza,spawanie,opracowanie,
+de,Fasenwinkel vor dem Ausrichten prüfen,sprawdzić kąt ukosowania przed spasowaniem,spawanie,opracowanie,
+de,Dicke des Wurzelstegs messen,zmierzyć grubość progu w grani,spawanie,opracowanie,
+de,Kantenversatz der Fuge,przesunięcie krawędzi złącza,spawanie,opracowanie,
+de,Kantenversatz an der Fuge begrenzen,ograniczyć przesunięcie krawędzi złącza,spawanie,opracowanie,
+de,Anlauf- und Auslaufbleche verwenden,użyć płytek dobiegowych i wybiegowych,spawanie,opracowanie,
+de,Schweißbadsicherung nach dem Schweißen entfernen,usunąć podkładkę spawalniczą po spawaniu,spawanie,opracowanie,
+de,Auslaufbleche nach dem Schweißen entfernen,usunąć płytki wybiegowe po spawaniu,spawanie,opracowanie,
+de,Lichtbogenzündstellen außerhalb der Fuge vermeiden,unikać zajarzeń łuku poza złączem,spawanie,opracowanie,
+de,vollständige Durchschweißung an der Nahtwurzel prüfen,sprawdzić pełny przetop w grani spoiny,spawanie,opracowanie,
+de,wirksame Schweißnahtlänge prüfen,sprawdzić efektywną długość spoiny,spawanie,opracowanie,
+de,Nahtlänge ohne Endkrater,długość spoiny z wyłączeniem kraterów końcowych,spawanie,opracowanie,
+de,rundum verschweißen,wykonać spoinę na całym obwodzie,spawanie,opracowanie,
+de,durchgehende Kehlnaht auf beiden Seiten,ciągła spoina pachwinowa po obu stronach,spawanie,opracowanie,
+de,Kehlnahtdicke in der Zeichnung,grubość spoiny pachwinowej podana na rysunku,spawanie,opracowanie,
+de,bestehende Risse nicht überschweißen,nie nadspawywać istniejących pęknięć,spawanie,opracowanie,
+de,fehlerhafte Naht bis auf fehlerfreies Metall entfernen,usunąć wadliwą spoinę aż do zdrowego metalu,spawanie,opracowanie,
+de,nach dem Schleifen auf verbliebene Risse prüfen,"sprawdzić, czy po szlifowaniu pozostały pęknięcia",spawanie,opracowanie,
+de,Schweißnahtreparatur erfordert eine schriftliche Freigabe,naprawa spoiny wymaga pisemnego zatwierdzenia,spawanie,opracowanie,
+de,Umfang der Schweißnahtreparatur dokumentieren,udokumentować zakres naprawy spoiny,spawanie,opracowanie,
+de,Härte über den Schweißnahtquerschnitt messen,zmierzyć twardość w przekroju spoiny,spawanie,opracowanie,
+de,Härte der Wärmeeinflusszone,twardość strefy wpływu ciepła,spawanie,opracowanie,
+de,vom Nahtübergang aus messen,mierzyć od brzegu spoiny,spawanie,opracowanie,
+de,Schlacke und Spritzer vor der Prüfung entfernen,usunąć żużel i odpryski przed badaniem,spawanie,opracowanie,
+de,Schweißnähte müssen für die Prüfung zugänglich sein,zapewnić dostęp do spoin na potrzeby badań,spawanie,opracowanie,
+de,Volumenprüfung durchführen,przeprowadzić badanie objętościowe,spawanie,opracowanie,
+de,Schweißnahtreparaturverfahren freigeben,zatwierdzić procedurę naprawy spoiny,spawanie,opracowanie,
+de,Charge der Schweißzusätze identifizieren,zidentyfikować partię materiałów dodatkowych do spawania,spawanie,opracowanie,
+de,Elektroden im Trockenschrank lagern,przechowywać elektrody w szafie suszarniczej,spawanie,opracowanie,
+de,Schutzgasbezeichnung prüfen,sprawdzić oznaczenie gazu osłonowego,spawanie,opracowanie,
+de,Schutzgasdurchfluss messen,zmierzyć natężenie przepływu gazu osłonowego,spawanie,opracowanie,
+de,Schweißbaugruppe zur Prüfung freigeben,przekazać zespół spawany do kontroli,spawanie,opracowanie,
+de,Mindesttrockenschichtdicke je Beschichtungslage,minimalna grubość suchej powłoki dla każdej warstwy,powłoki,opracowanie,
+de,Gesamttrockenschichtdicke des Beschichtungssystems,łączna grubość suchej powłoki całego systemu,powłoki,opracowanie,
+de,Schichtdicke an den vorgegebenen Stellen messen,zmierzyć grubość powłoki we wskazanych miejscach,powłoki,opracowanie,
+de,Mittelwert der einzelnen Schichtdickenmesswerte,średnia z poszczególnych odczytów grubości powłoki,powłoki,opracowanie,
+de,Einzelmesswert unterhalb des Mindestwerts,pojedynczy odczyt poniżej wartości minimalnej,powłoki,opracowanie,
+de,Trockenschichtdickenmessgerät kalibrieren,wzorcować miernik grubości suchej powłoki,powłoki,opracowanie,
+de,Messgerät auf einer unbeschichteten Referenzplatte prüfen,sprawdzić miernik na niepowleczonej płycie odniesienia,powłoki,opracowanie,
+de,zinkreiche Grundierung auf vorbereiteten Stahl auftragen,nanieść grunt wysokocynkowy na przygotowaną stal,powłoki,opracowanie,
+de,Grundierung vor dem Überbeschichten aushärten lassen,pozostawić grunt do utwardzenia przed nałożeniem kolejnej warstwy,powłoki,opracowanie,
+de,Beschichtung vor Kondenswasser schützen,chronić powłokę przed kondensacją wilgoci,powłoki,opracowanie,
+de,Stahloberfläche auf Kondenswasser prüfen,"sprawdzić, czy na powierzchni stali występuje kondensacja",powłoki,opracowanie,
+de,bei Oberflächentemperatur über dem Taupunkt auftragen,"nakładać, gdy temperatura powierzchni przekracza punkt rosy",powłoki,opracowanie,
+de,Stahltemperatur muss mindestens,temperatura stali musi wynosić co najmniej,powłoki,opracowanie,
+de,Taupunktabstand bestimmen,wyznaczyć różnicę między temperaturą podłoża a punktem rosy,powłoki,opracowanie,
+de,Umgebungsbedingungen vor jeder Schicht prüfen,sprawdzić warunki otoczenia przed nałożeniem każdej warstwy,powłoki,opracowanie,
+de,Bedingungen im Beschichtungsprotokoll erfassen,zapisać warunki w dzienniku malowania,powłoki,opracowanie,
+de,feuchte Oberfläche nicht beschichten,nie nakładać powłoki na wilgotną powierzchnię,powłoki,opracowanie,
+de,Öl und Fett vom Untergrund entfernen,usunąć olej i tłuszcz z podłoża,powłoki,opracowanie,
+de,Flugrost vor der Beschichtung entfernen,usunąć rdzę nalotową przed nakładaniem powłoki,powłoki,opracowanie,
+de,strahlgereinigten Stahl vor dem Grundieren prüfen,skontrolować stal po oczyszczeniu strumieniowo-ściernym przed gruntowaniem,powłoki,opracowanie,
+de,Sauberkeit des Strahlmittels prüfen,sprawdzić czystość ścierniwa,powłoki,opracowanie,
+de,anhaftenden Staub mit Klebeband prüfen,sprawdzić obecność pozostałego pyłu taśmą samoprzylepną,powłoki,opracowanie,
+de,Oberflächenverunreinigungen vor dem Auftrag prüfen,sprawdzić zanieczyszczenia powierzchni przed nałożeniem powłoki,powłoki,opracowanie,
+de,Fehlstellen in der Beschichtung vor Auslieferung ausbessern,naprawić nieciągłości powłoki przed dostawą,powłoki,opracowanie,
+de,Beschichtung auf Poren prüfen,"sprawdzić, czy w powłoce występują pory",powłoki,opracowanie,
+de,Typenschilder nicht überlackieren,nie zamalowywać tabliczek identyfikacyjnych,powłoki,opracowanie,
+de,Gewindebohrungen beim Lackieren schützen,zabezpieczyć otwory gwintowane podczas malowania,powłoki,opracowanie,
+de,Kontaktflächen vor dem Lackieren abdecken,zabezpieczyć powierzchnie styku przed malowaniem,powłoki,opracowanie,
+de,Reinigung kleiner Bereiche mit kraftbetriebenen Werkzeugen,oczyszczanie małych powierzchni narzędziami z napędem,powłoki,opracowanie,
+de,Beschichtungsausbesserung über die Schadstelle hinausführen,wyprowadzić naprawę powłoki poza obszar uszkodzony,powłoki,opracowanie,
+de,Ränder der vorhandenen Beschichtung auslaufend anschleifen,zeszlifować krawędzie istniejącej powłoki na łagodne przejście,powłoki,opracowanie,
+de,Haftfestigkeit auf dem Begleitprüfblech prüfen,sprawdzić przyczepność powłoki na płytce kontrolnej,powłoki,opracowanie,
+de,Chargennummer jeder Komponente dokumentieren,zapisać numer partii każdego składnika,powłoki,opracowanie,
+de,Lack vor Gebrauch aufrühren,wymieszać farbę przed użyciem,powłoki,opracowanie,
+de,zulässige Verdünnermenge prüfen,sprawdzić dopuszczalną ilość rozcieńczalnika,powłoki,opracowanie,
+de,frisch beschichtete Teile bei der Handhabung schützen,chronić świeżo powleczone elementy podczas przemieszczania,powłoki,opracowanie,
+de,Deckbeschichtung nach der Zwischenbeschichtung auftragen,nałożyć powłokę nawierzchniową po warstwie pośredniej,powłoki,opracowanie,
+de,beschädigte verzinkte Stellen ausbessern,naprawić uszkodzone miejsca ocynkowane,powłoki,opracowanie,
+de,Datum der letzten Beschichtung dokumentieren,zapisać datę nałożenia ostatniej warstwy,powłoki,opracowanie,
+de,Trockenschichtdicke vor dem Verpacken prüfen,sprawdzić grubość suchej powłoki przed pakowaniem,powłoki,opracowanie,
+de,Abschnitte der Rohrleitung,odcinki rurociągu,konstrukcje,opracowanie,
+de,Abstand zwischen Maschinen,odstęp między maszynami,konstrukcje,opracowanie,
+de,Freiraum über der Treppenstufe,wolna wysokość nad stopniem schodów,konstrukcje,opracowanie,
+de,Luftstrecke zwischen spannungsführenden Teilen,odstęp izolacyjny powietrzny między częściami pod napięciem,konstrukcje,opracowanie,
+de,Öffnung in der Rohrwand,otwór w ściance rury,konstrukcje,opracowanie,
+de,Öffnung im Trägersteg,otwór w środniku belki,konstrukcje,opracowanie,
+de,lichte Öffnung der Presse,prześwit prasy,konstrukcje,opracowanie,
+de,Montagearbeiten an der Stahlkonstruktion,prace przy montażu konstrukcji stalowej,konstrukcje,opracowanie,
+de,Abschnitte der Norm,rozdziały normy,konstrukcje,opracowanie,
+de,Abschnitte des Regelwerks,rozdziały przepisów,konstrukcje,opracowanie,
+de,Hohlprofile für den Stahlbau,profile zamknięte do konstrukcji stalowych,konstrukcje,opracowanie,
+de,mechanische Verbindungselemente,mechaniczne elementy złączne,konstrukcje,opracowanie,
+de,Verbundankerschrauben,kotwy wklejane,konstrukcje,opracowanie,
+de,Überstand der Ankerbolzen,wysunięcie śrub kotwiących,konstrukcje,opracowanie,
+de,Schraubenabstand messen,zmierzyć rozstaw śrub,konstrukcje,opracowanie,
+de,Randabstand zu Schraubenlöchern,odległość otworów na śruby od krawędzi,konstrukcje,opracowanie,
+de,Schraubenauflageflächen auf Verunreinigung prüfen,sprawdzić czystość powierzchni przylegania połączeń śrubowych,konstrukcje,opracowanie,
+de,Schweißzugang an den Steifen prüfen,sprawdzić dostęp do spawania przy żebrach,konstrukcje,opracowanie,
+de,Lotrechtigkeit der Stütze prüfen,sprawdzić pionowość słupa,konstrukcje,opracowanie,
+de,Lotabweichung der Stütze,tolerancja pionowości słupa,konstrukcje,opracowanie,
+de,Höhenlage der Fußplatten prüfen,sprawdzić poziom osadzenia blach podstaw,konstrukcje,opracowanie,
+de,Rahmen in der Werkstatt vormontieren,wstępnie zmontować ramę na hali,konstrukcje,opracowanie,
+de,provisorische Abstützung während der Montage,podparcie tymczasowe podczas montażu,konstrukcje,opracowanie,
+de,Montagereihenfolge des Stahlrahmens,kolejność montażu ramy stalowej,konstrukcje,opracowanie,
+de,Ausrichtung vor dem endgültigen Anziehen bestätigen,potwierdzić ustawienie przed końcowym dokręceniem,konstrukcje,opracowanie,
+de,Öffnungsmaße mit der Zeichnung abgleichen,sprawdzić wymiary otworu z rysunkiem,konstrukcje,opracowanie,
+de,im Rahmen der Prüfung,w ramach badania,konstrukcje,opracowanie,
+de,Tragrahmen aus Stahl,stalowa rama nośna,konstrukcje,opracowanie,
+de,tragende Stahlbauteile,elementy nośne konstrukcji stalowej,konstrukcje,opracowanie,
+de,temporärer Heberahmen,tymczasowa rama do podnoszenia,konstrukcje,opracowanie,
+de,Fußplatte auf Ausgleichsblechen montieren,zamontować blachę podstawy na podkładkach poziomujących,konstrukcje,opracowanie,
+de,Verguss unter der Fußplatte prüfen,sprawdzić podlewkę pod blachą podstawy,konstrukcje,opracowanie,
+de,Probemontage vor Versand durchführen,wykonać próbny montaż przed wysyłką,konstrukcje,opracowanie,
+de,zusammengehörige Flächen für die Montage kennzeichnen,oznaczyć odpowiadające sobie powierzchnie do montażu,konstrukcje,opracowanie,
+de,Freiraum um die Flanschschrauben,zapas miejsca wokół śrub kołnierza,konstrukcje,opracowanie,
+de,Passfläche nach dem Schweißen bearbeiten,obrobić powierzchnię pasowaną po spawaniu,obróbka,opracowanie,
+de,vor dem Spannungsarmglühen schruppen,wykonać obróbkę zgrubną przed wyżarzaniem odprężającym,obróbka,opracowanie,
+de,alle Bezugsflächen in einer Aufspannung fertigen,wykończyć wszystkie powierzchnie bazowe w jednym zamocowaniu,obróbka,opracowanie,
+de,Bezug nach dem Umspannen erneut prüfen,ponownie sprawdzić bazę po zmianie zamocowania,obróbka,opracowanie,
+de,Nutbreite an beiden Enden messen,zmierzyć szerokość rowka na obu końcach,obróbka,opracowanie,
+de,Tiefe des Sacklochs prüfen,sprawdzić głębokość otworu nieprzelotowego,obróbka,opracowanie,
+de,Bohrungsgrund eben ausführen,wykonać płaskie dno otworu,obróbka,opracowanie,
+de,Durchmesser vor dem Reiben prüfen,sprawdzić średnicę przed rozwiercaniem,obróbka,opracowanie,
+de,Bohrung auf die angegebene Toleranz fertigen,wykonać otwór z wymaganą tolerancją,obróbka,opracowanie,
+de,Bohrung mit einer Innenmessschraube messen,zmierzyć otwór mikrometrem wewnętrznym,obróbka,opracowanie,
+de,Passung mit der zugehörigen Welle prüfen,sprawdzić pasowanie z wałem współpracującym,obróbka,opracowanie,
+de,Spielpassung des Bolzens,pasowanie luźne sworznia,obróbka,opracowanie,
+de,Übermaßpassung der Buchse,pasowanie wciskowe tulei,obróbka,opracowanie,
+de,radiales Lagerspiel messen,zmierzyć luz promieniowy łożyska,obróbka,opracowanie,
+de,Lage der Gewindebohrungen prüfen,sprawdzić położenie otworów gwintowanych,obróbka,opracowanie,
+de,Gewindetiefe vor der Montage prüfen,sprawdzić głębokość gwintu przed montażem,obróbka,opracowanie,
+de,Gewinde nach der Bearbeitung reinigen,oczyścić gwinty po obróbce,obróbka,opracowanie,
+de,scharfe Ecken nach dem Fräsen entfernen,usunąć ostre naroża po frezowaniu,obróbka,opracowanie,
+de,Senkdurchmesser prüfen,sprawdzić średnicę pogłębienia,obróbka,opracowanie,
+de,eine volle Umdrehung auf Rundlauf prüfen,sprawdzić bicie podczas pełnego obrotu,obróbka,opracowanie,
+de,bearbeitete Oberflächen mit Korrosionsschutzmittel schützen,zabezpieczyć powierzchnie obrobione środkiem antykorozyjnym,obróbka,opracowanie,
+de,Oberflächenrauheit entlang der bearbeiteten Fläche prüfen,sprawdzić chropowatość na powierzchni obrobionej,obróbka,opracowanie,
+de,Parallelität der Anlageflächen messen,zmierzyć równoległość powierzchni przylegania,obróbka,opracowanie,
+de,Rechtwinkligkeit benachbarter Flächen prüfen,sprawdzić prostopadłość sąsiednich powierzchni,obróbka,opracowanie,
+de,Aufmaß zum Flachschleifen,naddatek na szlifowanie powierzchni płaskich,obróbka,opracowanie,
+de,Späne aus Sacklöchern entfernen,usunąć wióry z otworów nieprzelotowych,obróbka,opracowanie,
+de,Bauteilmaße bei Raumtemperatur messen,zmierzyć wymiary części w temperaturze pokojowej,obróbka,opracowanie,
+de,Länge nach dem Planen prüfen,sprawdzić długość po planowaniu,obróbka,opracowanie,
+de,Dichtflächen vor Kratzern schützen,chronić powierzchnie uszczelniające przed zarysowaniem,obróbka,opracowanie,
+de,Kanten bearbeiteter Bohrungen entgraten,usunąć zadziory z krawędzi obrobionych otworów,obróbka,opracowanie,
+de,Anlageflächen frei von Graten halten,zapewnić brak zadziorów na powierzchniach przylegania,obróbka,opracowanie,
+de,Teilprofil mit einer Schablone prüfen,sprawdzić częściowy profil za pomocą szablonu,obróbka,opracowanie,
+de,Zentrierbohrung für nachfolgendes Drehen,nakiełek do dalszej obróbki tokarskiej,obróbka,opracowanie,
+de,Steigung des Innengewindes prüfen,sprawdzić skok gwintu wewnętrznego,obróbka,opracowanie,
+de,Planlauf der Stirnfläche messen,zmierzyć bicie czołowe powierzchni,obróbka,opracowanie,
+de,Einhaltung der angegebenen Toleranz prüfen,sprawdzić zgodność z podaną tolerancją,kontrola,opracowanie,
+de,zulässige Abweichung vom Nennwert,dopuszczalna odchyłka od wartości nominalnej,kontrola,opracowanie,
+de,vorgegebenen Grenzwert nicht überschreiten,nie przekraczać podanej wartości granicznej,kontrola,opracowanie,
+de,darf den vorgegebenen Wert nicht unterschreiten,nie może być mniejsze od podanej wartości,kontrola,opracowanie,
+de,darf den vorgegebenen Wert nicht überschreiten,nie może być większe od podanej wartości,kontrola,opracowanie,
+de,Haltepunkt vor Freigabe,punkt zatrzymania przed zwolnieniem wyrobu,kontrola,opracowanie,
+de,Beobachtungspunkt bei der Maßprüfung,punkt obserwacji podczas kontroli wymiarowej,kontrola,opracowanie,
+de,Änderungsstand des Prüfplans,rewizja planu kontroli i badań,kontrola,opracowanie,
+de,Probe vor dem Zuschnitt prüfen,skontrolować próbkę przed cięciem,kontrola,opracowanie,
+de,Lage der Unregelmäßigkeit kennzeichnen,oznaczyć położenie niezgodności,kontrola,opracowanie,
+de,Größe der Anzeige dokumentieren,zapisać wielkość wskazania,kontrola,opracowanie,
+de,Anzeigen oberhalb der Bewertungsgrenze melden,zgłosić wskazania powyżej progu oceny,kontrola,opracowanie,
+de,Kalibrierdatum des Geräts prüfen,sprawdzić datę wzorcowania przyrządu,kontrola,opracowanie,
+de,kalibriertes Dickenmessgerät verwenden,użyć wzorcowanego grubościomierza,kontrola,opracowanie,
+de,Eignung des Prüfkopfs bestätigen,potwierdzić przydatność głowicy badawczej,kontrola,opracowanie,
+de,geprüfte Oberflächen kennzeichnen,oznaczyć skontrolowane powierzchnie,kontrola,opracowanie,
+de,betroffenen Bereich erneut prüfen,ponownie skontrolować obszar objęty zmianą,kontrola,opracowanie,
+de,Fotos in den Prüfbericht aufnehmen,dołączyć zdjęcia do protokołu badania,kontrola,opracowanie,
+de,Messunsicherheit im Bericht angeben,podać niepewność pomiaru w raporcie,kontrola,opracowanie,
+de,Teile erst nach der Endabnahme freigeben,zwolnić części dopiero po odbiorze końcowym,kontrola,opracowanie,
+de,Abweichungsbericht erstellen,sporządzić raport niezgodności,kontrola,opracowanie,
+de,Entscheidung über nichtkonforme Teile prüfen,sprawdzić sposób postępowania z częściami niezgodnymi,kontrola,opracowanie,
+de,Fertigung bis zur Freigabe aussetzen,wstrzymać produkcję do uzyskania zatwierdzenia,kontrola,opracowanie,
+de,Kennzeichnung nicht entfernen,nie usuwać oznaczenia identyfikacyjnego,kontrola,opracowanie,
+de,Prüfdatum dokumentieren,zapisać datę kontroli,kontrola,opracowanie,
+de,Unterschrift des Prüfers ergänzen,dodać podpis kontrolera,kontrola,opracowanie,
+de,Freigabestatus des Dokuments prüfen,sprawdzić status zatwierdzenia dokumentu,kontrola,opracowanie,
+de,letzter freigegebener Zeichnungsstand,najnowsza zatwierdzona rewizja rysunku,kontrola,opracowanie,
+de,Stichprobenprüfung zur Losabnahme,kontrola wyrywkowa przy odbiorze partii,kontrola,opracowanie,
+de,von der zugänglichen Seite prüfen,przeprowadzić badanie od dostępnej strony,kontrola,opracowanie,
+de,Prüfverfahren und Prüfumfang angeben,podać metodę i zakres badania,kontrola,opracowanie,
+de,Erfordernis einer Wiederholungsprüfung prüfen,"sprawdzić, czy wymagane jest ponowne badanie",kontrola,opracowanie,
+de,Schmelzennummer auf dem Werkstoffzeugnis,numer wytopu na świadectwie materiałowym,materiały,opracowanie,
+de,Schmelzennummer mit dem Zeugnis abgleichen,sprawdzić zgodność numeru wytopu ze świadectwem,materiały,opracowanie,
+de,Charge auf dem Lieferschein erfassen,zapisać partię na dokumencie dostawy,materiały,opracowanie,
+de,Werkstoffrückverfolgbarkeit nach dem Zuschnitt,identyfikowalność materiału po cięciu,materiały,opracowanie,
+de,Werkstoffsorte auf jedem Rohling kennzeichnen,oznaczyć gatunek materiału na każdej formatce,materiały,opracowanie,
+de,Blechdicke anhand des Zeugnisses prüfen,sprawdzić grubość blachy według świadectwa,materiały,opracowanie,
+de,freigegebener Ersatzwerkstoff,zatwierdzony materiał zastępczy,materiały,opracowanie,
+de,Werkstoffspezifikation in der Bestellung,specyfikacja materiałowa w zamówieniu,materiały,opracowanie,
+de,Lieferzustand des Werkstoffs erfassen,zapisać stan dostawy materiału,materiały,opracowanie,
+de,Zugversuch quer zur Walzrichtung,próba rozciągania w poprzek kierunku walcowania,materiały,opracowanie,
+de,Kerbschlagprüfung bei vorgegebener Temperatur,próba udarności w określonej temperaturze,materiały,opracowanie,
+de,nahtlose Stahlrohre,rury stalowe bez szwu,materiały,opracowanie,
+de,Teilenummer der Schweißbaugruppe,numer części zespołu spawanego,BOM,opracowanie,
+de,Teilenummer der übergeordneten Baugruppe,numer części zespołu nadrzędnego,BOM,opracowanie,
+de,Positionsnummer der Stückliste,numer pozycji w wykazie części,BOM,opracowanie,
+de,alle mitgelieferten Verbindungselemente in die Stückliste aufnehmen,uwzględnić wszystkie dostarczane elementy złączne w wykazie części,BOM,opracowanie,
+de,Menge je Zeichnungsposition,liczba sztuk według pozycji rysunku,BOM,opracowanie,
+de,Teilemenge vor der Montage,liczba części przed montażem,BOM,opracowanie,
+de,Menge in der Bestelleinheit,ilość w jednostce zamówienia,BOM,opracowanie,
+de,Gesamtwerkstoffgewicht des Auftrags,łączna masa materiału dla zamówienia,BOM,opracowanie,
+de,in Hersteller-Standardlängen liefern,dostarczyć w standardowych długościach producenta,BOM,opracowanie,
+de,Schnittzugabe bei der Lagerlänge berücksichtigen,uwzględnić naddatek na cięcie w długości materiału,BOM,opracowanie,
+de,Teilenummer nicht ändern,nie zmieniać numeru części,BOM,opracowanie,
+de,Zeichnung ersetzt den vorherigen Änderungsstand,rysunek zastępuje wcześniejszą rewizję,BOM,opracowanie,
+de,Positionsnummer auf der Baugruppenzeichnung,numer pozycji części na rysunku zespołu,BOM,opracowanie,
+de,Werkstoffkennzeichen des Kunden,identyfikator materiału klienta,BOM,opracowanie,
+de,aktualisierte Stückliste ausgeben,wydać zaktualizowany wykaz części,BOM,opracowanie,
+de,Liefermenge mit der Bestellung abgleichen,porównać ilość dostarczoną z zamówieniem,BOM,opracowanie,
+de,Teile nach Positionsnummer verpacken,pakować części według numeru pozycji,BOM,opracowanie,
+de,Packliste der Sendung beilegen,dołączyć listę pakunkową do przesyłki,BOM,opracowanie,
+de,jedes Packstück mit der Bestellnummer kennzeichnen,oznaczyć każde opakowanie numerem zamówienia,BOM,opracowanie,
+de,Schmelzennummer am Restmaterial erhalten,zachować numer wytopu na pozostałym materiale,BOM,opracowanie,
+de,Maschine wieder in Betrieb nehmen,przywrócić maszynę do eksploatacji,utrzymanie,opracowanie,
+de,Lebensdauer der Beschichtung,trwałość powłoki,utrzymanie,opracowanie,
+de,auf Anfrage bereitstellen,udostępnić na żądanie,utrzymanie,opracowanie,
+de,Zustand der Anlage nach der Wartung,stan urządzenia po konserwacji,utrzymanie,opracowanie,
+de,Prüfung nach Inbetriebnahme,kontrola po oddaniu do eksploatacji,utrzymanie,opracowanie,
+de,Schutzmaßnahmen vor der Inbetriebnahme,środki ochronne przed uruchomieniem,utrzymanie,opracowanie,
+de,bidirektionaler Pegelwandler,dwukierunkowy konwerter poziomów napięcia,utrzymanie,opracowanie,
+de,Hochspannungsschaltanlage,rozdzielnica wysokiego napięcia,utrzymanie,opracowanie,
+de,Übergangswiderstand der Klemmen,rezystancja stykowa zacisków,utrzymanie,opracowanie,
+de,Bewegungsfreiraum des Lüfters prüfen,sprawdzić wolną przestrzeń potrzebną do pracy wentylatora,utrzymanie,opracowanie,
+de,Schutzabdeckung vor der Prüfung entfernen,zdjąć osłonę przed kontrolą,utrzymanie,opracowanie,
+de,beschädigte Schutzabdeckung ersetzen,wymienić uszkodzoną osłonę,utrzymanie,opracowanie,
+de,Lager auf übermäßiges Spiel prüfen,"sprawdzić, czy łożysko nie ma nadmiernego luzu",utrzymanie,opracowanie,
+de,Ausrichtung der Kupplung prüfen,sprawdzić ustawienie sprzęgła,utrzymanie,opracowanie,
+de,Dichtung auf Leckage prüfen,sprawdzić szczelność uszczelnienia,utrzymanie,opracowanie,
+de,tatsächlich aufgebrachtes Anziehdrehmoment dokumentieren,zapisać faktycznie zastosowany moment dokręcania,utrzymanie,opracowanie,
+de,PEX-Rohre verbinden,podłączać rury z polietylenu usieciowanego,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/ab3d3d36-0242-41b0-bf5e-d8301171b14a
+de,Lackiergerät reinigen,czyścić sprzęt do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/c45efdbc-08f7-4d95-b9c9-1fc63c9b40c4
+de,Rohrleitungen verlegen,układać instalację rurową,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/5db4eeb9-e064-474b-a9de-85cc6bbf97e4
+de,Abwasserrohre verlegen,kłaść rury kanalizacyjne,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/f0d4e3d4-2fb0-4ee2-bfee-f06416f7097a
+de,mit Farbspritzpistole lackieren,malować pistoletem natryskowym do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/4c68d1c3-66d9-4631-a6ff-b13d2ce9ff17
+de,Fahrzeuge für die Lackierung vorbereiten,przygotować pojazdy do malowania,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/9a8cc769-a41a-4873-8fb1-fdda0aedc94d
+de,Rohrbettung herstellen,kłaść podłoże pod rurami,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/2d82ef7d-788f-4ee5-a5dc-2c43a2006fe0
+de,Messinstrumente nutzen,korzystać z przyrządów pomiarowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/b92758d4-4591-4df1-9ceb-f907aa71ebd9
+de,elektrische Ausstattung von Automobilen installieren,instalować motoryzacyjny sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/7bb2bd48-0da4-427a-a94f-1eddf5565eba
+de,elektrische Ausstattung von Fahrzeugen warten,utrzymywać urządzenia elektryczne zamontowane w pojazdach,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/ec7ec825-4d6d-4cd1-9993-a96c479e049e
+de,elektrische Ausstattung von Fahrzeugen instand setzen,naprawiać sprzęt elektryczny w pojeździe,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/32285d7b-8c1f-4174-bff3-db01cbd7de44
+de,elektrische Geräte testen,testować sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3f6dc31c-ceef-4e93-9d8a-b4b862cf9b51
+de,Präzisionswerkzeuge verwenden,posługiwać się narzędziami o wysokiej precyzji,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/a99c6783-50c0-4f7a-99df-bf93429ef6dc
+de,Wärmepumpenanlagen planen,projektować instalacje pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3e37d714-4d65-416d-a138-46f7e2a98073
+de,Rohrleitungen mit verschiedenen Lösungskonzepten für die Beschichtung konstruieren,projektować rurociągi z różnymi powłokami,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/3ef76cca-f763-4ec0-b4b7-71971e0f35ff
+de,neue Schweißtechniken entwickeln,opracowywać nowe techniki spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/d73a88a6-6325-4c2b-887c-5d598580afad
+de,Lötabfälle entsorgen,utylizować odpady lutownicze,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/3a2f0b3f-8203-466f-89f9-207316ade4da
+de,elektronische Messgeräte bedienen,obsługiwać elektroniczne narzędzia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/a9b68e58-766a-403d-b5fe-955b57bdad1b
+de,Präzisionsmaschinen bedienen,obsługiwać maszyny precyzyjne,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/d8045ecd-22f3-4711-bb51-58969d9f28c7
+de,wissenschaftliche Messinstrumente bedienen,obsługiwać przyrządy do przeprowadzania pomiarów w celach naukowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/cb1a2fbf-242d-4a4e-a466-588378f124c1
+de,Durchführbarkeitsstudie zu Wärmepumpen ausführen,przeprowadzać studia wykonalności dotyczące pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/395ace35-e463-4dc7-8181-c2dd43885107
+de,Schweißtechniken erforschen,badać techniki spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/8ed0f653-795d-422b-8856-a55ec250bb88
+de,elektrische Anlagen beschichten,pokrywać urządzenia elektryczne powłoką ochronną,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/27f461a7-3bf9-47e5-9e46-a2aa13cf4064
+de,Weichlöttechniken anwenden,stosować techniki lutownicze,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/136596a4-00b5-4ed3-bb6e-717198c1ccbe
+de,Wellenlötmaschine bedienen,obsługiwać maszynę do lutowania falowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/7c4c12fa-a7fa-4a9c-a7e8-cf781527948e
+de,Leiterplatten auf das Löten vorbereiten,przygotowywać płytkę do lutowania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a942690f-e4a2-497f-b66a-69ed2bf77615
+de,abrasive Strahlverfahren,procesy obróbki strumieniowo-ściernej,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/27247d7e-d327-4ba2-87fe-215143be6453
+de,Lichtbogenschweißverfahren anwenden,stosować techniki spawania łukowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/27d26fd6-5795-4f0a-884e-112df7c68314
+de,Hartlöttechniken anwenden,stosować techniki lutowania twardego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/43032597-223c-4559-bdf9-abf0a312839a
+de,Präzisionsmetallbearbeitungstechniken anwenden,stosować precyzyjne techniki obróbki metali,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/98d0c976-2966-4f72-831b-ffd1f531a2c6
+de,Punktschweißverfahren anwenden,stosować techniki zgrzewania punktowego,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/38a32307-bb1e-4593-8fa2-e31384417649
+de,Hydrauliksysteme installieren,montować układy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/753b1781-ea44-4eea-b84a-f8a76fbd6c4d
+de,Druckluftanlagen installieren,instalować układy pneumatyczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/82da5835-1759-4eeb-9d58-a834ee80384e
+de,hydraulische Schmiedepresse warten,dbać o hydrauliczną prasę kuźniczą,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/1d52ab5a-56b7-4b14-b84d-9e7583602b39
+de,Herstellung von Pumpen und Kompressoren,produkcja pomp i sprężarek,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a6f8dabe-476b-433f-9f89-c0f839a9991c
+de,Herstellung von Stahltrommeln und ähnlichen Behältnissen,produkcja bębnów stalowych i podobnych pojemników,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/92e05418-6986-4374-b3e9-00becdf54b57
+de,Teile von Fertigprodukten messen,dokonywać pomiaru części wytwarzanych produktów,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/36aa8d72-84b2-4abc-a30b-cdee19363cb3
+de,Autogenschweißbrenner bedienen,obsługiwać tlenowo-paliwowy palnik do spawania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/14b4a40e-da80-452a-86d6-88a959052219
+de,Präzisionsmessgeräte bedienen,obsługiwać precyzyjne urządzenia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/42c25baf-ccb3-47d9-a872-bb2ceb615538
+de,Lötgeräte bedienen,obsługiwać sprzęt do lutowania,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/f30a7ea4-77dd-452c-8a2d-b06c12606a7f
+de,Schweißausrüstung bedienen,obsługiwać sprzęt spawalniczy,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/2fcd95a4-1f9a-41cf-95a9-4701bde476b4
+de,Metallaktivgasschweißungen durchführen,spawać metodą MAG,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/60ff3eac-7d4d-4e51-87b8-74c3b5d62498
+de,Wolframinertgasschweißungen durchführen,spawać metodą TIG,spawanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a51adea8-bf02-488a-a0d8-b0961caca5b0
+de,Querschlitten einer Drehmaschine ansetzen,ustawiać suport poprzeczny tokarki,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/3ac73c5e-2b4a-46c4-8096-2b5d2af00591
+de,metallische Werkstücke entzundern,usuwać zgorzelinę z przedmiotów obrabianych,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/d8e4be26-e875-4e1a-a136-86d7d8eb024e
+de,Bewehrungsstahl verbinden,wiązać stal zbrojeniową,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/e9b19e2f-7ee7-4a6c-9ca9-639e02252824
+de,Laserstrahlmessung prüfen,weryfikować pomiary wiązek laserowych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/b0b3e72c-f6fb-4b02-b867-267e781cfdf1
+de,Messmaschinen einstellen,dostosowywać maszyny pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/236c446a-f4ff-4893-850a-0d93250c551f
+de,Phosphatierung bei metallischen Werkstücken anwenden,nakładać powłokę fosforanową na metalowy przedmiot obrabiany,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/474a346e-fe75-4bbb-ae59-4c64936a68ad
+de,fertige Lackierung polieren,polerować gotową powłokę lakierniczą,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/f5acdfb9-0e81-4732-a658-e13c03d3c51b
+de,metallische Werkstücke galvanisieren,galwanizować metalowe przedmioty obrabiane,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/1974b36d-df02-4a61-910d-90f91699759c
+de,Ofentemperatur messen,dokonywać pomiaru temperatury w piecu,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/1a0d7ac7-71d6-4efd-84d3-199f88821bc3
+de,Beschichtungsvorschriften überwachen,monitorować zgodność ze specyfikacjami technicznymi wykonywania powłok,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/71475d96-7a21-447f-921a-67392e3702d2
+de,Schleif-Handwerkzeuge benutzen,obsługiwać ręczne narzędzia do szlifowania,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/e2992bda-8a68-4eae-b78a-697b07800334
+de,hydraulische Pumpen bedienen,obsługiwać pompy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/a6dcd5bd-d498-4469-96c9-cbc46e8efd04
+de,Hebezeug bedienen,obsługiwać sprzęt do podnoszenia,konstrukcje,ESCO 1.2.1,https://data.europa.eu/esco/skill/c3d61bcf-e698-4d39-8db1-388284dbfc74
+de,metallische Werkstücke parkerisieren,parkeryzować metalowe przedmioty obrabiane,obróbka,ESCO 1.2.1,https://data.europa.eu/esco/skill/1ff6b3ea-2ab7-4a33-bfa2-4c6111b399b1
+de,Messgeräte zusammenbauen,składać urządzenia pomiarowe,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/940d02e8-0199-4b5b-bba4-19547aa9b498
+de,Präzisionsinstrumente kalibrieren,kalibrować przyrządy do przeprowadzania precyzyjnych pomiarów,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/6532ef3b-1685-4de7-a858-d31fdaa435ca
+de,Bestandteile von elektrischen Geräten,części składowe sprzętu elektrycznego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/e5ad0cce-e3d5-4c60-8504-5d1c7e3b55b9
+de,Bestimmungen zu elektrischen Geräten,przepisy dotyczące sprzętu elektrycznego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/2aff3316-15b8-4ca1-8ae2-270bd5fd22e1
+de,Kältemittelpumpen handhaben,obsługiwać pompy do przesyłu czynnika chłodniczego,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/0654d206-36a6-4d37-bb98-eb8bd33af3c5
+de,Wärmepumpe installieren,montować pompy ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/00735755-adc6-4ea0-b034-b8caff339c9f
+de,elektrische Ausrüstung instand halten,dbać o sprzęt elektryczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/386774ac-fe5b-431a-b485-9aec0bf5c09e
+de,Hydraulikanlagen warten,dbać o systemy hydrauliczne,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/8eebf05f-4495-4fd5-b1f0-cb85750295be
+de,elektrische Eigenschaften messen,dokonywać pomiaru właściwości elektrycznych,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/270de514-3206-4cf9-b122-0f148ab06fa1
+de,hydraulische Hebevorrichtung bedienen,obsługiwać dźwignik hydrauliczny,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/910d3486-db3e-40ec-a632-fea4db55dc59
+de,Steuerung für hydraulische Maschinen bedienen,obsługiwać panel sterowania maszyn hydraulicznych,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/bb75528c-a953-459e-bd48-f90a8a7a0cf3
+de,Anzeichen von Korrosion erkennen,rozpoznawać oznaki korozji,powłoki,ESCO 1.2.1,https://data.europa.eu/esco/skill/b0279338-ddfa-473d-b961-fa51b1185612
+de,Arten von Wärmepumpen,rodzaje pomp ciepła,utrzymanie,ESCO 1.2.1,https://data.europa.eu/esco/skill/59998878-fa14-458a-9085-06b45e89df1b
+de,Prüfeinrichtungen benutzen,korzystać z urządzeń do badań,kontrola,ESCO 1.2.1,https://data.europa.eu/esco/skill/74374d09-7a54-4a05-ae78-d5940423de7c

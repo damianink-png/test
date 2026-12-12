@@ -5,6 +5,7 @@ import csv
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
+from requirements import cases
 
 
 ROOT=Path(__file__).parent
@@ -14,10 +15,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--results',type=Path,required=True)
     p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--cases',type=Path)
     p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
     args=p.parse_args()
     manifest={row['id']:row for line in args.manifest.read_text(encoding='utf-8').splitlines()
               for row in [json.loads(line)]}
+    for row in cases(args.cases):
+        if row['id'] in manifest:
+            raise ValueError(f"Duplicated control ID {row['id']}")
+        manifest[row['id']] = row
     received={}
     status=Counter()
     formats=defaultdict(Counter)
@@ -26,6 +32,7 @@ def main():
     total=Counter()
     by_language = defaultdict(Counter)
     glossary_hits = defaultdict(lambda: defaultdict(Counter))
+    controls = defaultdict(lambda: defaultdict(Counter))
 
     def count_translation(counter, prefix, values, truncated):
         for key, value in values.items():
@@ -61,6 +68,16 @@ def main():
                 language_checks = by_language[record['language']]
                 for counter in (total, language_checks):
                     count_translation(counter, 'base_', record['before'], record.get('base_truncated', False))
+            if 'control_after' in record and not (record.get('base_truncated') or record.get('expanded_truncated')):
+                for variant in ('before', 'after'):
+                    checks = record[f'control_{variant}']
+                    for language in ('all',record['language']):
+                        result = controls[language][variant]
+                        result['scored'] += 1
+                        result['hits'] += checks['expected_found']
+                        result['forbidden'] += checks['forbidden_found']
+                        result['constraints'] += checks['constraints_pass']
+                        result['all_passed'] += checks['expected_found'] and checks['constraints_pass'] and not checks['forbidden_found']
             if 'after' in record:
                 total['parallel_glossary_comparisons'] += 1
                 for counter in (total, language_checks):
@@ -70,7 +87,7 @@ def main():
                     total['truncated_pairs_removed_from_glossary_review'] += 1
                     continue
                 before, after = record['before'], record['after']
-                for metric in ('numeric_tokens_kept', 'values_with_units_kept', 'standard_codes_kept'):
+                for metric in ('numeric_tokens_kept', 'values_with_units_kept', 'standard_codes_kept', 'technical_constraints_kept'):
                     if before.get(metric, 0) != after.get(metric, 0):
                         change = 'improved' if after.get(metric, 0) > before.get(metric, 0) else 'regressed'
                         total[f'paired_{metric}_{change}'] += 1
@@ -95,7 +112,7 @@ def main():
                         group['numeric_regression'].add(record.get('sha256') or record['id'])
     summary={'scheduled':len(manifest),'reported':len(received),'missing':len(manifest)-len(received),
              'status':dict(status),'formats':formats,'families':families,'checks':dict(total),
-             'translation_by_language':by_language,'paired_term_hits':glossary_hits}
+             'translation_by_language':by_language,'paired_term_hits':glossary_hits,'control_cases':controls}
     args.report.mkdir(parents=True,exist_ok=True)
     (args.report/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (args.report/'document-status.csv').open('w',encoding='utf-8-sig',newline='') as stream:
@@ -108,6 +125,21 @@ def main():
                              result.get('language',''),result.get('location',''),result.get('sha256',''),result.get('pages',''),
                              result.get('formula_count',''),result.get('excel_formula_signature_equal',''),result.get('error',''),
                              result.get('excel_sample_rewritten','')])
+    if args.cases:
+        with (args.report/'control-case-results.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.writer(stream, delimiter=';')
+            writer.writerow(['ID', 'Język', 'Temat', 'Tekst źródłowy', 'Stan', 'XL termin', 'XL błąd',
+                             'XL warunek', 'Kontekst termin', 'Kontekst błąd', 'Kontekst warunek'])
+            for id_, row in manifest.items():
+                if row['family'] != 'context-regression':
+                    continue
+                result = received.get(id_, {})
+                checks = ('expected_found', 'forbidden_found', 'constraints_pass')
+                writer.writerow([
+                    id_, row['lang'], row['topic'], row['text'], result.get('status', 'brak wyniku'),
+                    *(result.get(f'control_{variant}', {}).get(check, '')
+                      for variant in ('before', 'after') for check in checks),
+                ])
     with (args.report/'glossary-review.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream,delimiter=';')
         writer.writerow(['Język','Termin','Sugerowany odpowiednik','Różne dokumenty','Trafienia po zmianie','Regresje terminu','Regresje liczb lub jednostek','Status'])
@@ -141,6 +173,19 @@ def main():
                 lines.append(
                     f"| {language} | {labels.get(kind, kind)} | {counts['checks']} | "
                     f"{counts['before']} | {counts['after']} | {counts['gains']} | {counts['losses']} |"
+                )
+    if controls:
+        lines.extend(['', '## Przypadki kontrolne', '',
+                      '| Język | Wariant | Oceniono | Poprawny termin | Błędna podpowiedź w tekście | Warunek zachowany | Wszystkie kontrole zaliczone |',
+                      '| --- | --- | ---: | ---: | ---: | ---: | ---: |'])
+        for language, variants in sorted(controls.items()):
+            if language == 'all':
+                continue
+            for variant, label in (('before', 'XL'), ('after', 'kontekstowy')):
+                result = variants[variant]
+                lines.append(
+                    f"| {language} | {label} | {result['scored']} | {result['hits']} | {result['forbidden']} | "
+                    f"{result['constraints']} | {result['all_passed']} |"
                 )
     (args.report/'Raport.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print('\n'.join(lines))

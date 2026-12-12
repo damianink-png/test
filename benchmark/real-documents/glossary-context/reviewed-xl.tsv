@@ -1,0 +1,20 @@
+language	source	previous_target	target	note
+en	Sections	Szlify		Use the concrete phrase for a section of a structure, a regulation, or a weld macrosection.
+en	activity	aktywność promieniotwórcza		Activity in work and manufacturing requirements describes an action.
+en	opening	prześwit prasy		An opening can describe an aperture, a clearance, or an operation.
+en	clearance	odstęp izolacyjny		An insulating clearance requires explicit electrical context.
+en	request	ogłoszenie		Upon request means on demand.
+en	service	usługa		Corrections cover returning equipment to operation and service life.
+en	resistance	opór czynny		The resistance can be electrical, thermal, or mechanical.
+en	Fasteners	Zaczepy	elementy złączne	Generic mechanical fasteners are not limited to catches.
+en	translator	transformator separacyjny		For a voltage level translator use the contextual phrase.
+en	Switchgear	Przekładnia	aparatura rozdzielcza i łączeniowa	Use electrical terminology.
+en	enclosures	element zabudowy		Use a scoped phrase for the kind of enclosure.
+en	control equipment	utrzymywać sprzęt	urządzenia sterujące	The noun phrase denotes control apparatus.
+en	Shaft couplings	Zblocza sprzęgła	sprzęgła wałów	Mechanical shaft couplings.
+de	Schweißverfahren	techniki lutownicze	proces spawania	Welding processes require welding terminology.
+de	Rahmen	podwozie		Use scoped phrases for frames and for expressions such as im Rahmen.
+de	Schutzmaßnahmen	zabezpieczenia techniczne	środki ochronne	Generic precautions include more than engineered safeguards.
+de	Behälter	kontener do przewozu luzem		A generic vessel needs a narrower source phrase before forcing bulk transport.
+de	Rohrleitungen	Kanały	rurociągi	Use the mechanical engineering term for piping.
+de	Anlage	instalacja		Context distinguishes a plant, equipment, an installation, and an appendix.

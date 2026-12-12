@@ -1,0 +1,238 @@
+domain	en	de	pl
+spawanie	grind the weld flush with the base metal	Schweißnaht bündig mit dem Grundwerkstoff verschleifen	zeszlifować spoinę na równo z powierzchnią materiału rodzimego
+spawanie	transverse sections of welds	Querschnitte von Schweißnähten	przekroje poprzeczne spoin
+spawanie	examine the macrosection of the weld	Makroschliff der Schweißnaht untersuchen	zbadać zgład makroskopowy spoiny
+spawanie	record the weld number in the register	Schweißnahtnummer im Verzeichnis erfassen	zapisać numer spoiny w rejestrze
+spawanie	assign a unique weld number	eindeutige Schweißnahtnummer vergeben	nadać spoinie jednoznaczny numer
+spawanie	welding process used	angewendetes Schweißverfahren	zastosowany proces spawania
+spawanie	welding processes for metallic materials	Schweißverfahren für metallische Werkstoffe	procesy spawania materiałów metalowych
+spawanie	qualify the welding procedure before production	Schweißverfahren vor Fertigungsbeginn qualifizieren	zakwalifikować technologię spawania przed rozpoczęciem produkcji
+spawanie	record the essential variables of the WPS	wesentliche Einflussgrößen der Schweißanweisung dokumentieren	zapisać zmienne istotne instrukcji technologicznej spawania
+spawanie	review the supporting qualification records	zugehörige Qualifizierungsnachweise prüfen	sprawdzić dokumenty potwierdzające kwalifikowanie technologii
+spawanie	qualification range for material thickness	Geltungsbereich der Qualifizierung für die Werkstoffdicke	zakres kwalifikowania według grubości materiału
+spawanie	welder qualification for the welding position	Schweißerprüfung für die Schweißposition	kwalifikacje spawacza w danej pozycji spawania
+spawanie	verify the validity of the welder qualification	Gültigkeit der Schweißerprüfung prüfen	sprawdzić ważność kwalifikacji spawacza
+spawanie	joint preparation before tack welding	Fugenvorbereitung vor dem Heften	przygotowanie złącza przed spawaniem sczepnym
+spawanie	check the root gap along the joint	Wurzelspalt entlang der Fuge prüfen	sprawdzić szczelinę w grani na całej długości złącza
+spawanie	check the bevel angle before fit-up	Fasenwinkel vor dem Ausrichten prüfen	sprawdzić kąt ukosowania przed spasowaniem
+spawanie	measure the root face thickness	Dicke des Wurzelstegs messen	zmierzyć grubość progu w grani
+spawanie	misalignment of the joint edges	Kantenversatz der Fuge	przesunięcie krawędzi złącza
+spawanie	limit the mismatch at the joint	Kantenversatz an der Fuge begrenzen	ograniczyć przesunięcie krawędzi złącza
+spawanie	use run-on and run-off tabs	Anlauf- und Auslaufbleche verwenden	użyć płytek dobiegowych i wybiegowych
+spawanie	remove the backing strip after welding	Schweißbadsicherung nach dem Schweißen entfernen	usunąć podkładkę spawalniczą po spawaniu
+spawanie	remove the run-off tabs after welding	Auslaufbleche nach dem Schweißen entfernen	usunąć płytki wybiegowe po spawaniu
+spawanie	avoid arc strikes outside the joint	Lichtbogenzündstellen außerhalb der Fuge vermeiden	unikać zajarzeń łuku poza złączem
+spawanie	verify complete penetration at the root	vollständige Durchschweißung an der Nahtwurzel prüfen	sprawdzić pełny przetop w grani spoiny
+spawanie	check the effective weld length	wirksame Schweißnahtlänge prüfen	sprawdzić efektywną długość spoiny
+spawanie	weld length excluding the end craters	Nahtlänge ohne Endkrater	długość spoiny z wyłączeniem kraterów końcowych
+spawanie	weld around the entire perimeter	rundum verschweißen	wykonać spoinę na całym obwodzie
+spawanie	continuous fillet weld on both sides	durchgehende Kehlnaht auf beiden Seiten	ciągła spoina pachwinowa po obu stronach
+spawanie	fillet weld leg length	Schenkellänge der Kehlnaht	długość ramienia spoiny pachwinowej
+spawanie	weld throat dimension on the drawing	Kehlnahtdicke in der Zeichnung	grubość spoiny pachwinowej podana na rysunku
+spawanie	do not weld over existing cracks	bestehende Risse nicht überschweißen	nie nadspawywać istniejących pęknięć
+spawanie	remove the defective weld to sound metal	fehlerhafte Naht bis auf fehlerfreies Metall entfernen	usunąć wadliwą spoinę aż do zdrowego metalu
+spawanie	check for remaining cracks after grinding	nach dem Schleifen auf verbliebene Risse prüfen	sprawdzić, czy po szlifowaniu pozostały pęknięcia
+spawanie	weld repair requires written approval	Schweißnahtreparatur erfordert eine schriftliche Freigabe	naprawa spoiny wymaga pisemnego zatwierdzenia
+spawanie	record the extent of the weld repair	Umfang der Schweißnahtreparatur dokumentieren	udokumentować zakres naprawy spoiny
+spawanie	measure the hardness across the weld	Härte über den Schweißnahtquerschnitt messen	zmierzyć twardość w przekroju spoiny
+spawanie	heat-affected zone hardness	Härte der Wärmeeinflusszone	twardość strefy wpływu ciepła
+spawanie	measure from the weld toe	vom Nahtübergang aus messen	mierzyć od brzegu spoiny
+spawanie	remove slag and spatter before inspection	Schlacke und Spritzer vor der Prüfung entfernen	usunąć żużel i odpryski przed badaniem
+spawanie	welds shall be accessible for inspection	Schweißnähte müssen für die Prüfung zugänglich sein	zapewnić dostęp do spoin na potrzeby badań
+spawanie	carry out the volumetric examination	Volumenprüfung durchführen	przeprowadzić badanie objętościowe
+spawanie	approve the weld repair procedure	Schweißnahtreparaturverfahren freigeben	zatwierdzić procedurę naprawy spoiny
+spawanie	identify the batch of welding consumables	Charge der Schweißzusätze identifizieren	zidentyfikować partię materiałów dodatkowych do spawania
+spawanie	store the electrodes in a dry cabinet	Elektroden im Trockenschrank lagern	przechowywać elektrody w szafie suszarniczej
+spawanie	check the shielding gas designation	Schutzgasbezeichnung prüfen	sprawdzić oznaczenie gazu osłonowego
+spawanie	measure the shielding gas flow rate	Schutzgasdurchfluss messen	zmierzyć natężenie przepływu gazu osłonowego
+spawanie	release the welded assembly for inspection	Schweißbaugruppe zur Prüfung freigeben	przekazać zespół spawany do kontroli
+powłoki	minimum dry film thickness per coat	Mindesttrockenschichtdicke je Beschichtungslage	minimalna grubość suchej powłoki dla każdej warstwy
+powłoki	total dry film thickness of the coating system	Gesamttrockenschichtdicke des Beschichtungssystems	łączna grubość suchej powłoki całego systemu
+powłoki	measure coating thickness at the specified locations	Schichtdicke an den vorgegebenen Stellen messen	zmierzyć grubość powłoki we wskazanych miejscach
+powłoki	average of the individual coating thickness readings	Mittelwert der einzelnen Schichtdickenmesswerte	średnia z poszczególnych odczytów grubości powłoki
+powłoki	individual reading below the minimum	Einzelmesswert unterhalb des Mindestwerts	pojedynczy odczyt poniżej wartości minimalnej
+powłoki	calibrate the dry film thickness gauge	Trockenschichtdickenmessgerät kalibrieren	wzorcować miernik grubości suchej powłoki
+powłoki	check the gauge on an uncoated reference plate	Messgerät auf einer unbeschichteten Referenzplatte prüfen	sprawdzić miernik na niepowleczonej płycie odniesienia
+powłoki	apply the zinc-rich primer to prepared steel	zinkreiche Grundierung auf vorbereiteten Stahl auftragen	nanieść grunt wysokocynkowy na przygotowaną stal
+powłoki	allow the primer to cure before overcoating	Grundierung vor dem Überbeschichten aushärten lassen	pozostawić grunt do utwardzenia przed nałożeniem kolejnej warstwy
+powłoki	protect the coating from condensation	Beschichtung vor Kondenswasser schützen	chronić powłokę przed kondensacją wilgoci
+powłoki	check for condensation on the steel surface	Stahloberfläche auf Kondenswasser prüfen	sprawdzić, czy na powierzchni stali występuje kondensacja
+powłoki	apply when the surface is above the dew point	bei Oberflächentemperatur über dem Taupunkt auftragen	nakładać, gdy temperatura powierzchni przekracza punkt rosy
+powłoki	the steel temperature shall be at least	Stahltemperatur muss mindestens	temperatura stali musi wynosić co najmniej
+powłoki	measure the dew point margin	Taupunktabstand bestimmen	wyznaczyć różnicę między temperaturą podłoża a punktem rosy
+powłoki	check ambient conditions before each coat	Umgebungsbedingungen vor jeder Schicht prüfen	sprawdzić warunki otoczenia przed nałożeniem każdej warstwy
+powłoki	record conditions in the painting log	Bedingungen im Beschichtungsprotokoll erfassen	zapisać warunki w dzienniku malowania
+powłoki	do not coat a damp surface	feuchte Oberfläche nicht beschichten	nie nakładać powłoki na wilgotną powierzchnię
+powłoki	remove oil and grease from the substrate	Öl und Fett vom Untergrund entfernen	usunąć olej i tłuszcz z podłoża
+powłoki	remove flash rust before coating	Flugrost vor der Beschichtung entfernen	usunąć rdzę nalotową przed nakładaniem powłoki
+powłoki	inspect blast-cleaned steel before priming	strahlgereinigten Stahl vor dem Grundieren prüfen	skontrolować stal po oczyszczeniu strumieniowo-ściernym przed gruntowaniem
+powłoki	check the cleanliness of the blasting abrasive	Sauberkeit des Strahlmittels prüfen	sprawdzić czystość ścierniwa
+powłoki	check retained dust with adhesive tape	anhaftenden Staub mit Klebeband prüfen	sprawdzić obecność pozostałego pyłu taśmą samoprzylepną
+powłoki	check surface contamination before application	Oberflächenverunreinigungen vor dem Auftrag prüfen	sprawdzić zanieczyszczenia powierzchni przed nałożeniem powłoki
+powłoki	repair coating holidays before delivery	Fehlstellen in der Beschichtung vor Auslieferung ausbessern	naprawić nieciągłości powłoki przed dostawą
+powłoki	check for pinholes in the coating	Beschichtung auf Poren prüfen	sprawdzić, czy w powłoce występują pory
+powłoki	do not paint identification plates	Typenschilder nicht überlackieren	nie zamalowywać tabliczek identyfikacyjnych
+powłoki	protect threaded holes during painting	Gewindebohrungen beim Lackieren schützen	zabezpieczyć otwory gwintowane podczas malowania
+powłoki	mask contact surfaces before painting	Kontaktflächen vor dem Lackieren abdecken	zabezpieczyć powierzchnie styku przed malowaniem
+powłoki	power tool cleaning of small areas	Reinigung kleiner Bereiche mit kraftbetriebenen Werkzeugen	oczyszczanie małych powierzchni narzędziami z napędem
+powłoki	extend the coating repair beyond the damaged area	Beschichtungsausbesserung über die Schadstelle hinausführen	wyprowadzić naprawę powłoki poza obszar uszkodzony
+powłoki	feather the edges of the existing coating	Ränder der vorhandenen Beschichtung auslaufend anschleifen	zeszlifować krawędzie istniejącej powłoki na łagodne przejście
+powłoki	check coating adhesion on the witness panel	Haftfestigkeit auf dem Begleitprüfblech prüfen	sprawdzić przyczepność powłoki na płytce kontrolnej
+powłoki	record the batch number of each component	Chargennummer jeder Komponente dokumentieren	zapisać numer partii każdego składnika
+powłoki	stir the paint before use	Lack vor Gebrauch aufrühren	wymieszać farbę przed użyciem
+powłoki	check the permitted thinner amount	zulässige Verdünnermenge prüfen	sprawdzić dopuszczalną ilość rozcieńczalnika
+powłoki	protect freshly coated parts during handling	frisch beschichtete Teile bei der Handhabung schützen	chronić świeżo powleczone elementy podczas przemieszczania
+powłoki	apply the topcoat after the intermediate coat	Deckbeschichtung nach der Zwischenbeschichtung auftragen	nałożyć powłokę nawierzchniową po warstwie pośredniej
+powłoki	repair damaged galvanized areas	beschädigte verzinkte Stellen ausbessern	naprawić uszkodzone miejsca ocynkowane
+powłoki	record the date of the final coat	Datum der letzten Beschichtung dokumentieren	zapisać datę nałożenia ostatniej warstwy
+powłoki	check dry film thickness before packing	Trockenschichtdicke vor dem Verpacken prüfen	sprawdzić grubość suchej powłoki przed pakowaniem
+konstrukcje	sections of the pipeline	Abschnitte der Rohrleitung	odcinki rurociągu
+konstrukcje	clearance between machines	Abstand zwischen Maschinen	odstęp między maszynami
+konstrukcje	clearance above the stair tread	Freiraum über der Treppenstufe	wolna wysokość nad stopniem schodów
+konstrukcje	electrical clearance between live parts	Luftstrecke zwischen spannungsführenden Teilen	odstęp izolacyjny powietrzny między częściami pod napięciem
+konstrukcje	opening in the pipe wall	Öffnung in der Rohrwand	otwór w ściance rury
+konstrukcje	opening in a beam web	Öffnung im Trägersteg	otwór w środniku belki
+konstrukcje	clear opening of the press	lichte Öffnung der Presse	prześwit prasy
+konstrukcje	steel erection activity	Montagearbeiten an der Stahlkonstruktion	prace przy montażu konstrukcji stalowej
+konstrukcje	sections of the standard	Abschnitte der Norm	rozdziały normy
+konstrukcje	sections of the code	Abschnitte des Regelwerks	rozdziały przepisów
+konstrukcje	structural hollow sections	Hohlprofile für den Stahlbau	profile zamknięte do konstrukcji stalowych
+konstrukcje	mechanical fasteners	mechanische Verbindungselemente	mechaniczne elementy złączne
+konstrukcje	adhesive anchor bolts	Verbundankerschrauben	kotwy wklejane
+konstrukcje	anchor bolt projection	Überstand der Ankerbolzen	wysunięcie śrub kotwiących
+konstrukcje	measure bolt spacing	Schraubenabstand messen	zmierzyć rozstaw śrub
+konstrukcje	edge distance to bolt holes	Randabstand zu Schraubenlöchern	odległość otworów na śruby od krawędzi
+konstrukcje	check bolted surfaces for contamination	Schraubenauflageflächen auf Verunreinigung prüfen	sprawdzić czystość powierzchni przylegania połączeń śrubowych
+konstrukcje	check weld access around stiffeners	Schweißzugang an den Steifen prüfen	sprawdzić dostęp do spawania przy żebrach
+konstrukcje	verify the column is plumb	Lotrechtigkeit der Stütze prüfen	sprawdzić pionowość słupa
+konstrukcje	plumb tolerance of the column	Lotabweichung der Stütze	tolerancja pionowości słupa
+konstrukcje	check the level of the base plates	Höhenlage der Fußplatten prüfen	sprawdzić poziom osadzenia blach podstaw
+konstrukcje	preassemble the frame on the shop floor	Rahmen in der Werkstatt vormontieren	wstępnie zmontować ramę na hali
+konstrukcje	temporary support during erection	provisorische Abstützung während der Montage	podparcie tymczasowe podczas montażu
+konstrukcje	assembly sequence of the steel frame	Montagereihenfolge des Stahlrahmens	kolejność montażu ramy stalowej
+konstrukcje	confirm alignment before final tightening	Ausrichtung vor dem endgültigen Anziehen bestätigen	potwierdzić ustawienie przed końcowym dokręceniem
+konstrukcje	check opening dimensions against the drawing	Öffnungsmaße mit der Zeichnung abgleichen	sprawdzić wymiary otworu z rysunkiem
+konstrukcje	within the scope of the inspection	im Rahmen der Prüfung	w ramach badania
+konstrukcje	steel support frame	Tragrahmen aus Stahl	stalowa rama nośna
+konstrukcje	structural steel members	tragende Stahlbauteile	elementy nośne konstrukcji stalowej
+konstrukcje	temporary lifting frame	temporärer Heberahmen	tymczasowa rama do podnoszenia
+konstrukcje	install the base plate on leveling shims	Fußplatte auf Ausgleichsblechen montieren	zamontować blachę podstawy na podkładkach poziomujących
+konstrukcje	check the grout beneath the base plate	Verguss unter der Fußplatte prüfen	sprawdzić podlewkę pod blachą podstawy
+konstrukcje	perform trial assembly before dispatch	Probemontage vor Versand durchführen	wykonać próbny montaż przed wysyłką
+konstrukcje	mark corresponding faces for assembly	zusammengehörige Flächen für die Montage kennzeichnen	oznaczyć odpowiadające sobie powierzchnie do montażu
+konstrukcje	clearance around the flange bolts	Freiraum um die Flanschschrauben	zapas miejsca wokół śrub kołnierza
+obróbka	machine the mating surface after welding	Passfläche nach dem Schweißen bearbeiten	obrobić powierzchnię pasowaną po spawaniu
+obróbka	rough machine before stress relief	vor dem Spannungsarmglühen schruppen	wykonać obróbkę zgrubną przed wyżarzaniem odprężającym
+obróbka	finish all datum surfaces in one setup	alle Bezugsflächen in einer Aufspannung fertigen	wykończyć wszystkie powierzchnie bazowe w jednym zamocowaniu
+obróbka	recheck the datum after reclamping	Bezug nach dem Umspannen erneut prüfen	ponownie sprawdzić bazę po zmianie zamocowania
+obróbka	measure the slot width at both ends	Nutbreite an beiden Enden messen	zmierzyć szerokość rowka na obu końcach
+obróbka	check the depth of the blind hole	Tiefe des Sacklochs prüfen	sprawdzić głębokość otworu nieprzelotowego
+obróbka	leave the bottom of the hole flat	Bohrungsgrund eben ausführen	wykonać płaskie dno otworu
+obróbka	check the diameter before reaming	Durchmesser vor dem Reiben prüfen	sprawdzić średnicę przed rozwiercaniem
+obróbka	finish the bore to the specified tolerance	Bohrung auf die angegebene Toleranz fertigen	wykonać otwór z wymaganą tolerancją
+obróbka	measure the bore with an internal micrometer	Bohrung mit einer Innenmessschraube messen	zmierzyć otwór mikrometrem wewnętrznym
+obróbka	check the fit with the mating shaft	Passung mit der zugehörigen Welle prüfen	sprawdzić pasowanie z wałem współpracującym
+obróbka	clearance fit of the pin	Spielpassung des Bolzens	pasowanie luźne sworznia
+obróbka	interference fit of the bush	Übermaßpassung der Buchse	pasowanie wciskowe tulei
+obróbka	measure the radial clearance of the bearing	radiales Lagerspiel messen	zmierzyć luz promieniowy łożyska
+obróbka	check the position of the threaded holes	Lage der Gewindebohrungen prüfen	sprawdzić położenie otworów gwintowanych
+obróbka	check thread depth before assembly	Gewindetiefe vor der Montage prüfen	sprawdzić głębokość gwintu przed montażem
+obróbka	clean the threads after machining	Gewinde nach der Bearbeitung reinigen	oczyścić gwinty po obróbce
+obróbka	remove sharp corners after milling	scharfe Ecken nach dem Fräsen entfernen	usunąć ostre naroża po frezowaniu
+obróbka	check the countersink diameter	Senkdurchmesser prüfen	sprawdzić średnicę pogłębienia
+obróbka	check a full revolution for runout	eine volle Umdrehung auf Rundlauf prüfen	sprawdzić bicie podczas pełnego obrotu
+obróbka	protect machined surfaces with a corrosion inhibitor	bearbeitete Oberflächen mit Korrosionsschutzmittel schützen	zabezpieczyć powierzchnie obrobione środkiem antykorozyjnym
+obróbka	check the surface roughness along the machined face	Oberflächenrauheit entlang der bearbeiteten Fläche prüfen	sprawdzić chropowatość na powierzchni obrobionej
+obróbka	measure the parallelism of the mating faces	Parallelität der Anlageflächen messen	zmierzyć równoległość powierzchni przylegania
+obróbka	check the squareness between adjacent faces	Rechtwinkligkeit benachbarter Flächen prüfen	sprawdzić prostopadłość sąsiednich powierzchni
+obróbka	material allowance for surface grinding	Aufmaß zum Flachschleifen	naddatek na szlifowanie powierzchni płaskich
+obróbka	remove chips from blind holes	Späne aus Sacklöchern entfernen	usunąć wióry z otworów nieprzelotowych
+obróbka	measure part dimensions at room temperature	Bauteilmaße bei Raumtemperatur messen	zmierzyć wymiary części w temperaturze pokojowej
+obróbka	check the length after facing	Länge nach dem Planen prüfen	sprawdzić długość po planowaniu
+obróbka	protect sealing surfaces against scratches	Dichtflächen vor Kratzern schützen	chronić powierzchnie uszczelniające przed zarysowaniem
+obróbka	deburr the edges of machined holes	Kanten bearbeiteter Bohrungen entgraten	usunąć zadziory z krawędzi obrobionych otworów
+obróbka	keep the mating surfaces free of burrs	Anlageflächen frei von Graten halten	zapewnić brak zadziorów na powierzchniach przylegania
+obróbka	check the partial profile with a template	Teilprofil mit einer Schablone prüfen	sprawdzić częściowy profil za pomocą szablonu
+obróbka	centre bore for subsequent turning	Zentrierbohrung für nachfolgendes Drehen	nakiełek do dalszej obróbki tokarskiej
+obróbka	check the pitch of the internal thread	Steigung des Innengewindes prüfen	sprawdzić skok gwintu wewnętrznego
+obróbka	measure the end face runout	Planlauf der Stirnfläche messen	zmierzyć bicie czołowe powierzchni
+kontrola	check compliance with the specified tolerance	Einhaltung der angegebenen Toleranz prüfen	sprawdzić zgodność z podaną tolerancją
+kontrola	allowable deviation from nominal value	zulässige Abweichung vom Nennwert	dopuszczalna odchyłka od wartości nominalnej
+kontrola	do not exceed the specified limit	vorgegebenen Grenzwert nicht überschreiten	nie przekraczać podanej wartości granicznej
+kontrola	shall not be less than the specified value	darf den vorgegebenen Wert nicht unterschreiten	nie może być mniejsze od podanej wartości
+kontrola	shall not be greater than the specified value	darf den vorgegebenen Wert nicht überschreiten	nie może być większe od podanej wartości
+kontrola	hold point before release	Haltepunkt vor Freigabe	punkt zatrzymania przed zwolnieniem wyrobu
+kontrola	witness point for dimensional inspection	Beobachtungspunkt bei der Maßprüfung	punkt obserwacji podczas kontroli wymiarowej
+kontrola	inspection test plan revision	Änderungsstand des Prüfplans	rewizja planu kontroli i badań
+kontrola	inspect the sample before cutting	Probe vor dem Zuschnitt prüfen	skontrolować próbkę przed cięciem
+kontrola	mark the discontinuity location	Lage der Unregelmäßigkeit kennzeichnen	oznaczyć położenie niezgodności
+kontrola	record the size of the indication	Größe der Anzeige dokumentieren	zapisać wielkość wskazania
+kontrola	report indications above the evaluation threshold	Anzeigen oberhalb der Bewertungsgrenze melden	zgłosić wskazania powyżej progu oceny
+kontrola	check the calibration date of the instrument	Kalibrierdatum des Geräts prüfen	sprawdzić datę wzorcowania przyrządu
+kontrola	use a calibrated thickness gauge	kalibriertes Dickenmessgerät verwenden	użyć wzorcowanego grubościomierza
+kontrola	confirm that the probe is suitable	Eignung des Prüfkopfs bestätigen	potwierdzić przydatność głowicy badawczej
+kontrola	mark the inspected surfaces	geprüfte Oberflächen kennzeichnen	oznaczyć skontrolowane powierzchnie
+kontrola	repeat inspection of the affected area	betroffenen Bereich erneut prüfen	ponownie skontrolować obszar objęty zmianą
+kontrola	include photographs in the inspection report	Fotos in den Prüfbericht aufnehmen	dołączyć zdjęcia do protokołu badania
+kontrola	include measurement uncertainty in the report	Messunsicherheit im Bericht angeben	podać niepewność pomiaru w raporcie
+kontrola	release the parts only after final acceptance	Teile erst nach der Endabnahme freigeben	zwolnić części dopiero po odbiorze końcowym
+kontrola	issue a nonconformity report	Abweichungsbericht erstellen	sporządzić raport niezgodności
+kontrola	check the disposition of nonconforming parts	Entscheidung über nichtkonforme Teile prüfen	sprawdzić sposób postępowania z częściami niezgodnymi
+kontrola	suspend production until approval	Fertigung bis zur Freigabe aussetzen	wstrzymać produkcję do uzyskania zatwierdzenia
+kontrola	do not remove the identification mark	Kennzeichnung nicht entfernen	nie usuwać oznaczenia identyfikacyjnego
+kontrola	record the inspection date	Prüfdatum dokumentieren	zapisać datę kontroli
+kontrola	add the inspector signature	Unterschrift des Prüfers ergänzen	dodać podpis kontrolera
+kontrola	verify the document approval status	Freigabestatus des Dokuments prüfen	sprawdzić status zatwierdzenia dokumentu
+kontrola	latest approved revision of the drawing	letzter freigegebener Zeichnungsstand	najnowsza zatwierdzona rewizja rysunku
+kontrola	lot acceptance sampling	Stichprobenprüfung zur Losabnahme	kontrola wyrywkowa przy odbiorze partii
+kontrola	inspect from the accessible side	von der zugänglichen Seite prüfen	przeprowadzić badanie od dostępnej strony
+kontrola	record the method and test extent	Prüfverfahren und Prüfumfang angeben	podać metodę i zakres badania
+kontrola	check whether retesting is required	Erfordernis einer Wiederholungsprüfung prüfen	sprawdzić, czy wymagane jest ponowne badanie
+materiały	heat number on the material certificate	Schmelzennummer auf dem Werkstoffzeugnis	numer wytopu na świadectwie materiałowym
+materiały	match the heat number to the certificate	Schmelzennummer mit dem Zeugnis abgleichen	sprawdzić zgodność numeru wytopu ze świadectwem
+materiały	record the batch on the delivery note	Charge auf dem Lieferschein erfassen	zapisać partię na dokumencie dostawy
+materiały	material traceability after cutting	Werkstoffrückverfolgbarkeit nach dem Zuschnitt	identyfikowalność materiału po cięciu
+materiały	mark the material grade on each blank	Werkstoffsorte auf jedem Rohling kennzeichnen	oznaczyć gatunek materiału na każdej formatce
+materiały	verify the plate thickness against the certificate	Blechdicke anhand des Zeugnisses prüfen	sprawdzić grubość blachy według świadectwa
+materiały	approved substitute material	freigegebener Ersatzwerkstoff	zatwierdzony materiał zastępczy
+materiały	material specification on the purchase order	Werkstoffspezifikation in der Bestellung	specyfikacja materiałowa w zamówieniu
+materiały	record the delivery condition of the material	Lieferzustand des Werkstoffs erfassen	zapisać stan dostawy materiału
+materiały	tensile test across the rolling direction	Zugversuch quer zur Walzrichtung	próba rozciągania w poprzek kierunku walcowania
+materiały	impact test at the specified temperature	Kerbschlagprüfung bei vorgegebener Temperatur	próba udarności w określonej temperaturze
+materiały	seamless steel tubes	nahtlose Stahlrohre	rury stalowe bez szwu
+BOM	part number of the welded assembly	Teilenummer der Schweißbaugruppe	numer części zespołu spawanego
+BOM	parent assembly part number	Teilenummer der übergeordneten Baugruppe	numer części zespołu nadrzędnego
+BOM	bill of materials item position	Positionsnummer der Stückliste	numer pozycji w wykazie części
+BOM	include all supplied fasteners in the bill of materials	alle mitgelieferten Verbindungselemente in die Stückliste aufnehmen	uwzględnić wszystkie dostarczane elementy złączne w wykazie części
+BOM	quantity by drawing position	Menge je Zeichnungsposition	liczba sztuk według pozycji rysunku
+BOM	part quantity before assembly	Teilemenge vor der Montage	liczba części przed montażem
+BOM	quantity in the order unit	Menge in der Bestelleinheit	ilość w jednostce zamówienia
+BOM	total material weight for the order	Gesamtwerkstoffgewicht des Auftrags	łączna masa materiału dla zamówienia
+BOM	supply in manufacturer's standard lengths	in Hersteller-Standardlängen liefern	dostarczyć w standardowych długościach producenta
+BOM	include cutting allowance in the stock length	Schnittzugabe bei der Lagerlänge berücksichtigen	uwzględnić naddatek na cięcie w długości materiału
+BOM	do not change the part number	Teilenummer nicht ändern	nie zmieniać numeru części
+BOM	drawing supersedes previous revision	Zeichnung ersetzt den vorherigen Änderungsstand	rysunek zastępuje wcześniejszą rewizję
+BOM	part position number on assembly drawing	Positionsnummer auf der Baugruppenzeichnung	numer pozycji części na rysunku zespołu
+BOM	customer material identifier	Werkstoffkennzeichen des Kunden	identyfikator materiału klienta
+BOM	issue the updated parts list	aktualisierte Stückliste ausgeben	wydać zaktualizowany wykaz części
+BOM	compare the delivery quantity with the order	Liefermenge mit der Bestellung abgleichen	porównać ilość dostarczoną z zamówieniem
+BOM	pack the parts by item number	Teile nach Positionsnummer verpacken	pakować części według numeru pozycji
+BOM	attach the packing list to the shipment	Packliste der Sendung beilegen	dołączyć listę pakunkową do przesyłki
+BOM	mark each package with the order number	jedes Packstück mit der Bestellnummer kennzeichnen	oznaczyć każde opakowanie numerem zamówienia
+BOM	preserve the heat number on remaining stock	Schmelzennummer am Restmaterial erhalten	zachować numer wytopu na pozostałym materiale
+utrzymanie	return the machine to service	Maschine wieder in Betrieb nehmen	przywrócić maszynę do eksploatacji
+utrzymanie	service life of the coating	Lebensdauer der Beschichtung	trwałość powłoki
+utrzymanie	make available upon request	auf Anfrage bereitstellen	udostępnić na żądanie
+utrzymanie	status of the equipment after maintenance	Zustand der Anlage nach der Wartung	stan urządzenia po konserwacji
+utrzymanie	inspection after putting into service	Prüfung nach Inbetriebnahme	kontrola po oddaniu do eksploatacji
+utrzymanie	protective measures before commissioning	Schutzmaßnahmen vor der Inbetriebnahme	środki ochronne przed uruchomieniem
+utrzymanie	bidirectional voltage level translator	bidirektionaler Pegelwandler	dwukierunkowy konwerter poziomów napięcia
+utrzymanie	high-voltage switchgear	Hochspannungsschaltanlage	rozdzielnica wysokiego napięcia
+utrzymanie	contact resistance of the terminals	Übergangswiderstand der Klemmen	rezystancja stykowa zacisków
+utrzymanie	check the operating clearance of the fan	Bewegungsfreiraum des Lüfters prüfen	sprawdzić wolną przestrzeń potrzebną do pracy wentylatora
+utrzymanie	remove the protective cover before inspection	Schutzabdeckung vor der Prüfung entfernen	zdjąć osłonę przed kontrolą
+utrzymanie	replace the damaged protective cover	beschädigte Schutzabdeckung ersetzen	wymienić uszkodzoną osłonę
+utrzymanie	inspect the bearing for excessive play	Lager auf übermäßiges Spiel prüfen	sprawdzić, czy łożysko nie ma nadmiernego luzu
+utrzymanie	check the orientation of the coupling	Ausrichtung der Kupplung prüfen	sprawdzić ustawienie sprzęgła
+utrzymanie	check the seal for leakage	Dichtung auf Leckage prüfen	sprawdzić szczelność uszczelnienia
+utrzymanie	record the tightening torque actually applied	tatsächlich aufgebrachtes Anziehdrehmoment dokumentieren	zapisać faktycznie zastosowany moment dokręcania

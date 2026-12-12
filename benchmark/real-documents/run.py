@@ -18,6 +18,7 @@ import pymupdf as fitz
 from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter
 import requests
 import xlrd
+from requirements import case_checks, cases, compare as compare_constraints
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from langdetect import DetectorFactory, LangDetectException, detect_langs
@@ -55,7 +56,7 @@ def glossary_groups(entries):
     return groups
 
 
-def comparison_indexes(directory):
+def comparison_indexes(directory, contextual=False):
     def pairs(path):
         return {
             ' '.join(row['source'].lower().split()): (row['source'], row['target'])
@@ -65,18 +66,24 @@ def comparison_indexes(directory):
     baseline, expanded = {}, {}
     for language in ('en', 'de'):
         bundled = pairs(REPO / f'PDFMathTranslate-next-PL/pdf2zh_next/assets/glossaries/technical-{language}-pl.csv')
-        previous = pairs(directory / 'baseline' / f'Zwroty-{language.upper()}-PL.csv')
-        xl = pairs(directory / 'xl' / f'Zwroty-{language.upper()}-PL.csv')
-        if not previous or not previous.items() <= xl.items() or not xl.keys() - previous.keys():
-            raise ValueError(f'The XL glossary must preserve and extend the previous {language} glossary')
+        if contextual:
+            previous = pairs(ROOT / 'glossary-xl' / 'xl' / f'Zwroty-{language.upper()}-PL.csv')
+            xl = pairs(directory / f'Zwroty-{language.upper()}-PL.csv')
+            if not xl or not xl.items() - previous.items():
+                raise ValueError(f'The contextual {language} glossary must contain updated entries')
+        else:
+            previous = pairs(directory / 'baseline' / f'Zwroty-{language.upper()}-PL.csv')
+            xl = pairs(directory / 'xl' / f'Zwroty-{language.upper()}-PL.csv')
+            if not previous or not previous.items() <= xl.items() or not xl.keys() - previous.keys():
+                raise ValueError(f'The XL glossary must preserve and extend the previous {language} glossary')
         baseline[language] = glossary_groups({**bundled, **previous})
         expanded[language] = glossary_groups({**bundled, **xl})
     return baseline, expanded
 
 
-def glossary_indexes(reviewed=False, comparison=None):
+def glossary_indexes(reviewed=False, comparison=None, contextual=False):
     if comparison is not None:
-        return comparison_indexes(comparison)
+        return comparison_indexes(comparison, contextual)
     baseline = {}
     expanded = {}
     extras = {'en':{},'de':{}}
@@ -413,6 +420,16 @@ def preserved(source,target):
             'values_with_units_kept':sum((source_units & result_units).values())}
 
 
+def different_glossary_entries(baseline, candidate):
+    return {
+        language: {
+            word: [pair for pair in pairs if pair not in baseline[language].get(word, [])]
+            for word, pairs in groups.items()
+        }
+        for language, groups in candidate.items()
+    }
+
+
 def shard_rows(manifest,shard,count):
     for row in manifest:
         seed=hashlib.sha256(row['url'].encode()).hexdigest()
@@ -430,24 +447,31 @@ def main():
     glossaries = p.add_mutually_exclusive_group()
     glossaries.add_argument('--reviewed-glossary',action='store_true')
     glossaries.add_argument('--comparison-glossaries',type=Path)
+    glossaries.add_argument('--contextual-glossary',type=Path)
+    p.add_argument('--cases',type=Path)
     p.add_argument('--manifest',type=Path,default=ROOT/'manifest.jsonl')
     p.add_argument('--limit',type=int)
     args=p.parse_args()
     manifest=[json.loads(line) for line in args.manifest.read_text(encoding='utf-8').splitlines()]
+    manifest.extend(cases(args.cases))
     docs=list(shard_rows(manifest,args.shard,args.shards))
     if args.limit:
         docs=docs[:args.limit]
-    baseline,expanded=glossary_indexes(args.reviewed_glossary, args.comparison_glossaries)
-    differences = {
-        language: {
-            word: [pair for pair in pairs if pair not in baseline[language].get(word, [])]
-            for word, pairs in groups.items()
-        }
-        for language, groups in expanded.items()
-    }
+    contextual = args.contextual_glossary is not None
+    comparison = args.contextual_glossary or args.comparison_glossaries
+    baseline,expanded=glossary_indexes(args.reviewed_glossary, comparison, contextual)
+    differences = different_glossary_entries(baseline, expanded)
+    sampling_terms = differences
+    if contextual:
+        old_base, old_xl = comparison_indexes(ROOT / 'glossary-xl')
+        sampling_terms = different_glossary_entries(old_base, old_xl)
     new_terms = {
         language: {pair for pairs in groups.values() for pair in pairs}
         for language, groups in differences.items()
+    }
+    candidate_terms = {
+        language: {pair for pairs in groups.values() for pair in pairs}
+        for language, groups in expanded.items()
     }
     args.out.parent.mkdir(parents=True,exist_ok=True)
     counts=Counter()
@@ -461,13 +485,15 @@ def main():
             try:
                 with tempfile.TemporaryDirectory(prefix='bench-doc-') as name:
                     path=Path(name)/f'input.{row["format"]}'
-                    if args.local_root:
+                    if 'text' in row:
+                        path.write_text(row['text'], encoding='utf-8')
+                    elif args.local_root:
                         path=args.local_root/Path(urlsplit_safe(row['url'])).name
                     else:
                         outcome['bytes'],outcome['sha256']=download(client,row,path)
                     phase='read'
                     is_industry = not row['family'].endswith('-fixture')
-                    indexes = differences if is_industry else None
+                    indexes = sampling_terms if is_industry else None
                     sample,location,meta=extract(path,row['format'],indexes,row['lang'])
                     outcome.update(meta)
                     outcome['location']=location
@@ -482,14 +508,23 @@ def main():
                         old_hints=matching(sample,baseline[language])
                         old, old_truncated = llm(client,sample,language,old_hints)
                         outcome['before']=preserved(sample,old)
+                        if contextual:
+                            outcome['before'].update(compare_constraints(sample,old))
                         outcome['base_truncated'] = old_truncated
                         after_hints=matching(sample,expanded[language]) if is_industry else old_hints
                         result=old
-                        if after_hints!=old_hints:
-                            result, expanded_truncated = llm(client,sample,language,after_hints)
+                        if after_hints!=old_hints or 'text' in row:
+                            expanded_truncated = old_truncated
+                            if after_hints != old_hints:
+                                result, expanded_truncated = llm(client,sample,language,after_hints)
                             outcome['expanded_truncated'] = expanded_truncated
                             outcome['after']=preserved(sample,result)
-                            if args.comparison_glossaries:
+                            if contextual:
+                                outcome['after'].update(compare_constraints(sample,result))
+                                checked = reference_terms(sample, [
+                                    pair for pair in old_hints + after_hints if pair in candidate_terms[language]
+                                ])
+                            elif comparison:
                                 checked = reference_terms(sample, old_hints + after_hints)
                             else:
                                 checked = [pair for pair in after_hints if pair not in old_hints]
@@ -502,6 +537,9 @@ def main():
                                 }
                                 for source, target in checked
                             ]
+                        if 'text' in row:
+                            outcome['control_before'] = case_checks(row, old)
+                            outcome['control_after'] = case_checks(row, result)
                         outcome['status']='translated-sample'
                         if row['format'] in {'xlsx','xlsm'}:
                             phase = 'xlsx-roundtrip'
