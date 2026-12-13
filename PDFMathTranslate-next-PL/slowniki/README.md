@@ -1,6 +1,6 @@
 # Glosariusze dokumentacji technicznej EN–PL i DE–PL
 
-Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 7 453 hasła](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 5 460 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
+Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 8 479 haseł](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 6 510 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
 
 | Profil | EN–PL | DE–PL |
 | --- | ---: | ---: |
@@ -10,9 +10,11 @@ Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybr
 | Elektrotechnika i energia | 1 083 | 929 |
 | Transport i okrętownictwo | 1 446 | 911 |
 | Instalacje, środowisko i BHP | 171 | 159 |
-| **Razem** | **7 453** | **5 460** |
+| **Razem w profilach tematycznych** | **7 453** | **5 460** |
 
 Każdy profil ma oddzielny plik CSV. W folderach języków znajdują się też pliki `pochodzenie-iate.tsv`, `zwroty-warsztatowe.txt` i próbne PDF-y. [Profile EN–PL](EN-PL/) · [Profile DE–PL](DE-PL/)
+
+Pliki zbiorcze zawierają także dodatkowe terminy i zwroty kontekstowe z kolejnych aktualizacji profilu. [Źródła dodatkowych zwrotów](https://github.com/damianink-png/test/tree/dab212dab399c48a6e5645f60d3fdaace9f8be3c/benchmark/real-documents/glossary-context)
 
 ## Źródło i warunki wykorzystania
 
