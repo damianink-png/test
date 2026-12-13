@@ -15,6 +15,8 @@ from babeldoc.glossary import Glossary
 
 from pdf2zh_next.config.model import SettingsModel
 from pdf2zh_next.document_formats import translate_document_text
+from pdf2zh_next.technical import bundled_glossary_for
+from pdf2zh_next.technical_requirements import requirements
 from pdf2zh_next.translator.base_translator import BaseTranslator
 
 logger = logging.getLogger(__name__)
@@ -35,6 +37,7 @@ class DocumentResult:
     original_path: Path
     translated_path: Path
     total_seconds: float
+    unverified_parameter_segments: int = 0
 
 
 def _batches(texts: Iterable[str]) -> Iterable[list[str]]:
@@ -149,6 +152,7 @@ def _translated_texts(
     style_prompt: str | None,
     progress: Callable[[int, int], None],
     cancel: Event,
+    unverified_parameters: set[str],
 ) -> dict[str, str]:
     units = {
         text: text.strip()
@@ -168,6 +172,16 @@ def _translated_texts(
     )
     done = 0
     translated = {}
+    settings_translation = settings.translation
+    protect_parameters = (
+        llm
+        and not settings_translation.disable_technical_profile
+        and bundled_glossary_for(
+            settings.translate_engine_settings.translate_engine_type,
+            settings_translation.lang_in,
+            settings_translation.lang_out,
+        ) is not None
+    )
     for batch in _batches(segments):
         if cancel.is_set():
             raise InterruptedError("Translation cancelled")
@@ -175,6 +189,32 @@ def _translated_texts(
             results = _llm_batch(batch, translator, settings, glossaries, style_prompt)
         else:
             results = [translator.translate(text) for text in batch]
+        if protect_parameters:
+            expected = [requirements(text, language=settings_translation.lang_in) for text in batch]
+            corrections = [
+                i for i, requirement in enumerate(expected)
+                if requirement and requirement != requirements(results[i])
+            ]
+            if corrections:
+                if cancel.is_set():
+                    raise InterruptedError("Translation cancelled")
+                instruction = (
+                    "This is a correction pass. Copy every engineering value and unit, "
+                    "preserve minimums, maximums, ranges and tolerances, and retain "
+                    "the reference of relative limits, such as above or below the dew point."
+                )
+                retry_prompt = "\n\n".join(filter(None, (style_prompt, instruction)))
+                originals = [batch[i] for i in corrections]
+                try:
+                    retried = _llm_batch(originals, translator, settings, glossaries, retry_prompt)
+                except ValueError:
+                    retried = originals
+                for i, replacement in zip(corrections, retried, strict=True):
+                    if requirements(replacement) == expected[i] and replacement != batch[i]:
+                        results[i] = replacement
+                    else:
+                        results[i] = batch[i]
+                        unverified_parameters.add(batch[i])
         translated.update(zip(batch, results, strict=True))
         done += len(batch)
         progress(done, len(segments))
@@ -218,6 +258,7 @@ def translate_document(
         re.sub(r"[^a-zA-Z0-9_-]+", "", settings.translation.lang_out) or "translated"
     )
     stem = f"{source.stem}.{language}"
+    unverified_parameters = set()
 
     def translate(texts: Iterable[str]) -> dict[str, str]:
         return _translated_texts(
@@ -229,6 +270,7 @@ def translate_document(
             style_prompt=style_prompt,
             progress=progress,
             cancel=cancel,
+            unverified_parameters=unverified_parameters,
         )
 
     with tempfile.NamedTemporaryFile(
@@ -258,4 +300,9 @@ def translate_document(
     finally:
         temporary.unlink(missing_ok=True)
     logger.info("Translated %s to %s", source, result)
-    return DocumentResult(source, result, time.monotonic() - start)
+    if unverified_parameters:
+        logger.warning(
+            "Kept the original text in %d distinct segments with unverified technical parameters.",
+            len(unverified_parameters),
+        )
+    return DocumentResult(source, result, time.monotonic() - start, len(unverified_parameters))

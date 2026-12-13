@@ -1166,7 +1166,15 @@ async def _run_translation_task(
                 progress(progress_value, desc=full_desc)
             elif event["type"] == "finish":
                 if "document_result" in event:
-                    mono_path = event["document_result"].translated_path
+                    result = event["document_result"]
+                    mono_path = result.translated_path
+                    if result.unverified_parameter_segments:
+                        gr.Warning(
+                            _(
+                                "Review the technical parameters. The original text was kept in {count} distinct fragments.",
+                                count=result.unverified_parameter_segments,
+                            )
+                        )
                     token_usage = event.get("token_usage")
                     break
                 # Extract result paths

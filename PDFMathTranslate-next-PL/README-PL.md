@@ -1,6 +1,8 @@
-# PDFMathTranslate Next 2.10.2+pl.6
+# PDFMathTranslate Next 2.10.2+pl.7
 
-Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.6)
+Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.7)
+
+Profil techniczny EN/DE → PL kontroluje rozpoznane parametry w plikach XLSX, XLSM, DOCX, PPTX, CSV i TXT tłumaczonych przez usługę LLM. Fragment, w którym zmieniła się wartość, jednostka, granica lub odniesienie do punktu rosy, przechodzi ponowny przekład. Jeśli nadal nie można potwierdzić zgodności, w pliku pozostaje oryginalny fragment, a program pokazuje ostrzeżenie.
 
 ## Uruchomienie
 

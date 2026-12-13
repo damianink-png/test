@@ -12,6 +12,7 @@ from pdf2zh_next.document_formats import translate_document_text
 from pdf2zh_next.document_translation import translate_document
 from pdf2zh_next.high_level import _get_glossaries
 from pdf2zh_next.high_level import _get_system_prompt
+from pdf2zh_next.technical_requirements import requirements
 
 XLS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -281,3 +282,76 @@ def test_editable_files_use_the_matching_builtin_glossary(tmp_path):
         "spoina pachwinowa\nspoina pachwinowa\n12,5 mm\nS355JR"
     )
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("source", "language", "equivalent", "changed"),
+    [
+        (
+            "Apply only when the surface is at least 3 °C above the dew point.",
+            "en",
+            "Nakładać, gdy powierzchnia jest co najmniej o 3°C cieplejsza od punktu rosy.",
+            "Nakładać, gdy powierzchnia jest co najmniej o 3°C poniżej punktu rosy.",
+        ),
+        (
+            "Die Oberfläche muss mindestens 3 °C über dem Taupunkt liegen.",
+            "de",
+            "Temperatura powierzchni musi być o co najmniej 3 °C powyżej punktu rosy.",
+            "Temperatura powierzchni musi wynosić co najmniej 3 °C.",
+        ),
+        ("R≤0.8 mm", "en", "R ≤ 0,8 mm", "R ≥ 0,8 mm"),
+        ("Toleranz ±0,05 mm", "de", "Tolerancja ±0.05 mm", "Tolerancja ±0,5 mm"),
+        ("Thickness from 80 to 120 µm", "en", "Grubość od 80 do 120 μm", "Grubość od 80 do 120 mm"),
+        ("At least 1,200 mm", "en", "Co najmniej 1 200 mm", "Co najmniej 1,2 mm"),
+        ("Clearance 0.8 mm", "en", "Odstęp 0,8 mm", "Odstęp 0,8 cm"),
+    ],
+)
+def test_technical_measurements_respect_direction_units_and_reference(
+    source, language, equivalent, changed
+):
+    expected = requirements(source, language=language)
+    assert expected
+    assert requirements(equivalent) == expected
+    assert requirements(changed) != expected
+
+
+def test_editable_technical_profile_retries_only_suspect_fragments(tmp_path):
+    settings = SettingsModel(
+        translation=TranslationSettings(lang_in="en", lang_out="pl", output=str(tmp_path)),
+        translate_engine_settings=OpenAISettings(openai_api_key="test-key"),
+    )
+    source = tmp_path / "requirements.txt"
+    dew_point = "Apply only when the surface is at least 3 °C above the dew point."
+    limit = "The gap shall not exceed 0.8 mm."
+    normal = "Check the weld."
+    source.write_text(f"{dew_point}\n{limit}\n{normal}\n", encoding="utf-8")
+    calls = []
+
+    class Model:
+        def llm_translate(self, prompt, rate_limit_params):
+            entries = json.loads(prompt.split("Input entries:\n", 1)[1])
+            texts = [entry["text"] for entry in entries]
+            calls.append(texts)
+            if len(calls) == 1:
+                output = ["Nakładać przy temperaturze co najmniej 3 °C.",
+                          "Szczelina musi wynosić co najmniej 0,8 mm.", "Sprawdzić spoinę."]
+            else:
+                assert "correction pass" in prompt
+                output = ["Powierzchnia musi być co najmniej o 3 °C powyżej punktu rosy.",
+                          "Szczelina musi wynosić co najmniej 0,8 mm."]
+            return json.dumps({"translations": [
+                {"id": entry["id"], "text": text}
+                for entry, text in zip(entries, output, strict=True)
+            ]})
+
+    result = translate_document(
+        source, settings=settings, translator=Model(), llm=True, glossaries=[],
+        style_prompt=_get_system_prompt(settings), progress=lambda *_: None, cancel=Event(),
+    )
+    assert calls == [[dew_point, limit, normal], [dew_point, limit]]
+    assert result.unverified_parameter_segments == 1
+    assert result.translated_path.read_text(encoding="utf-8").splitlines() == [
+        "Powierzchnia musi być co najmniej o 3 °C powyżej punktu rosy.",
+        limit,
+        "Sprawdzić spoinę.",
+    ]

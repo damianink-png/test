@@ -929,6 +929,7 @@ pl:
   Translation: Tłumaczenie
   Translation cancelled: Anulowano tłumaczenie.
   Translation complete!: Ukończono tłumaczenie.
+  "Review the technical parameters. The original text was kept in {count} distinct fragments.": "Sprawdź parametry techniczne. Oryginalny tekst zachowano w {count} różnych fragmentach."
   'Translation error: {error}': Błąd tłumaczenia. Szczegóły — {error}
   'Translation failed: {error}': Tłumaczenie nie powiodło się. Szczegóły — {error}
   Type: Źródło pliku

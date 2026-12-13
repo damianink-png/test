@@ -15,6 +15,8 @@ TECHNICAL_SYSTEM_PROMPT = (
     "references, material grades, revision and part identifiers, dimensions, tolerances, "
     "decimal separators, units, formulas and markup placeholders exactly as given. "
     "Preserve the force of requirements, prohibitions and recommendations. "
+    "Keep the direction of limits and the reference of relative values, such as a minimum "
+    "temperature difference above the dew point. "
     "Translate short labels as well as running text. Follow the requested response format."
 )
 
