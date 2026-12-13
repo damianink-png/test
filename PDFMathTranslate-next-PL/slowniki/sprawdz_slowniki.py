@@ -74,5 +74,5 @@ def verify(source, expected_count, expected_iate):
 
 
 if __name__ == "__main__":
-    verify("en", 8479, 6276)
-    verify("de", 6510, 4821)
+    verify("en", 8480, 6275)
+    verify("de", 6514, 4820)

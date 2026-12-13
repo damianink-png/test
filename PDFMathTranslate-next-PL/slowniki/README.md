@@ -1,6 +1,6 @@
 # Glosariusze dokumentacji technicznej EN–PL i DE–PL
 
-Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 8 479 haseł](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 6 510 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
+Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 8 480 haseł](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 6 514 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
 
 | Profil | EN–PL | DE–PL |
 | --- | ---: | ---: |
@@ -22,8 +22,8 @@ Pliki zbiorcze zawierają także dodatkowe terminy i zwroty kontekstowe z kolejn
 
 | Źródło haseł | EN–PL | DE–PL |
 | --- | ---: | ---: |
-| Pary z publicznego eksportu IATE | 6 276 | 4 821 |
-| Terminy i zwroty warsztatowe opracowane w projekcie | 1 177 | 639 |
+| Pary z publicznego eksportu IATE | 6 275 | 4 820 |
+| Terminy i zwroty warsztatowe opracowane w projekcie | 1 178 | 640 |
 
 Opracowane w projekcie teksty i skrypty są dostępne na licencji aplikacji. Dla par z IATE obowiązują warunki źródła. Suma SHA-256 użytego ZIP IATE to `ac50c2a701484f3108eec6aea80ee23b5da0c0a2062fd5cc72790ac57ccf5c6f`. [Licencja projektu](../LICENSE)
 

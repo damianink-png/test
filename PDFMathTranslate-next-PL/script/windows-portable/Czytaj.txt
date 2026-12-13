@@ -1,4 +1,4 @@
-PDFMathTranslate Next PL 2.10.2+pl.9 — wersja przenośna dla Windows x64
+PDFMathTranslate Next PL 2.10.2+pl.10 — wersja przenośna dla Windows x64
 
 1. Rozpakuj cały ZIP do folderu, w którym możesz zapisywać pliki.
 2. Otwórz PDFMathTranslate.exe. Polski interfejs uruchomi się w domyślnej przeglądarce.
@@ -8,8 +8,8 @@ Python i biblioteki znajdują się w folderze runtime. Aplikacja nie wymaga inst
 ani uprawnień administratora. Nie otwieraj EXE bezpośrednio w podglądzie ZIP.
 
 Obsługiwane pliki: PDF, XLSX, XLSM, DOCX, PPTX, CSV i TXT.
-Profil techniczny automatycznie dobiera słownik do języka dokumentu. Zawiera 8479
-haseł EN–PL i 6510 haseł DE–PL, m.in. dla spawalnictwa, powłok, norm i obróbki
+Profil techniczny automatycznie dobiera słownik do języka dokumentu. Zawiera 8480
+haseł EN–PL i 6514 haseł DE–PL, m.in. dla spawalnictwa, powłok, norm i obróbki
 skrawaniem. Źródła dodatkowych zwrotów obejmują ESCO v1.2.1, CPV i bazę Download IATE,
 European Union, 2019. Wykaz źródeł i metodyka są dostępne tutaj.
 https://github.com/damianink-png/test/tree/dab212dab399c48a6e5645f60d3fdaace9f8be3c/benchmark/real-documents/glossary-context
