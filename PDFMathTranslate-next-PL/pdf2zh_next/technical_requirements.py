@@ -1,8 +1,64 @@
-"""Recognize measurable requirements in English, German and Polish text."""
+"""Recognize technical requirements in English, German and Polish text."""
 
 import re
 from collections import Counter
 from decimal import Decimal
+
+
+_DASHES = "-‐‑–"
+_SPACE = r"[ \t\u00a0\u202f]"
+_PREFIX_SEPARATOR = rf"(?:{_SPACE}+|{_SPACE}*[{_DASHES}]{_SPACE}*)"
+_STANDARD_BODY = rf"(?:ISO(?:{_SPACE}*/{_SPACE}*IEC)?|IEC)"
+_STANDARD_ORGANIZATION = (
+    rf"(?:(?:PN|DIN|BS){_PREFIX_SEPARATOR})?"
+    rf"(?:EN(?:{_PREFIX_SEPARATOR}{_STANDARD_BODY})?|{_STANDARD_BODY})"
+    r"|DIN|ASTM|AWS|NACE|SSPC"
+)
+_CODE_PART = rf"(?:[A-Z]{{1,3}}{_SPACE}*)?[0-9]{{1,6}}[A-Z]{{0,2}}"
+_CODE_SEPARATOR = rf"(?:[{_DASHES}./]|{_SPACE}*:{_SPACE}*)"
+_STANDARD = re.compile(
+    rf"(?<!\w)(?P<organization>{_STANDARD_ORGANIZATION})"
+    rf"(?:{_PREFIX_SEPARATOR}|(?=[0-9]))"
+    rf"(?P<designation>{_CODE_PART}(?:{_CODE_SEPARATOR}{_CODE_PART})*"
+    rf"(?:{_SPACE}*\+{_SPACE}*(?:AC|A)[0-9]{{0,2}}"
+    rf"(?:{_SPACE}*:{_SPACE}*[0-9]{{4}})?)*)(?!\w)",
+    re.IGNORECASE,
+)
+_STEEL_GRADE = re.compile(
+    r"(?<!\w)(?:"
+    r"S(?:185|235|275|355|420|450|460|500|550|620|690|700|890|960)[A-Z0-9]{0,5}"
+    r"|X[0-9]{1,2}Cr[A-Z]{0,12}[0-9]{1,2}(?:[-‐‑–][0-9]{1,2})+"
+    rf")(?:{_SPACE}*\+{_SPACE}*(?:N|M|QT|AR))?(?!\w)",
+    re.IGNORECASE,
+)
+_EXECUTION_CLASS = re.compile(rf"(?<!\w)EXC{_SPACE}*[1-4](?!\w)", re.IGNORECASE)
+_SURFACE_PREPARATION = re.compile(
+    rf"(?<!\w)(?:Sa{_SPACE}*(?:1|2(?:{_SPACE}*(?:½|1{_SPACE}*/{_SPACE}*2)|[.,]5)?|3)"
+    rf"|St{_SPACE}*[23])(?![\w½]|[.,][0-9])",
+    re.IGNORECASE,
+)
+_IDENTIFIERS = (
+    ("standard", _STANDARD),
+    ("steel-grade", _STEEL_GRADE),
+    ("execution-class", _EXECUTION_CLASS),
+    ("surface-preparation", _SURFACE_PREPARATION),
+)
+_DASH_NORMALIZATION = str.maketrans({dash: "-" for dash in _DASHES})
+
+
+def is_technical_reference(text: str) -> bool:
+    return any(pattern.fullmatch(text) for _, pattern in _IDENTIFIERS)
+
+
+def _identifier(kind: str, match: re.Match[str]) -> tuple[str, ...]:
+    if kind == "standard":
+        organization = re.sub(rf"[{_DASHES}\s]", "", match["organization"]).upper()
+        designation = re.sub(r"\s+", "", match["designation"])
+        return kind, organization, designation.translate(_DASH_NORMALIZATION).upper()
+    value = re.sub(r"\s+", "", match.group()).translate(_DASH_NORMALIZATION).upper()
+    if kind == "surface-preparation":
+        value = value.replace("21/2", "2.5").replace("½", ".5").replace(",", ".")
+    return kind, value
 
 
 _NUMBER = r"[+\-−]?\s*(?:\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[.,]\d+)"
@@ -127,6 +183,10 @@ def requirements(text: str, language: str = "pl") -> Counter[tuple]:
     language = language.lower().replace("_", "-").split("-", 1)[0]
     found = Counter()
     covered = []
+    for kind, pattern in _IDENTIFIERS:
+        for match in pattern.finditer(text):
+            found[_identifier(kind, match)] += 1
+            covered.append(match.span())
     # Prefer the stricter interpretation for overlapping forms, e.g.
     # "no more than" is a maximum, even though it also contains "more than".
     candidates = []

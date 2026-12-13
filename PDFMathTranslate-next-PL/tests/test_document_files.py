@@ -12,6 +12,7 @@ from pdf2zh_next.document_formats import translate_document_text
 from pdf2zh_next.document_translation import translate_document
 from pdf2zh_next.high_level import _get_glossaries
 from pdf2zh_next.high_level import _get_system_prompt
+from pdf2zh_next.technical_requirements import is_technical_reference
 from pdf2zh_next.technical_requirements import requirements
 
 XLS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -313,6 +314,138 @@ def test_technical_measurements_respect_direction_units_and_reference(
     assert expected
     assert requirements(equivalent) == expected
     assert requirements(changed) != expected
+
+
+@pytest.mark.parametrize(
+    ("source", "equivalent", "changed", "identifier"),
+    [
+        (
+            "Apply coatings in accordance with EN ISO 12944-5.",
+            "Nakładać powłoki zgodnie z EN ISO 12944‑5.",
+            "Nakładać powłoki zgodnie z EN ISO 12944-4.",
+            ("standard", "ENISO", "12944-5"),
+        ),
+        (
+            "Welding per EN 1090-2:2018+A1:2024, execution class EXC2.",
+            "Spawanie wg EN 1090-2:2018 + A1:2024, klasa wykonania EXC 2.",
+            "Spawanie wg EN 1090-2:2018, klasa wykonania EXC 2.",
+            ("standard", "EN", "1090-2:2018+A1:2024"),
+        ),
+        (
+            "Nach DIN EN ISO 5817:2023 prüfen.",
+            "Sprawdzić zgodnie z DIN EN ISO 5817:2023.",
+            "Sprawdzić zgodnie z PN-EN ISO 5817:2023.",
+            ("standard", "DINENISO", "5817:2023"),
+        ),
+        (
+            "Ausführung nach PN-EN ISO/IEC 17025:2017.",
+            "Wykonać zgodnie z PN‑EN ISO / IEC 17025:2017.",
+            "Wykonać zgodnie z PN‑EN ISO / IEC 17025:2019.",
+            ("standard", "PNENISO/IEC", "17025:2017"),
+        ),
+        (
+            "Welding per AWS D1.1/D1.1M:2020.",
+            "Spawanie wg AWS D1.1/D1.1M:2020.",
+            "Spawanie wg AWS D1.1/D1.1M:2015.",
+            ("standard", "AWS", "D1.1/D1.1M:2020"),
+        ),
+        (
+            "Use ASTM A36/A36M-19 plates.",
+            "Stosować blachy według ASTM A36/A36M‑19.",
+            "Stosować blachy według ASTM A572/A572M‑19.",
+            ("standard", "ASTM", "A36/A36M-19"),
+        ),
+        (
+            "Werkstoff S355J2+N, Ausführungsklasse EXC3.",
+            "Stal S355J2 + N, klasa wykonania EXC 3.",
+            "Stal S235JR, klasa wykonania EXC 3.",
+            ("steel-grade", "S355J2+N"),
+        ),
+        (
+            "Use X5CrNi18-10 sheet.",
+            "Użyć blachy X5CrNi18‑10.",
+            "Użyć blachy X2CrNi18-10.",
+            ("steel-grade", "X5CRNI18-10"),
+        ),
+        (
+            "Execution class EXC3.",
+            "Klasa wykonania EXC 3.",
+            "Klasa wykonania EXC2.",
+            ("execution-class", "EXC3"),
+        ),
+        (
+            "Strahlen auf Sa 2½.",
+            "Oczyścić strumieniowo do Sa 2,5.",
+            "Oczyścić strumieniowo do Sa 2.",
+            ("surface-preparation", "SA2.5"),
+        ),
+    ],
+)
+def test_technical_identifiers_survive_translation(source, equivalent, changed, identifier):
+    expected = requirements(source)
+    assert expected[identifier] == 1
+    assert requirements(equivalent) == expected
+    assert requirements(changed) != expected
+
+
+def test_standalone_codes_and_measurements_are_distinguished():
+    assert is_technical_reference("PN-EN ISO 12944-5:2019")
+    assert is_technical_reference("Sa 2 1/2")
+    assert requirements("Sa 2 1/2") == requirements("Sa 2,5")
+    assert not is_technical_reference("EN ISO 5817 must be followed")
+    assert not requirements("Lengths are shown in section 2.4.")
+    assert requirements("DIN 933. 12 mm clearance") == {
+        ("standard", "DIN", "933"): 1,
+        **requirements("12 mm clearance"),
+    }
+    assert requirements("EN 10025-2 / S355JR") == requirements(
+        "Stal S355JR według EN 10025-2."
+    )
+
+
+def test_editable_profile_checks_changed_codes_and_bypasses_standalone_codes(tmp_path):
+    source = tmp_path / "specification.csv"
+    norm = "Inspect according to EN ISO 5817:2023."
+    grade = "Supply plates in S355J2+N."
+    surface = "Prepare the surface to Sa 2½."
+    source.write_text(f"PN-EN ISO 12944-5:2019\n{norm}\n{grade}\n{surface}\n", encoding="utf-8")
+    settings = SettingsModel(
+        translation=TranslationSettings(lang_in="en", lang_out="pl", output=str(tmp_path)),
+        translate_engine_settings=OpenAISettings(openai_api_key="test-key"),
+    )
+    calls = []
+
+    class Model:
+        def llm_translate(self, prompt, rate_limit_params):
+            entries = json.loads(prompt.split("Input entries:\n", 1)[1])
+            calls.append([entry["text"] for entry in entries])
+            if len(calls) == 1:
+                outputs = [
+                    "Sprawdzić wg EN ISO 5817:2014.",
+                    "Dostarczyć blachy S235JR.",
+                    "Przygotować powierzchnię do Sa 2,5.",
+                ]
+            else:
+                assert "standard identifiers including parts, years and amendments" in prompt
+                outputs = ["Sprawdzić wg EN ISO 5817:2023.", "Dostarczyć blachy stalowe."]
+            return json.dumps({"translations": [
+                {"id": entry["id"], "text": text}
+                for entry, text in zip(entries, outputs, strict=True)
+            ]})
+
+    result = translate_document(
+        source, settings=settings, translator=Model(), llm=True, glossaries=[],
+        style_prompt=None, progress=lambda *_: None, cancel=Event(),
+    )
+    assert calls == [[norm, grade, surface], [norm, grade]]
+    assert result.unverified_parameter_segments == 1
+    with result.translated_path.open(encoding="utf-8-sig", newline="") as stream:
+        assert list(csv.reader(stream)) == [
+            ["PN-EN ISO 12944-5:2019"],
+            ["Sprawdzić wg EN ISO 5817:2023."],
+            [grade],
+            ["Przygotować powierzchnię do Sa 2,5."],
+        ]
 
 
 def test_editable_technical_profile_retries_only_suspect_fragments(tmp_path):

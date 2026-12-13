@@ -19,6 +19,7 @@ from pdf2zh_next.config.model import SettingsModel
 from pdf2zh_next.document_formats import excel_review_cells
 from pdf2zh_next.document_formats import translate_document_text
 from pdf2zh_next.technical import bundled_glossary_for
+from pdf2zh_next.technical_requirements import is_technical_reference
 from pdf2zh_next.technical_requirements import requirements
 from pdf2zh_next.translator.base_translator import BaseTranslator
 
@@ -157,12 +158,23 @@ def _translated_texts(
     progress: Callable[[int, int], None],
     cancel: Event,
 ) -> tuple[dict[str, str], set[str], int]:
+    settings_translation = settings.translation
+    protect_parameters = (
+        llm
+        and not settings_translation.disable_technical_profile
+        and bundled_glossary_for(
+            settings.translate_engine_settings.translate_engine_type,
+            settings_translation.lang_in,
+            settings_translation.lang_out,
+        ) is not None
+    )
     units = {
-        text: text.strip()
+        text: stripped
         for text in texts
-        if len(text.strip()) >= settings.translation.min_text_length
-        and any(char.isalpha() for char in text)
-        and not _FIXED_VALUE.fullmatch(text.strip())
+        if len(stripped := text.strip()) >= settings_translation.min_text_length
+        and any(char.isalpha() for char in stripped)
+        and not _FIXED_VALUE.fullmatch(stripped)
+        and not (protect_parameters and is_technical_reference(stripped))
     }
     split_units = {text: _pieces(text) for text in dict.fromkeys(units.values())}
     segments = list(
@@ -176,16 +188,6 @@ def _translated_texts(
     done = 0
     translated = {}
     unverified_parameters = set()
-    settings_translation = settings.translation
-    protect_parameters = (
-        llm
-        and not settings_translation.disable_technical_profile
-        and bundled_glossary_for(
-            settings.translate_engine_settings.translate_engine_type,
-            settings_translation.lang_in,
-            settings_translation.lang_out,
-        ) is not None
-    )
     for batch in _batches(segments):
         if cancel.is_set():
             raise InterruptedError("Translation cancelled")
@@ -205,7 +207,9 @@ def _translated_texts(
                 instruction = (
                     "This is a correction pass. Copy every engineering value and unit, "
                     "preserve minimums, maximums, ranges and tolerances, and retain "
-                    "the reference of relative limits, such as above or below the dew point."
+                    "the reference of relative limits, such as above or below the dew point. "
+                    "Copy standard identifiers including parts, years and amendments, material "
+                    "grades, execution classes and surface preparation grades verbatim."
                 )
                 retry_prompt = "\n\n".join(filter(None, (style_prompt, instruction)))
                 originals = [batch[i] for i in corrections]

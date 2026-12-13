@@ -1,8 +1,8 @@
-# PDFMathTranslate Next 2.10.2+pl.8
+# PDFMathTranslate Next 2.10.2+pl.9
 
-Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.8)
+Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.9)
 
-Profil techniczny EN/DE → PL kontroluje rozpoznane parametry w plikach XLSX, XLSM, DOCX, PPTX, CSV i TXT tłumaczonych przez usługę LLM. Fragment, w którym zmieniła się wartość, jednostka, granica lub odniesienie do punktu rosy, przechodzi ponowny przekład. Jeśli nadal nie można potwierdzić zgodności, w pliku pozostaje oryginalny fragment, a program pokazuje ostrzeżenie.
+Profil techniczny EN/DE → PL kontroluje rozpoznane parametry i kody w plikach XLSX, XLSM, DOCX, PPTX, CSV i TXT tłumaczonych przez usługę LLM. Sprawdza wartości, jednostki, granice i odniesienia do punktu rosy. Sprawdza też oznaczenia takie jak `EN ISO 12944-5`, `EN 1090-2:2018+A1:2024`, `S355J2+N`, `EXC3` i `Sa 2½`. Jeśli model zmieni rozpoznany element, aplikacja ponawia przekład fragmentu. Gdy nadal nie można potwierdzić zgodności, zachowuje oryginalny fragment i pokazuje ostrzeżenie.
 
 Dla plików XLSX i XLSM z takimi fragmentami pojawia się też **Pobierz raport kontroli parametrów Excela**. Raport podaje nazwę arkusza i adres każdej komórki wymagającej sprawdzenia. Jest również dostępny w archiwum **Pobierz wszystko (ZIP)**.
 

@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.8-Windows-x64
-  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.8
+  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.9-Windows-x64
+  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.9
 
 jobs:
   build:
@@ -144,7 +144,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-              --title 'PDFMathTranslate Next PL 2.10.2+pl.8 — Windows x64' \
-              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. Profil techniczny automatycznie korzysta z 8479 haseł EN–PL lub 6510 haseł DE–PL. Dodano 1806 terminów i zwrotów kontekstowych. Excel otrzymuje raport z adresami komórek, w których kontrola parametrów zachowała tekst źródłowy. W ustawieniach usługi Ollama można wybrać Gemmę 3 4B lub 12B.'
+              --title 'PDFMathTranslate Next PL 2.10.2+pl.9 — Windows x64' \
+              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. W plikach edytowalnych profil techniczny sprawdza rozpoznane numery norm z datami i poprawkami, gatunki stali oraz klasy EXC i stopnie przygotowania powierzchni Sa i St. Po nieudanej korekcie zachowuje tekst źródłowy. Dla XLSX i XLSM raport wskazuje adresy komórek do sprawdzenia. Słownik ładuje się automatycznie.'
           fi
           printf 'ZIP: https://github.com/%s/releases/download/%s/%s.zip\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$PACKAGE_NAME" >> "$GITHUB_STEP_SUMMARY"
