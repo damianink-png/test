@@ -350,8 +350,87 @@ def test_editable_technical_profile_retries_only_suspect_fragments(tmp_path):
     )
     assert calls == [[dew_point, limit, normal], [dew_point, limit]]
     assert result.unverified_parameter_segments == 1
+    assert result.parameter_review_path is None
     assert result.translated_path.read_text(encoding="utf-8").splitlines() == [
         "Powierzchnia musi być co najmniej o 3 °C powyżej punktu rosy.",
         limit,
         "Sprawdzić spoinę.",
     ]
+
+
+@pytest.mark.parametrize("suffix", [".xlsx", ".xlsm"])
+def test_excel_report_lists_affected_shared_and_inline_cells(tmp_path, suffix):
+    source = tmp_path / f"Input{suffix}"
+    relation_type = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    relation_ns = "http://schemas.openxmlformats.org/package/2006/relationships"
+    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml"
+    limit = "The gap shall not exceed 0.8 mm."
+    translated_title = "Sprawdzić spoinę."
+    sheet = (
+        f'<worksheet xmlns="{XLS}"><sheetData><row r="7">'
+        '<c r="Z7" t="s"><v>0</v></c>'
+        f'<c t="inlineStr"><is><t xml:space="preserve"> {limit} </t></is></c>'
+        f'<c r="AB7" t="str"><f>A1</f><v>{limit}</v></c>'
+        '<c r="AC7" t="inlineStr"><is><t>Check the weld.</t></is></c>'
+        '</row></sheetData></worksheet>'
+    )
+    second_sheet = (
+        f'<worksheet xmlns="{XLS}"><sheetData><row r="12">'
+        '<c r="B12" t="s"><v>0</v></c></row></sheetData></worksheet>'
+    )
+    _office_file(source, [
+        (
+            "xl/workbook.xml",
+            f'<workbook xmlns="{XLS}" xmlns:r="{relation_type}"><sheets>'
+            '<sheet name="Pomiary spoin" sheetId="1" r:id="rId1"/>'
+            '<sheet name="Quality &amp; Tests\' log" sheetId="2" r:id="rId2"/>'
+            '</sheets></workbook>',
+            f"{mime}.sheet.main+xml"
+            if suffix == ".xlsx"
+            else "application/vnd.ms-excel.sheet.macroEnabled.main+xml",
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            f'<Relationships xmlns="{relation_ns}">'
+            f'<Relationship Id="rId1" Type="{relation_type}/worksheet" Target="worksheets/actual.xml"/>'
+            f'<Relationship Id="rId2" Type="{relation_type}/worksheet" Target="/xl/worksheets/extra.xml"/>'
+            f'<Relationship Id="rId3" Type="{relation_type}/sharedStrings" Target="strings.xml"/>'
+            '</Relationships>',
+            None,
+        ),
+        ("xl/worksheets/actual.xml", sheet, f"{mime}.worksheet+xml"),
+        ("xl/worksheets/extra.xml", second_sheet, f"{mime}.worksheet+xml"),
+        ("xl/strings.xml", f'<sst xmlns="{XLS}"><si><t>{limit}</t></si></sst>',
+         f"{mime}.sharedStrings+xml"),
+    ])
+    settings = SettingsModel(
+        translation=TranslationSettings(lang_in="en", lang_out="pl", output=str(tmp_path)),
+        translate_engine_settings=OpenAISettings(openai_api_key="test-key"),
+    )
+
+    class Model:
+        def llm_translate(self, prompt, rate_limit_params):
+            entries = json.loads(prompt.split("Input entries:\n", 1)[1])
+            return json.dumps({"translations": [
+                {"id": entry["id"], "text": "Szczelina wynosi co najmniej 0,8 mm."
+                 if entry["text"] == limit else translated_title}
+                for entry in entries
+            ]})
+
+    result = translate_document(
+        source, settings=settings, translator=Model(), llm=True, glossaries=[],
+        style_prompt=None, progress=lambda *_: None, cancel=Event(),
+    )
+    assert result.unverified_parameter_segments == 1
+    assert result.parameter_review_path.read_text(encoding="utf-8-sig").splitlines() == [
+        "'Pomiary spoin'!Z7",
+        "'Pomiary spoin'!AA7",
+        "'Quality & Tests'' log'!B12",
+    ]
+    with ZipFile(source) as incoming, ZipFile(result.translated_path) as archive:
+        root = etree.fromstring(archive.read("xl/worksheets/actual.xml"))
+        assert root.findtext(".//{*}c[@r='AC7']/{*}is/{*}t") == translated_title
+        assert root.findtext(".//{*}c[@r='AB7']/{*}f") == "A1"
+        implicit_cell = next(cell for cell in root.iter(f"{{{XLS}}}c") if cell.get("r") is None)
+        assert implicit_cell.findtext("{*}is/{*}t") == f" {limit} "
+        assert archive.read("xl/strings.xml") == incoming.read("xl/strings.xml")

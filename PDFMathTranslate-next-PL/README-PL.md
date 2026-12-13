@@ -1,8 +1,10 @@
-# PDFMathTranslate Next 2.10.2+pl.7
+# PDFMathTranslate Next 2.10.2+pl.8
 
-Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.7)
+Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.8)
 
 Profil techniczny EN/DE → PL kontroluje rozpoznane parametry w plikach XLSX, XLSM, DOCX, PPTX, CSV i TXT tłumaczonych przez usługę LLM. Fragment, w którym zmieniła się wartość, jednostka, granica lub odniesienie do punktu rosy, przechodzi ponowny przekład. Jeśli nadal nie można potwierdzić zgodności, w pliku pozostaje oryginalny fragment, a program pokazuje ostrzeżenie.
+
+Dla plików XLSX i XLSM z takimi fragmentami pojawia się też **Pobierz raport kontroli parametrów Excela**. Raport podaje nazwę arkusza i adres każdej komórki wymagającej sprawdzenia. Jest również dostępny w archiwum **Pobierz wszystko (ZIP)**.
 
 ## Uruchomienie
 
@@ -64,10 +66,12 @@ Jeśli chcesz wykonać tłumaczenie poza profilem, użyj opcji `--disable-techni
 
 | Kierunek | Unikalne hasła | Przykłady |
 | --- | ---: | --- |
-| EN → PL | 7 453 | *fillet weld* → spoina pachwinowa · *hot-dip galvanisation* → cynkowanie na gorąco |
-| DE → PL | 5 460 | *Bearbeitungszugabe* → naddatek na obróbkę skrawaniem · *Trockenschichtdicke* → grubość suchej powłoki |
+| EN → PL | 8 479 | *fillet weld* → spoina pachwinowa · *clearance between machines* → odstęp między maszynami |
+| DE → PL | 6 510 | *Bearbeitungszugabe* → naddatek na obróbkę skrawaniem · *Schweißverfahren* → proces spawania |
 
 Pliki zbiorcze znajdują się w [katalogu glosariuszy aplikacji](pdf2zh_next/assets/glossaries/). W folderze [slowniki](slowniki/README.md) są profile tematyczne, wykaz identyfikatorów IATE, dane warsztatowe i próbne PDF-y. Słownik podaje modelowi odpowiedniki terminów, a model dobiera ich odmianę w kontekście. Wymagania odbiorowe i dopuszczalne wartości sprawdź w wydaniu normy wskazanym w dokumentacji zamówienia.
+
+Profil zawiera 1 806 dodatkowych haseł i zwrotów technicznych. Zbiór obejmuje opracowania projektu i wybrane odpowiedniki z ESCO v1.2.1, CPV oraz bazy Download IATE, European Union, 2019. [Źródła i metodyka](https://github.com/damianink-png/test/tree/dab212dab399c48a6e5645f60d3fdaace9f8be3c/benchmark/real-documents/glossary-context)
 
 ## Testy
 

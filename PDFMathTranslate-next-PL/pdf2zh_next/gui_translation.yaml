@@ -778,6 +778,8 @@ pl:
   Download Translation (Dual): Pobierz wersję dwujęzyczną
   Download Translation (Mono): Pobierz tłumaczenie
   Download automatically extracted glossary: Pobierz słownik wykrytych terminów
+  Download Excel parameter review: Pobierz raport kontroli parametrów Excela
+  "Download the report for the affected Excel cells.": "Pobierz raport z adresami komórek do sprawdzenia."
   Dutch: Niderlandzki
   Effective only when a page range is specified.: Działa po podaniu zakresu stron.
   Enable JSON mode for Aliyun DashScope service: Włącz tryb JSON w Aliyun DashScope

@@ -49,6 +49,12 @@ _OFFICE_MAIN = {
     ".pptx": "presentationml.presentation.main+xml",
 }
 _EXCEL_PARTS = dict(zip(("worksheet", "sharedStrings"), _OFFICE_PARTS[".xlsx"]))
+_EXCEL_RELATION_IDS = (
+    "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id",
+    "{http://purl.oclc.org/ooxml/officeDocument/relationships}id",
+)
+_EXCEL_CELL_REFERENCE = re.compile(r"([A-Z]{1,3})[1-9][0-9]{0,6}")
+_EXCEL_ROW_NUMBER = re.compile(r"[1-9][0-9]{0,6}")
 
 TranslateTexts = Callable[[Iterable[str]], dict[str, str]]
 
@@ -284,6 +290,68 @@ def _excel_archive_parts(archive, extension, overrides, defaults):
                 raise ValueError(f"Missing referenced workbook part: {part}")
             parts[part] = _EXCEL_PARTS[kind]
     return parts
+
+
+def _column_name(index: int) -> str:
+    letters = ""
+    while index:
+        index, remainder = divmod(index - 1, 26)
+        letters = chr(ord("A") + remainder) + letters
+    return letters
+
+
+def excel_review_cells(source: Path, texts: set[str]) -> list[str]:
+    """Find every cell containing an affected text group in the original workbook."""
+    with ZipFile(source) as archive:
+        overrides, defaults = _package_content_types(archive)
+        workbook, links = _excel_workbook(
+            archive, source.suffix.lower(), overrides, defaults
+        )
+        workbook_root = _xml(archive.read(workbook))
+        shared_strings = []
+        for kind, part in links.values():
+            if kind == "sharedStrings":
+                shared_strings = _xml(archive.read(part)).findall("{*}si")
+                break
+        else:
+            # Some workbooks list the shared-string part only in the content types.
+            parts = set(archive.namelist())
+            for part, mime in overrides.items():
+                if part in parts and mime.endswith(_EXCEL_PARTS["sharedStrings"]):
+                    shared_strings = _xml(archive.read(part)).findall("{*}si")
+                    break
+
+        addresses = []
+        for sheet in workbook_root.findall("{*}sheets/{*}sheet"):
+            relation_id = sheet.get(_EXCEL_RELATION_IDS[0]) or sheet.get(_EXCEL_RELATION_IDS[1])
+            kind, part = links.get(relation_id, ("", ""))
+            if kind != "worksheet":
+                continue
+            name = sheet.get("name", "").replace("'", "''")
+            root = _xml(archive.read(part))
+            row_index = 0
+            for row in root.findall("{*}sheetData/{*}row"):
+                row_number = row.get("r", "")
+                row_index = (
+                    int(row_number) if _EXCEL_ROW_NUMBER.fullmatch(row_number) else row_index + 1
+                )
+                column_index = 0
+                for cell in row.iterchildren("{*}c"):
+                    reference = cell.get("r", "")
+                    match = _EXCEL_CELL_REFERENCE.fullmatch(reference)
+                    if match:
+                        column_index = 0
+                        for letter in match[1]:
+                            column_index = column_index * 26 + ord(letter) - ord("A") + 1
+                    else:
+                        column_index += 1
+                        reference = f"{_column_name(column_index)}{row_index}"
+                    if any(
+                        group.text in texts
+                        for group in _excel_cell_groups(cell, shared_strings)
+                    ):
+                        addresses.append(f"'{name}'!{reference}")
+        return addresses
 
 
 def _translate_archive(

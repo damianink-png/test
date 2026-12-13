@@ -39,27 +39,58 @@ def test_polish_catalogue_is_available_in_gui(monkeypatch):
     )
 
 
+def test_result_selector_shows_excel_report_and_preserves_pdf_glossary(monkeypatch):
+    gui = _gui(monkeypatch)
+    catalogue = gui.get_translation_dic(gui.translation_file_path)["pl"]
+    monkeypatch.setattr(gui, "_", lambda message: catalogue.get(message, message))
+    state = {
+        "display_map": {"measurements.xlsx": "measurements.xlsx", "manual.pdf": "manual.pdf"},
+        "parent_map": {"measurements.xlsx": "measurements.xlsx", "manual.pdf": "manual.pdf"},
+        "results": {
+            "measurements.xlsx": {
+                "mono": "measurements.pl.xlsx",
+                "dual": None,
+                "glossary": None,
+                "parameter_review": "measurements.pl.xlsx.kontrola.txt",
+            },
+            "manual.pdf": {"mono": "manual.pl.pdf", "dual": None, "glossary": "terms.csv"},
+        },
+    }
+
+    excel = gui.update_preview("measurements.xlsx", state)
+    assert excel[3] == "measurements.pl.xlsx.kontrola.txt"
+    assert excel[6]["label"] == "Pobierz raport kontroli parametrów Excela"
+    assert excel[6]["visible"]
+    pdf = gui.update_preview("manual.pdf", state)
+    assert pdf[3] == "terms.csv"
+    assert pdf[6]["label"] == "Pobierz słownik wykrytych terminów"
+    assert pdf[6]["visible"]
+
+
 @pytest.mark.parametrize(
     ("source", "target", "count", "sample", "expected"),
     [
         (
             "en",
             "pl",
-            7586,
-            "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2.",
+            8479,
+            "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2. "
+            "Check the clearance between machines.",
             {
                 "fillet weld": "spoina pachwinowa",
                 "dry film thickness": "grubość suchej powłoki",
                 "machining allowance": "naddatek na obróbkę skrawaniem",
                 "EN 1090-2": "EN 1090-2",
+                "clearance between machines": "odstęp między maszynami",
             },
         ),
         (
             "de-DE",
             "pl-PL",
-            5597,
+            6510,
             "Kehlnaht mit Trockenschichtdicke und Bearbeitungszugabe. "
-            "Magnetpulverprüfung nach EN ISO 17638. Wärmeeinflusszone berücksichtigen.",
+            "Magnetpulverprüfung nach EN ISO 17638. Wärmeeinflusszone berücksichtigen. "
+            "Schweißverfahren freigeben.",
             {
                 "Kehlnaht": "spoina pachwinowa",
                 "Trockenschichtdicke": "grubość suchej powłoki",
@@ -67,6 +98,7 @@ def test_polish_catalogue_is_available_in_gui(monkeypatch):
                 "Magnetpulverprüfung": "badanie magnetyczno-proszkowe",
                 "Wärmeeinflusszone": "strefa wpływu ciepła",
                 "EN ISO 17638": "EN ISO 17638",
+                "Schweißverfahren": "proces spawania",
             },
         ),
     ],
@@ -92,13 +124,14 @@ def test_glossary_profile_requires_a_compatible_service_and_language_pair():
 def test_manual_glossary_and_custom_prompt_are_kept(tmp_path):
     custom_file = tmp_path / "custom.csv"
     custom_file.write_text(
-        "source,target,tgt_lng\nfillet weld,termin użytkownika,pl\n", encoding="utf-8"
+        "source,target,tgt_lng\nclearance between machines,termin użytkownika,pl\n",
+        encoding="utf-8",
     )
     settings = _settings(glossaries=str(custom_file), custom_system_prompt="/no_think")
     custom, builtin = _get_glossaries(settings)
     assert custom.entries[0].target == "termin użytkownika"
-    assert len(builtin.entries) == 7585
-    assert "fillet weld" not in builtin.normalized_lookup
+    assert len(builtin.entries) == 8478
+    assert "clearance between machines" not in builtin.normalized_lookup
     assert _get_system_prompt(settings) == f"/no_think\n\n{TECHNICAL_SYSTEM_PROMPT}"
     settings.translation.disable_technical_profile = True
     assert len(_get_glossaries(settings)) == 1
@@ -138,7 +171,7 @@ def test_full_glossary_csv_can_be_uploaded_and_read(monkeypatch):
     path = BUNDLED_GLOSSARIES["de"]
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    assert len(rows) == 5597
+    assert len(rows) == 6510
     assert all(
         row["source"] and row["target"] and row["tgt_lng"] == "pl" for row in rows
     )

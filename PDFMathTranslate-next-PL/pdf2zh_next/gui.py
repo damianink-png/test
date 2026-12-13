@@ -1122,7 +1122,7 @@ async def _run_translation_task(
     state: dict,
     progress: gr.Progress,
     task_prefix: str = "",
-) -> tuple[Path | None, Path | None, Path | None, dict | None]:
+) -> tuple[Path | None, Path | None, Path | None, dict | None, Path | None]:
     """
     This function runs the translation task and handles progress updates.
 
@@ -1134,12 +1134,13 @@ async def _run_translation_task(
         - task_prefix: A prefix string for progress description
 
     Returns:
-        - A tuple of (mono_pdf_path, dual_pdf_path, glossary_path, token_usage)
+        - Output files, token usage, and the optional Excel parameter review
     """
     mono_path = None
     dual_path = None
     glossary_path = None
     token_usage = None
+    review_path = None
 
     try:
         settings.basic.input_files = set()
@@ -1168,13 +1169,15 @@ async def _run_translation_task(
                 if "document_result" in event:
                     result = event["document_result"]
                     mono_path = result.translated_path
+                    review_path = result.parameter_review_path
                     if result.unverified_parameter_segments:
-                        gr.Warning(
-                            _(
-                                "Review the technical parameters. The original text was kept in {count} distinct fragments.",
-                                count=result.unverified_parameter_segments,
-                            )
+                        warning = _(
+                            "Review the technical parameters. The original text was kept in {count} distinct fragments.",
+                            count=result.unverified_parameter_segments,
                         )
+                        if review_path:
+                            warning += " " + _("Download the report for the affected Excel cells.")
+                        gr.Warning(warning)
                     token_usage = event.get("token_usage")
                     break
                 # Extract result paths
@@ -1209,7 +1212,18 @@ async def _run_translation_task(
         logger.error(f"Error in _run_translation_task: {e}", exc_info=True)
         raise gr.Error(_("Translation failed: {error}", error=e)) from e
 
-    return mono_path, dual_path, glossary_path, token_usage
+    return mono_path, dual_path, glossary_path, token_usage, review_path
+
+
+def _auxiliary_download(result):
+    review_path = result.get("parameter_review")
+    path = review_path or result.get("glossary")
+    label = (
+        _("Download Excel parameter review")
+        if review_path
+        else _("Download automatically extracted glossary")
+    )
+    return path, gr.update(visible=bool(path), label=label)
 
 
 async def stop_translate_file(state: dict) -> None:
@@ -1304,14 +1318,15 @@ async def translate_files(
         else:
             uploaded_view_update = gr.update(value="", visible=False)
 
+        auxiliary_path, auxiliary_update = _auxiliary_download(current_res)
         return (
             current_res["mono"],
             _pdf_preview_path(preview_path),
             current_res["dual"],
-            current_res["glossary"],
+            auxiliary_path,
             gr.update(visible=bool(current_res["mono"])),
             gr.update(visible=bool(current_res["dual"])),
-            gr.update(visible=bool(current_res["glossary"])),
+            auxiliary_update,
             gr.update(visible=True, value=_("## Processing...")),  # Title
             gr.update(
                 choices=choices, value=preview_file_key, visible=True
@@ -1377,7 +1392,7 @@ async def translate_files(
             state["current_task"] = task
 
             # Await result
-            mono_path, dual_path, glossary_path, token_usage = await task
+            mono_path, dual_path, glossary_path, token_usage, review_path = await task
 
             # Store results
             result_entry = {
@@ -1387,6 +1402,9 @@ async def translate_files(
                 "dual": str(dual_path) if dual_path and dual_path.exists() else None,
                 "glossary": str(glossary_path)
                 if glossary_path and glossary_path.exists()
+                else None,
+                "parameter_review": str(review_path)
+                if review_path and review_path.exists()
                 else None,
                 "token_usage": token_usage,
             }
@@ -1443,6 +1461,11 @@ async def translate_files(
                     zipf.write(
                         res["glossary"],
                         arcname=f"glossary_{Path(res['glossary']).name}",
+                    )
+                if res["parameter_review"]:
+                    zipf.write(
+                        res["parameter_review"],
+                        arcname=Path(res["parameter_review"]).name,
                     )
 
         # Individual Zips
@@ -1638,16 +1661,16 @@ def update_preview(selected_label, state):
     # If res exists, show download buttons. If not, hide them.
     mono_path = res["mono"] if res else None
     dual_path = res["dual"] if res else None
-    glossary_path = res["glossary"] if res else None
+    auxiliary_path, auxiliary_update = _auxiliary_download(res or {})
 
     return (
         mono_path,  # Download Mono Button Value
         _pdf_preview_path(preview_path),
         dual_path,  # Download Dual Button Value
-        glossary_path,  # Download Glossary Button Value
+        auxiliary_path,
         gr.update(visible=bool(mono_path)),  # Mono Button Visibility
         gr.update(visible=bool(dual_path)),  # Dual Button Visibility
-        gr.update(visible=bool(glossary_path)),  # Glossary Button Visibility
+        auxiliary_update,
     )
 
 

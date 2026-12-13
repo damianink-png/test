@@ -10,10 +10,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
+from zipfile import BadZipFile
 
 from babeldoc.glossary import Glossary
+from lxml.etree import XMLSyntaxError
 
 from pdf2zh_next.config.model import SettingsModel
+from pdf2zh_next.document_formats import excel_review_cells
 from pdf2zh_next.document_formats import translate_document_text
 from pdf2zh_next.technical import bundled_glossary_for
 from pdf2zh_next.technical_requirements import requirements
@@ -38,6 +41,7 @@ class DocumentResult:
     translated_path: Path
     total_seconds: float
     unverified_parameter_segments: int = 0
+    parameter_review_path: Path | None = None
 
 
 def _batches(texts: Iterable[str]) -> Iterable[list[str]]:
@@ -152,8 +156,7 @@ def _translated_texts(
     style_prompt: str | None,
     progress: Callable[[int, int], None],
     cancel: Event,
-    unverified_parameters: set[str],
-) -> dict[str, str]:
+) -> tuple[dict[str, str], set[str], int]:
     units = {
         text: text.strip()
         for text in texts
@@ -172,6 +175,7 @@ def _translated_texts(
     )
     done = 0
     translated = {}
+    unverified_parameters = set()
     settings_translation = settings.translation
     protect_parameters = (
         llm
@@ -226,7 +230,7 @@ def _translated_texts(
             + original[len(original.rstrip()) :]
         )
 
-    return {
+    translations = {
         raw: preserve_spaces(
             raw,
             "".join(
@@ -238,6 +242,41 @@ def _translated_texts(
         )
         for raw, text in units.items()
     }
+    affected = set()
+    if unverified_parameters:
+        affected = {
+            raw
+            for raw, text in units.items()
+            if any(piece.strip() in unverified_parameters for piece in split_units[text])
+        }
+    return translations, affected, len(unverified_parameters)
+
+
+def _write_excel_review(source: Path, result: Path, affected: set[str]) -> Path | None:
+    temporary = None
+    try:
+        addresses = excel_review_cells(source, affected)
+        if not addresses:
+            return None
+        report = result.with_name(f"{result.name}.kontrola.txt")
+        with tempfile.NamedTemporaryFile(
+            dir=result.parent,
+            suffix=".part",
+            mode="w",
+            encoding="utf-8-sig",
+            delete=False,
+        ) as file:
+            temporary = Path(file.name)
+            file.write("\n".join(addresses) + "\n")
+        temporary.replace(report)
+        logger.info("Excel parameter review: %s (%d cells)", report, len(addresses))
+        return report
+    except (OSError, KeyError, ValueError, BadZipFile, XMLSyntaxError):
+        logger.warning("Could not write the Excel parameter review.", exc_info=True)
+        return None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def translate_document(
@@ -258,10 +297,12 @@ def translate_document(
         re.sub(r"[^a-zA-Z0-9_-]+", "", settings.translation.lang_out) or "translated"
     )
     stem = f"{source.stem}.{language}"
-    unverified_parameters = set()
+    affected = set()
+    unverified_count = 0
 
     def translate(texts: Iterable[str]) -> dict[str, str]:
-        return _translated_texts(
+        nonlocal affected, unverified_count
+        translations, affected, unverified_count = _translated_texts(
             texts,
             settings=settings,
             translator=translator,
@@ -270,8 +311,8 @@ def translate_document(
             style_prompt=style_prompt,
             progress=progress,
             cancel=cancel,
-            unverified_parameters=unverified_parameters,
         )
+        return translations
 
     with tempfile.NamedTemporaryFile(
         dir=output_dir, suffix=".part", delete=False
@@ -300,9 +341,12 @@ def translate_document(
     finally:
         temporary.unlink(missing_ok=True)
     logger.info("Translated %s to %s", source, result)
-    if unverified_parameters:
+    report = None
+    if unverified_count:
         logger.warning(
             "Kept the original text in %d distinct segments with unverified technical parameters.",
-            len(unverified_parameters),
+            unverified_count,
         )
-    return DocumentResult(source, result, time.monotonic() - start, len(unverified_parameters))
+        if source.suffix.lower() in (".xlsx", ".xlsm"):
+            report = _write_excel_review(source, result, affected)
+    return DocumentResult(source, result, time.monotonic() - start, unverified_count, report)
