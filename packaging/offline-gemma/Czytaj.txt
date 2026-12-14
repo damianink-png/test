@@ -1,0 +1,11 @@
+PDFMathTranslate Next PL 2.10.2+pl.11 z lokalną Ollamą dla Windows x64
+
+Rozpakuj cały ZIP w zapisywalnym katalogu, np. C:\Tlumacz. Uruchom PDFMathTranslate.exe.
+Otworzy się polski interfejs w domyślnej przeglądarce. Silnik Ollama startuje w tle.
+Domyślnym modelem jest gemma3:4b. W ustawieniach usługi Ollama wybierz gemma3:12b,
+jeśli chcesz użyć większego modelu. Oba modele są w folderze Modele. Nie wymagają instalacji.
+Zasoby BabelDOC do PDF, czcionki, słowniki EN/DE–PL i biblioteki są w tej samej paczce.
+Domyślne tłumaczenie odbywa się na tym komputerze. Ustawienia są w .pdf2zh-runtime.
+Dostępna pamięć RAM lub VRAM wpływa na szybkość i możliwość uruchomienia większego modelu.
+
+Licencje modeli są w plikach Gemma-3-4b-Terms.txt, Gemma-3-12b-Terms.txt i Notice.txt.

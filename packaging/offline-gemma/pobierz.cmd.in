@@ -1,0 +1,53 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "PDFMATH_DOWNLOADER=%~f0"
+powershell.exe -NoProfile -Command "$src=[IO.File]::ReadAllText($env:PDFMATH_DOWNLOADER); & ([scriptblock]::Create($src.Substring($src.LastIndexOf('# BEGIN DOWNLOAD')+16)))"
+if errorlevel 1 (pause & exit /b 1)
+pause
+exit /b 0
+# BEGIN DOWNLOAD
+$ErrorActionPreference = 'Stop'
+$parts = @(
+@@PARTS@@
+)
+$name = 'PDFMathTranslate-PL-Ollama-Gemma3-4B-12B-Windows-x64.zip'
+$target = Join-Path (Get-Location) $name
+$expected = '@@HASH@@'
+if (Test-Path -LiteralPath $target) {
+    if ((Get-FileHash -LiteralPath $target).Hash -eq $expected) { Write-Host "ZIP gotowy: $target"; exit 0 }
+    throw "Istnieje inny plik $target. Wybierz inny folder."
+}
+$partial = "$target.partial"
+$stream = [IO.File]::Open($partial, 'OpenOrCreate', 'ReadWrite', 'None')
+try {
+    $offset = [long]0
+    foreach ($part in $parts) {
+        $path = Join-Path (Get-Location) $part.Name
+        if ($stream.Length -ge $offset + $part.Size) { $offset += $part.Size; continue }
+        $stream.SetLength($offset)
+        $stream.Position = $offset
+        Write-Host "Przygotowywanie $($part.Name)"
+        $download = "$path.download"
+        if (!(Test-Path -LiteralPath $path)) {
+            & curl.exe -fL --retry 4 -C - -o $download ('@@URL@@/' + $part.Name)
+            if ($LASTEXITCODE -ne 0) { throw 'Pobieranie przerwane. Uruchom ten plik ponownie.' }
+            $inputPath = $download
+        } else { $inputPath = $path }
+        if ((Get-FileHash -LiteralPath $inputPath).Hash -ne $part.Hash) {
+            if ($inputPath -eq $download) { Remove-Item -LiteralPath $download }
+            throw "Nieprawidlowa suma kontrolna: $inputPath"
+        }
+        $inputStream = [IO.File]::OpenRead($inputPath)
+        try { $inputStream.CopyTo($stream) } finally { $inputStream.Dispose() }
+        $stream.Flush()
+        if ($inputPath -eq $download) { Remove-Item -LiteralPath $download }
+        $offset += $part.Size
+    }
+    $stream.SetLength($offset)
+} finally { $stream.Dispose() }
+if ((Get-FileHash -LiteralPath $partial).Hash -ne $expected) {
+    throw "Nieprawidlowa suma ZIP. Przenies $partial i uruchom skrypt ponownie."
+}
+[IO.File]::Move($partial, $target)
+Write-Host "ZIP gotowy: $target"

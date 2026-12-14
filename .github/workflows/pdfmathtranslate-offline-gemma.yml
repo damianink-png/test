@@ -1,0 +1,27 @@
+name: Package Windows translator with offline Ollama and both Gemma 3 models
+on:
+  push:
+    branches: [pdfmathtranslate-offline-gemma]
+    paths:
+      - packaging/offline-gemma/**
+      - .github/workflows/pdfmathtranslate-offline-gemma.yml
+permissions:
+  contents: write
+jobs:
+  offline:
+    runs-on: windows-2022
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: packaging/offline-gemma
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Assemble, translate with both models and publish verified parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          PYTHONUNBUFFERED: '1'
+        run: python packaging/offline-gemma/build.py
