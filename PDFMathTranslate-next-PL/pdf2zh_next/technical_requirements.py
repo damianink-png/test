@@ -47,7 +47,9 @@ _DASH_NORMALIZATION = str.maketrans({dash: "-" for dash in _DASHES})
 
 
 def is_technical_reference(text: str) -> bool:
-    return any(pattern.fullmatch(text) for _, pattern in _IDENTIFIERS)
+    return bool(_DIMENSIONS.fullmatch(text)) or any(
+        pattern.fullmatch(text) for _, pattern in _IDENTIFIERS
+    )
 
 
 def _identifier(kind: str, match: re.Match[str]) -> tuple[str, ...]:
@@ -61,7 +63,16 @@ def _identifier(kind: str, match: re.Match[str]) -> tuple[str, ...]:
     return kind, value
 
 
-_NUMBER = r"[+\-−]?\s*(?:\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[.,]\d+)"
+_UNSIGNED_NUMBER = r"(?:\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[.,]\d+)"
+_NUMBER = rf"[+\-−]?\s*{_UNSIGNED_NUMBER}"
+_LENGTH_UNIT = r"(?:mm|cm|m|[µμ]m)"
+_AXIS = rf"(?P<size>{_UNSIGNED_NUMBER})(?:{_SPACE}*(?P<unit>{_LENGTH_UNIT}))?"
+_DIMENSION_AXIS = re.compile(_AXIS, re.IGNORECASE)
+_DIMENSIONS = re.compile(
+    rf"(?<![\w.,])(?:{_UNSIGNED_NUMBER}(?:{_SPACE}*{_LENGTH_UNIT})?"
+    rf"{_SPACE}*[×x]{_SPACE}*)+{_UNSIGNED_NUMBER}{_SPACE}*{_LENGTH_UNIT}(?![\w²³])",
+    re.IGNORECASE,
+)
 _UNIT = r"(?:mm|cm|m|µm|μm|kg|g|mpa|gpa|kpa|pa|kn|n|bar|psi|°\s*[cf]|%)"
 _VALUE = rf"(?P<value>{_NUMBER})\s*(?P<unit>{_UNIT})(?![\w²³])"
 _MIN = (
@@ -183,6 +194,20 @@ def requirements(text: str, language: str = "pl") -> Counter[tuple]:
     language = language.lower().replace("_", "-").split("-", 1)[0]
     found = Counter()
     covered = []
+
+    def collect_dimensions(match: re.Match[str]) -> str:
+        axes = list(_DIMENSION_AXIS.finditer(match.group()))
+        last = axes[-1]
+        dimensions = tuple(
+            (_number(axis["size"], language), _unit(axis["unit"] or last["unit"]))
+            for axis in axes
+        )
+        found[("dimensions", dimensions)] += 1
+        # Keep a scalar in place so surrounding minimums, maximums and ranges
+        # are still checked when the unit was written only after the last axis.
+        return f'{last["size"]} {last["unit"]}'
+
+    text = _DIMENSIONS.sub(collect_dimensions, text)
     for kind, pattern in _IDENTIFIERS:
         for match in pattern.finditer(text):
             found[_identifier(kind, match)] += 1

@@ -1,10 +1,12 @@
-# PDFMathTranslate Next 2.10.2+pl.10
+# PDFMathTranslate Next 2.10.2+pl.11
 
-Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.10)
+Polski interfejs, profil tłumaczenia dokumentacji technicznej i dwa wbudowane glosariusze. Aplikacja tłumaczy PDF, pliki Office i tekst. Na Windows x64 można uruchomić ją z przenośnego ZIP-a. [Wydanie dla Windows x64](https://github.com/damianink-png/test/releases/tag/pdfmathtranslate-next-pl-windows-2.10.2-pl.11)
 
 Profil techniczny EN/DE → PL kontroluje rozpoznane parametry i kody w plikach XLSX, XLSM, DOCX, PPTX, CSV i TXT tłumaczonych przez usługę LLM. Sprawdza wartości, jednostki, granice i odniesienia do punktu rosy. Sprawdza też oznaczenia takie jak `EN ISO 12944-5`, `EN 1090-2:2018+A1:2024`, `S355J2+N`, `EXC3` i `Sa 2½`. Jeśli model zmieni rozpoznany element, aplikacja ponawia przekład fragmentu. Gdy nadal nie można potwierdzić zgodności, zachowuje oryginalny fragment i pokazuje ostrzeżenie.
 
 Dla plików XLSX i XLSM z takimi fragmentami pojawia się też **Pobierz raport kontroli parametrów Excela**. Raport podaje nazwę arkusza i adres każdej komórki wymagającej sprawdzenia. Jest również dostępny w archiwum **Pobierz wszystko (ZIP)**.
+
+W wykazach materiałowych program porównuje kolejność i wartości wymiarów zakończonych jednostką długości, np. `300 × 150 × 12 mm`. Przy tłumaczeniu kilku komórek dobiera podpowiedzi słownika osobno dla każdej z nich. Usługa Ollama otrzymuje żądanie odpowiedzi JSON, które pozwala przypisać tłumaczenia do właściwych pól.
 
 ## Uruchomienie
 
@@ -66,8 +68,8 @@ Jeśli chcesz wykonać tłumaczenie poza profilem, użyj opcji `--disable-techni
 
 | Kierunek | Unikalne hasła | Przykłady |
 | --- | ---: | --- |
-| EN → PL | 8 480 | *fillet weld* → spoina pachwinowa · *clearance between machines* → odstęp między maszynami |
-| DE → PL | 6 514 | *Bearbeitungszugabe* → naddatek na obróbkę skrawaniem · *Schweißverfahren* → proces spawania |
+| EN → PL | 8 564 | *fillet weld* → spoina pachwinowa · *clearance between machines* → odstęp między maszynami |
+| DE → PL | 6 605 | *Bearbeitungszugabe* → naddatek na obróbkę skrawaniem · *Schweißverfahren* → proces spawania |
 
 Pliki zbiorcze znajdują się w [katalogu glosariuszy aplikacji](pdf2zh_next/assets/glossaries/). W folderze [slowniki](slowniki/README.md) są profile tematyczne, wykaz identyfikatorów IATE, dane warsztatowe i próbne PDF-y. Słownik podaje modelowi odpowiedniki terminów, a model dobiera ich odmianę w kontekście. Wymagania odbiorowe i dopuszczalne wartości sprawdź w wydaniu normy wskazanym w dokumentacji zamówienia.
 
@@ -75,7 +77,11 @@ Profil zawiera 1 806 dodatkowych haseł i zwrotów technicznych. Zbiór obejmuje
 
 W słowniku powłokowym `coating` i `Beschichtung` mają odpowiednik „powłoka”. Pełny zwrot `Strahlen auf Sa 2½` podpowiada „oczyścić strumieniowo-ściernie do stopnia Sa 2½”.
 
+Wersja pl.11 dodaje 84 wpisy angielskie i 91 niemieckich związanych z naprawą spoin, kontrolą jakości, malowaniem, obróbką i wykazami materiałów. Dla docelowego `pl-PL` własny CSV może zawierać zarówno ogólne hasła `pl`, jak i właściwe dla regionu `pl-PL`. Przy powtórzeniu terminu program wybiera wariant regionalny.
+
 ## Testy
+
+Skrypt porównawczy zapisuje tłumaczenia przed zmianą i po niej, hasła przekazane modelowi i wyniki dla każdego zdania. [Próba EN/DE → PL z Hy-MT3](slowniki/testy-jakosci/)
 
 `python -m pytest -q` uruchamia testy projektu po instalacji pakietu i `pytest`. Skrypt `slowniki/sprawdz_slowniki.py` sprawdza oba CSV przez BabelDOC i porównuje je z profilami tematycznymi. Przykładowe dokumenty znajdują się w katalogach `slowniki/EN-PL` i `slowniki/DE-PL`.
 

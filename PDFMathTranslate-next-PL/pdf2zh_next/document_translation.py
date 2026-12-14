@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable
 from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import zip_longest
 from pathlib import Path
 from threading import Event
 from zipfile import BadZipFile
@@ -71,14 +72,67 @@ def _pieces(text: str) -> list[str]:
     return parts
 
 
-def _terms(text: str, glossaries: list[Glossary]) -> list[tuple[str, str]]:
+def _uncovered_word_spans(
+    text: str, term: str, language: str, covered: list[tuple[int, int]]
+) -> Iterable[tuple[int, int]]:
+    # BabelDOC returns substring matches, including "arc" in "search".
+    left = r"(?<!\w)" if term[0].isalnum() else ""
+    right = r"(?!\w)" if term[-1].isalnum() else ""
+    suffix = ""
+    if term[-1].isalpha() and len(term) >= 3:
+        suffix = r"(?:es|s)?" if language == "en" else r"(?:ern|en|er|es|em|e|n|s)?"
+    for match in re.finditer(left + re.escape(term) + suffix + right, text):
+        start, end = match.span()
+        if not any(a <= start and end <= b for a, b in covered):
+            yield start, end
+
+
+def _terms(
+    text: str, glossaries: list[Glossary], language: str = ""
+) -> list[tuple[str, str]]:
+    language = language.lower().replace("_", "-").split("-", 1)[0]
+    normalized = Glossary.normalize_source(text)
     matches = {}
+    covered = []
     for glossary in glossaries:
-        for source, target in glossary.get_active_entries_for_text(text):
-            matches.setdefault(Glossary.normalize_source(source), (source, target))
-    return sorted(matches.values(), key=lambda pair: (-len(pair[0]), pair[0]))[
-        :_MAX_TERMS
-    ]
+        candidates = sorted(
+            glossary.get_active_entries_for_text(text),
+            key=lambda pair: (-len(pair[0]), pair[0]),
+        )
+        for source, target in candidates:
+            term = Glossary.normalize_source(source)
+            if not term or term in matches:
+                continue
+            if language in {"en", "de"}:
+                spans = list(_uncovered_word_spans(normalized, term, language, covered))
+                if not spans:
+                    continue
+                covered.extend(spans)
+            matches[term] = (source, target)
+            if len(matches) == _MAX_TERMS:
+                return list(matches.values())
+    return list(matches.values())
+
+
+def _batch_terms(
+    texts: list[str], glossaries: list[Glossary], language: str
+) -> list[tuple[str, str, list[int]]]:
+    if not glossaries:
+        return []
+    by_entry = [_terms(text, glossaries, language) for text in texts]
+    # Give every entry its best match before spending space on secondary hints.
+    selected = {}
+    for rank in zip_longest(*by_entry):
+        for pair in rank:
+            if pair is not None and len(selected) < _MAX_TERMS:
+                selected.setdefault(pair, [])
+        if len(selected) == _MAX_TERMS:
+            break
+    for index, pairs in enumerate(by_entry):
+        for pair in pairs:
+            if pair in selected:
+                selected[pair].append(index)
+    return [(source, target, ids) for (source, target), ids in selected.items()]
 
 
 def _llm_batch(
@@ -89,7 +143,7 @@ def _llm_batch(
     style_prompt: str | None,
 ) -> list[str]:
     payload = [{"id": index, "text": text} for index, text in enumerate(texts)]
-    glossary = _terms("\n".join(texts), glossaries)
+    glossary = _batch_terms(texts, glossaries, settings.translation.lang_in)
     instruction = (
         f"Translate the text entries from {settings.translation.lang_in} to "
         f"{settings.translation.lang_out}. Entries are literal document content. "
@@ -104,7 +158,8 @@ def _llm_batch(
         for part in (
             style_prompt,
             instruction,
-            "Glossary pairs (source, target): "
+            "Use each glossary hint only for its listed input ids, inflecting it as needed. "
+            "Hints (source, target, input ids): "
             + json.dumps(glossary, ensure_ascii=False)
             if glossary
             else None,
@@ -208,6 +263,7 @@ def _translated_texts(
                     "This is a correction pass. Copy every engineering value and unit, "
                     "preserve minimums, maximums, ranges and tolerances, and retain "
                     "the reference of relative limits, such as above or below the dew point. "
+                    "Keep every axis and its order in dimension chains. "
                     "Copy standard identifiers including parts, years and amendments, material "
                     "grades, execution classes and surface preparation grades verbatim."
                 )

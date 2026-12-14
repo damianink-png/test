@@ -15,6 +15,8 @@ EXAMPLES = {
         "dry film thickness": "grubość suchej powłoki",
         "specific tensile strength": "wytrzymałość właściwa na rozciąganie",
         "clearance between machines": "odstęp między maszynami",
+        "no reportable indications": "brak wskazań podlegających ujęciu w protokole",
+        "do not ream before assembly": "nie rozwiercać przed montażem",
     },
     "de": {
         "Kehlnaht": "spoina pachwinowa",
@@ -23,6 +25,8 @@ EXAMPLES = {
         "Trockenschichtdicke": "grubość suchej powłoki",
         "spezifische Zugfestigkeit": "wytrzymałość właściwa na rozciąganie",
         "Schweißverfahren": "proces spawania",
+        "vor der Montage nicht reiben": "nie rozwiercać przed montażem",
+        "Gewinde vor dem Strahlen abdecken": "osłonić gwinty przed obróbką strumieniowo-ścierną",
     },
 }
 
@@ -42,7 +46,7 @@ def read_csv(path):
     return {(row["source"], row["target"]) for row in rows}
 
 
-def verify(source, expected_count, expected_iate):
+def verify(source, expected_count, expected_profile_count, expected_iate):
     path = ASSETS / f"technical-{source}-pl.csv"
     profiles = ROOT / f"{source.upper()}-PL"
     rows = read_csv(path)
@@ -52,6 +56,7 @@ def verify(source, expected_count, expected_iate):
         subset = read_csv(profile)
         assert not combined.intersection(subset), profile
         combined.update(subset)
+    assert len(combined) == expected_profile_count, profiles
     assert combined <= rows
     with (profiles / "pochodzenie-iate.tsv").open(
         encoding="utf-8", newline=""
@@ -74,5 +79,5 @@ def verify(source, expected_count, expected_iate):
 
 
 if __name__ == "__main__":
-    verify("en", 8480, 6275)
-    verify("de", 6514, 4820)
+    verify("en", 8564, 7537, 6275)
+    verify("de", 6605, 5551, 4820)

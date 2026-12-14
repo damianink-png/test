@@ -6,9 +6,14 @@ on:
     paths:
       - .github/workflows/pdfmathtranslate-portable-windows.yml
       - PDFMathTranslate-next-PL/script/windows-portable/**
+      - PDFMathTranslate-next-PL/slowniki/testy-jakosci/**
       - PDFMathTranslate-next-PL/pdf2zh_next/**
       - PDFMathTranslate-next-PL/pyproject.toml
       - PDFMathTranslate-next-PL/tests/test_ollama_gemma.py
+      - PDFMathTranslate-next-PL/tests/test_bom_dimensions.py
+      - PDFMathTranslate-next-PL/tests/test_document*.py
+      - PDFMathTranslate-next-PL/tests/test_steelwork_glossary.py
+      - PDFMathTranslate-next-PL/tests/test_regional_glossary.py
       - PDFMathTranslate-next-PL/Uruchom PDFMathTranslate.pyw
   workflow_dispatch:
 
@@ -20,8 +25,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.10-Windows-x64
-  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.10
+  PACKAGE_NAME: PDFMathTranslate-next-PL-2.10.2-pl.11-Windows-x64
+  RELEASE_TAG: pdfmathtranslate-next-pl-windows-2.10.2-pl.11
 
 jobs:
   build:
@@ -67,6 +72,7 @@ jobs:
           Copy-Item (Join-Path $source 'Uruchom PDFMathTranslate.pyw') $package.FullName
           Copy-Item (Join-Path $source 'LICENSE') $package.FullName
           Copy-Item (Join-Path $packaging 'Czytaj.txt') $package.FullName
+          Copy-Item (Join-Path $source 'slowniki/testy-jakosci') (Join-Path $package.FullName 'Testy-jakosci') -Recurse
 
           $out = New-Item -ItemType Directory (Join-Path $env:GITHUB_WORKSPACE 'portable-release')
           $base = Join-Path $out.FullName $env:PACKAGE_NAME
@@ -94,7 +100,12 @@ jobs:
           $runtime = Join-Path $package 'runtime/python.exe'
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
           & $runtime -I -X utf8 -c "import runpy, sys; runpy.run_path(sys.argv[1])" (Join-Path $package 'Uruchom PDFMathTranslate.pyw')
-          & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib (Join-Path $source 'tests/test_document_files.py') (Join-Path $source 'tests/test_steelwork_glossary.py') (Join-Path $source 'tests/test_ollama_gemma.py')
+          $testPaths = @(
+            'tests/test_document_files.py', 'tests/test_document_glossary_hints.py',
+            'tests/test_bom_dimensions.py', 'tests/test_steelwork_glossary.py',
+            'tests/test_regional_glossary.py', 'tests/test_ollama_gemma.py'
+          ) | ForEach-Object { Join-Path $source $_ }
+          & $runtime -I -X utf8 -c "import sys; sys.path.append(sys.argv.pop(1)); import onnxruntime, pytest; raise SystemExit(pytest.main(sys.argv[1:]))" $tests -q --import-mode=importlib @testPaths
 
           $addressFile = Join-Path $package '.pdf2zh-runtime/browser-url.txt'
           try {
@@ -144,7 +155,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$PACKAGE_NAME.zip" "$PACKAGE_NAME.zip.sha256" \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-              --title 'PDFMathTranslate Next PL 2.10.2+pl.10 — Windows x64' \
-              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. W plikach edytowalnych profil techniczny sprawdza rozpoznane numery norm z datami i poprawkami, gatunki stali oraz klasy EXC i stopnie przygotowania powierzchni Sa i St. Po nieudanej korekcie zachowuje tekst źródłowy. Dla XLSX i XLSM raport wskazuje adresy komórek do sprawdzenia. Poprawiono wpisy dotyczące powłok i dodano zwroty dotyczące czyszczenia strumieniowo-ściernego.'
+              --title 'PDFMathTranslate Next PL 2.10.2+pl.11 — Windows x64' \
+              --notes 'Rozpakuj ZIP i uruchom PDFMathTranslate.exe. Dodano 175 technicznych haseł i zwrotów EN/DE–PL. W dokumentach edytowalnych podpowiedzi słownika są dobierane osobno dla każdego fragmentu, a kontrola porównuje kolejne wymiary części z BOM. Poprawiono obsługę własnych słowników dla pl-PL oraz odpowiedzi Ollama przy tłumaczeniu tabel.'
           fi
           printf 'ZIP: https://github.com/%s/releases/download/%s/%s.zip\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$PACKAGE_NAME" >> "$GITHUB_STEP_SUMMARY"

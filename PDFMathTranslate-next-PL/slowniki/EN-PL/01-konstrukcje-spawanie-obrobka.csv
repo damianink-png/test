@@ -2503,3 +2503,48 @@ zinc metallizing,metalizacja natryskowa cynkiem,pl
 zinc-rich epoxy primer,epoksydowa farba gruntująca bogata w cynk,pl
 zinc-rich paint,farba bogata w cynk,pl
 zinc-rich primer,farba gruntująca bogata w cynk,pl
+arc strikes outside the weld area,ślady zajarzenia łuku poza obszarem spawania,pl
+do not strike the arc outside the joint,nie zajarzać łuku poza złączem,pl
+temporary attachments shall be removed,należy usunąć tymczasowe elementy przyspawane,pl
+do not weld over cracks,nie spawać na istniejących pęknięciach,pl
+remove the cracked weld metal,usunąć pęknięte stopiwo,pl
+grind the repair area to sound metal,wyszlifować obszar naprawy aż do metalu bez wad,pl
+tack welds incorporated into the final weld,spoiny sczepne wchodzące w skład spoiny końcowej,pl
+do not fill oversized holes with weld metal,nie wypełniać zbyt dużych otworów stopiwem,pl
+back gouge to sound weld metal,wyżłobić grań do stopiwa bez wad,pl
+run-on and run-off tabs,płytki dobiegowe i wybiegowe,pl
+remove the run-off tabs,usunąć płytki wybiegowe,pl
+weld sequence shown on the drawing,kolejność spawania podana na rysunku,pl
+record the welding position,udokumentować pozycję spawania,pl
+preheat before tack welding,podgrzać wstępnie przed sczepianiem,pl
+allow the weld to cool in still air,pozostawić spoinę do ostygnięcia w nieruchomym powietrzu,pl
+forced cooling is not permitted,chłodzenie wymuszone jest niedopuszczalne,pl
+measure the fillet weld leg length,zmierzyć długość ramienia spoiny pachwinowej,pl
+do not grind the weld flush,nie szlifować spoiny na równo z powierzchnią materiału,pl
+match the weld number to the weld map,sprawdzić zgodność numeru spoiny z planem spoin,pl
+customer-supplied plate,blacha powierzona przez klienta,pl
+free-issue material,materiał powierzony przez zamawiającego,pl
+quantity per drawing position,liczba sztuk na pozycję rysunkową,pl
+net mass per piece,masa netto na sztukę,pl
+length before machining,długość przed obróbką,pl
+finished length after machining,długość końcowa po obróbce,pl
+material substitution requires approval,zamiana materiału wymaga zatwierdzenia,pl
+do not substitute the material grade,nie zastępować wskazanego gatunku materiału innym,pl
+retain the heat number on offcuts,zachować numer wytopu na odcinkach pozostałych po cięciu,pl
+mark each cut part with the heat number,oznaczyć każdą wyciętą część numerem wytopu,pl
+separate parts by heat number,rozdzielić części według numeru wytopu,pl
+superseded drawing revision,nieaktualna rewizja rysunku,pl
+match the item mark to the bill of materials,sprawdzić zgodność oznaczenia pozycji z zestawieniem materiałowym,pl
+machine after stress relieving,obrabiać po wyżarzaniu odprężającym,pl
+ream both holes in one setup,rozwiercić oba otwory w jednym zamocowaniu,pl
+ream to final size after assembly,po montażu rozwiercić na wymiar końcowy,pl
+do not ream before assembly,nie rozwiercać przed montażem,pl
+leave stock for finish machining,pozostawić naddatek na obróbkę wykańczającą,pl
+minimum full thread depth,minimalna głębokość gwintu o pełnym zarysie,pl
+do not break through the opposite wall,nie przewiercać przeciwległej ścianki,pl
+spotface for washer seating,pogłębienie walcowe pod powierzchnię przylegania podkładki,pl
+protect the datum surfaces,zabezpieczyć powierzchnie bazowe,pl
+do not round the sealing edges,nie zaokrąglać krawędzi uszczelniających,pl
+record the actual bore diameter,udokumentować rzeczywistą średnicę otworu,pl
+washers and spacers,podkładki i elementy dystansowe,pl
+datum surface,powierzchnia bazowa,pl

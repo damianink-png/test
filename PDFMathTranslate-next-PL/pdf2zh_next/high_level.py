@@ -1,4 +1,6 @@
 import asyncio
+import csv
+import io
 import logging
 import logging.handlers
 import multiprocessing
@@ -19,6 +21,7 @@ from babeldoc.format.pdf.translation_config import (
     WatermarkOutputMode as BabelDOCWatermarkMode,
 )
 from babeldoc.glossary import Glossary
+from babeldoc.glossary import GlossaryEntry
 from babeldoc.main import create_progress_handler
 from rich.logging import RichHandler
 
@@ -26,6 +29,7 @@ from pdf2zh_next.config.model import SettingsModel
 from pdf2zh_next.config.translate_engine_model import TRANSLATION_ENGINE_METADATA_MAP
 from pdf2zh_next.document_formats import PDF_EXTENSION
 from pdf2zh_next.document_formats import SUPPORTED_EXTENSIONS
+from pdf2zh_next.document_formats import _read_text
 from pdf2zh_next.document_translation import translate_document
 from pdf2zh_next.technical import TECHNICAL_SYSTEM_PROMPT
 from pdf2zh_next.technical import bundled_glossary_for
@@ -575,13 +579,34 @@ def _get_technical_glossary(settings: SettingsModel) -> Path | None:
     )
 
 
+def _load_custom_glossary(file: Path, language: str) -> Glossary:
+    locale = language.strip().lower().replace("_", "-")
+    if not locale.startswith("pl-"):
+        return Glossary.from_csv(file, target_lang_out=language)
+
+    # BabelDOC filters for an exact locale before deduplicating by source.
+    # Keep specific rows ahead of general Polish rows and untagged defaults.
+    entries = {locale: [], "pl": [], "": []}
+    reader = csv.DictReader(io.StringIO(_read_text(file), newline=""))
+    if not {"source", "target"}.issubset(reader.fieldnames or ()):
+        raise ValueError(f"CSV file {file} must contain 'source' and 'target' columns.")
+    for row in reader:
+        tag = (row.get("tgt_lng") or "").strip().lower().replace("_", "-")
+        if tag in entries:
+            if not row["source"] or not row["target"]:
+                raise ValueError(
+                    f"Missing glossary source or target in {file} at line {reader.line_num}"
+                )
+            entries[tag].append(
+                GlossaryEntry(row["source"], row["target"], row.get("tgt_lng"))
+            )
+    return Glossary(file.stem, entries[locale] + entries["pl"] + entries[""])
+
+
 def _get_glossaries(settings: SettingsModel) -> list[Glossary] | None:
     translation = settings.translation
     files = translation.glossaries.split(",") if translation.glossaries else []
-    glossaries = [
-        Glossary.from_csv(Path(file), target_lang_out=translation.lang_out)
-        for file in files
-    ]
+    glossaries = [_load_custom_glossary(Path(file), translation.lang_out) for file in files]
     if bundled_csv := _get_technical_glossary(settings):
         bundled = Glossary.from_csv(bundled_csv, target_lang_out="pl")
         overrides = {

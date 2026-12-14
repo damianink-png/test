@@ -1,16 +1,16 @@
 # Glosariusze dokumentacji technicznej EN–PL i DE–PL
 
-Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 8 480 haseł](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 6 514 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
+Oba słowniki zbiorcze są ładowane automatycznie przez aplikację według wybranej pary języków. Do wykorzystania w innym narzędziu są dostępne jako CSV UTF-8 z kolumnami `source,target,tgt_lng`. Pliki używają kodu docelowego `pl`. [EN–PL · 8 564 haseł](../pdf2zh_next/assets/glossaries/technical-en-pl.csv) · [DE–PL · 6 605 haseł](../pdf2zh_next/assets/glossaries/technical-de-pl.csv)
 
 | Profil | EN–PL | DE–PL |
 | --- | ---: | ---: |
-| Konstrukcje stalowe, spawanie, montaż i skrawanie | 2 504 | 1 526 |
-| Materiały, powłoki i chemia | 471 | 641 |
-| Pomiary, jakość i automatyka | 1 778 | 1 294 |
+| Konstrukcje stalowe, spawanie, montaż i skrawanie | 2 549 | 1 576 |
+| Materiały, powłoki i chemia | 492 | 663 |
+| Pomiary, jakość i automatyka | 1 796 | 1 313 |
 | Elektrotechnika i energia | 1 083 | 929 |
 | Transport i okrętownictwo | 1 446 | 911 |
 | Instalacje, środowisko i BHP | 171 | 159 |
-| **Razem w profilach tematycznych** | **7 453** | **5 460** |
+| **Razem w profilach tematycznych** | **7 537** | **5 551** |
 
 Każdy profil ma oddzielny plik CSV. W folderach języków znajdują się też pliki `pochodzenie-iate.tsv`, `zwroty-warsztatowe.txt` i próbne PDF-y. [Profile EN–PL](EN-PL/) · [Profile DE–PL](DE-PL/)
 
@@ -23,9 +23,9 @@ Pliki zbiorcze zawierają także dodatkowe terminy i zwroty kontekstowe z kolejn
 | Źródło haseł | EN–PL | DE–PL |
 | --- | ---: | ---: |
 | Pary z publicznego eksportu IATE | 6 275 | 4 820 |
-| Terminy i zwroty warsztatowe opracowane w projekcie | 1 178 | 640 |
+| Terminy i zwroty warsztatowe opracowane w projekcie (profile tematyczne) | 1 262 | 731 |
 
-Opracowane w projekcie teksty i skrypty są dostępne na licencji aplikacji. Dla par z IATE obowiązują warunki źródła. Suma SHA-256 użytego ZIP IATE to `ac50c2a701484f3108eec6aea80ee23b5da0c0a2062fd5cc72790ac57ccf5c6f`. [Licencja projektu](../LICENSE)
+Opracowane w projekcie teksty i skrypty są dostępne na licencji aplikacji. Dla par z IATE obowiązują warunki źródła. Suma SHA-256 użytego ZIP IATE to `ac50c2a701484f3108eec6aea80ee23b5da0c0a2062fd5cc73190ac57ccf5c6f`. [Licencja projektu](../LICENSE)
 
 ## Sprawdzenie i odtworzenie
 

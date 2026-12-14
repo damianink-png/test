@@ -1525,3 +1525,53 @@ Zündspule,cewka zapłonowa,pl
 Überrollschutzstruktur,konstrukcja chroniąca przy przewróceniu się maszyny,pl
 Übersichtszeichnung,rysunek zestawieniowy,pl
 λ-Verschiebungsfaktor,współczynnik zmiany lambda,pl
+Zündstellen außerhalb des Schweißbereichs,ślady zajarzenia łuku poza obszarem spawania,pl
+Lichtbogen nicht außerhalb der Fuge zünden,nie zajarzać łuku poza rowkiem spawalniczym,pl
+temporäre Anschweißteile sind zu entfernen,należy usunąć tymczasowe elementy przyspawane,pl
+Risse nicht überschweißen,nie spawać na istniejących pęknięciach,pl
+gerissenes Schweißgut entfernen,usunąć pęknięte stopiwo,pl
+Reparaturstelle bis auf fehlerfreies Metall ausschleifen,wyszlifować obszar naprawy aż do metalu bez wad,pl
+in die endgültige Naht einbezogene Heftnähte,spoiny sczepne wchodzące w skład spoiny końcowej,pl
+zu große Bohrungen nicht mit Schweißgut füllen,nie wypełniać zbyt dużych otworów stopiwem,pl
+Nahtwurzel bis auf fehlerfreies Schweißgut ausfugen,wyżłobić grań do stopiwa bez wad,pl
+Badsicherungsleiste nach dem Schweißen entfernen,usunąć listwę podkładową po spawaniu,pl
+Anlauf- und Auslaufbleche,płytki dobiegowe i wybiegowe,pl
+Auslaufbleche entfernen,usunąć płytki wybiegowe,pl
+in der Zeichnung angegebene Schweißfolge,kolejność spawania podana na rysunku,pl
+Schweißposition dokumentieren,udokumentować pozycję spawania,pl
+vor dem Heften vorwärmen,podgrzać wstępnie przed sczepianiem,pl
+Schweißnaht an ruhender Luft abkühlen lassen,pozostawić spoinę do ostygnięcia w nieruchomym powietrzu,pl
+Zwangskühlung ist nicht zulässig,chłodzenie wymuszone jest niedopuszczalne,pl
+Schenkellänge der Kehlnaht messen,zmierzyć długość ramienia spoiny pachwinowej,pl
+Schweißnaht nicht bündig schleifen,nie szlifować spoiny na równo z powierzchnią materiału,pl
+Nahtnummer mit dem Schweißnahtplan abgleichen,sprawdzić zgodność numeru spoiny z planem spoin,pl
+vom Kunden beigestelltes Blech,blacha powierzona przez klienta,pl
+vom Auftraggeber beigestelltes Material,materiał powierzony przez zamawiającego,pl
+Anzahl je Baugruppe,liczba sztuk na zespół,pl
+Stückzahl je Zeichnungsposition,liczba sztuk na pozycję rysunkową,pl
+Nettomasse je Stück,masa netto na sztukę,pl
+Länge vor der Bearbeitung,długość przed obróbką,pl
+Fertiglänge nach der Bearbeitung,długość końcowa po obróbce,pl
+Werkstoffersatz bedarf der Freigabe,zamiana materiału wymaga zatwierdzenia,pl
+Werkstoffsorte nicht ersetzen,nie zastępować wskazanego gatunku materiału innym,pl
+Schmelzennummer auf Reststücken erhalten,zachować numer wytopu na odcinkach pozostałych po cięciu,pl
+jedes Zuschnittteil mit der Schmelzennummer kennzeichnen,oznaczyć każdą wyciętą część numerem wytopu,pl
+Teile nach Schmelzennummer trennen,rozdzielić części według numeru wytopu,pl
+überholter Zeichnungsstand,nieaktualna rewizja rysunku,pl
+Positionskennzeichen mit der Stückliste abgleichen,sprawdzić zgodność oznaczenia pozycji z zestawieniem materiałowym,pl
+nach dem Spannungsarmglühen bearbeiten,obrabiać po wyżarzaniu odprężającym,pl
+beide Bohrungen in einer Aufspannung reiben,rozwiercić oba otwory w jednym zamocowaniu,pl
+nach der Montage auf Endmaß reiben,po montażu rozwiercić na wymiar końcowy,pl
+vor der Montage nicht reiben,nie rozwiercać przed montażem,pl
+Aufmaß für die Fertigbearbeitung belassen,pozostawić naddatek na obróbkę wykańczającą,pl
+Mindesttiefe des voll ausgeformten Gewindes,minimalna głębokość gwintu o pełnym zarysie,pl
+gegenüberliegende Wand nicht durchbohren,nie przewiercać przeciwległej ścianki,pl
+Plansenkung für die Auflage der Unterlegscheibe,pogłębienie walcowe pod powierzchnię przylegania podkładki,pl
+Grate an sich kreuzenden Bohrungen entfernen,usunąć zadziory na przecięciach otworów,pl
+Bezugsflächen schützen,zabezpieczyć powierzchnie bazowe,pl
+Dichtkanten nicht verrunden,nie zaokrąglać krawędzi uszczelniających,pl
+Ist-Durchmesser der Bohrung dokumentieren,udokumentować rzeczywistą średnicę otworu,pl
+nach dem Ausfugen,po wyżłobieniu,pl
+Halter aus S355J2+N,uchwyt ze stali S355J2+N,pl
+Halter aus Stahl,uchwyt stalowy,pl
+Halter aus Edelstahl,uchwyt ze stali nierdzewnej,pl

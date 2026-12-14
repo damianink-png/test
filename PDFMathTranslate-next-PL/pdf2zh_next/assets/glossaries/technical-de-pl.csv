@@ -6513,3 +6513,94 @@ Strahlen auf Sa 2½,oczyścić strumieniowo-ściernie do stopnia Sa 2½,pl
 Strahlen auf Sa 2 1/2,oczyścić strumieniowo-ściernie do stopnia Sa 2½,pl
 Strahlen auf Sa 2.5,oczyścić strumieniowo-ściernie do stopnia Sa 2½,pl
 "Strahlen auf Sa 2,5",oczyścić strumieniowo-ściernie do stopnia Sa 2½,pl
+Zündstellen außerhalb des Schweißbereichs,ślady zajarzenia łuku poza obszarem spawania,pl
+Lichtbogen nicht außerhalb der Fuge zünden,nie zajarzać łuku poza rowkiem spawalniczym,pl
+temporäre Anschweißteile sind zu entfernen,należy usunąć tymczasowe elementy przyspawane,pl
+Risse nicht überschweißen,nie spawać na istniejących pęknięciach,pl
+gerissenes Schweißgut entfernen,usunąć pęknięte stopiwo,pl
+Reparaturstelle bis auf fehlerfreies Metall ausschleifen,wyszlifować obszar naprawy aż do metalu bez wad,pl
+in die endgültige Naht einbezogene Heftnähte,spoiny sczepne wchodzące w skład spoiny końcowej,pl
+zu große Bohrungen nicht mit Schweißgut füllen,nie wypełniać zbyt dużych otworów stopiwem,pl
+Nahtwurzel bis auf fehlerfreies Schweißgut ausfugen,wyżłobić grań do stopiwa bez wad,pl
+Badsicherungsleiste nach dem Schweißen entfernen,usunąć listwę podkładową po spawaniu,pl
+Anlauf- und Auslaufbleche,płytki dobiegowe i wybiegowe,pl
+Auslaufbleche entfernen,usunąć płytki wybiegowe,pl
+in der Zeichnung angegebene Schweißfolge,kolejność spawania podana na rysunku,pl
+Schweißposition dokumentieren,udokumentować pozycję spawania,pl
+vor dem Heften vorwärmen,podgrzać wstępnie przed sczepianiem,pl
+Schweißnaht an ruhender Luft abkühlen lassen,pozostawić spoinę do ostygnięcia w nieruchomym powietrzu,pl
+Zwangskühlung ist nicht zulässig,chłodzenie wymuszone jest niedopuszczalne,pl
+Schenkellänge der Kehlnaht messen,zmierzyć długość ramienia spoiny pachwinowej,pl
+Schweißnaht nicht bündig schleifen,nie szlifować spoiny na równo z powierzchnią materiału,pl
+Nahtnummer mit dem Schweißnahtplan abgleichen,sprawdzić zgodność numeru spoiny z planem spoin,pl
+vom Kunden beigestelltes Blech,blacha powierzona przez klienta,pl
+vom Auftraggeber beigestelltes Material,materiał powierzony przez zamawiającego,pl
+Anzahl je Baugruppe,liczba sztuk na zespół,pl
+Stückzahl je Zeichnungsposition,liczba sztuk na pozycję rysunkową,pl
+Nettomasse je Stück,masa netto na sztukę,pl
+Länge vor der Bearbeitung,długość przed obróbką,pl
+Fertiglänge nach der Bearbeitung,długość końcowa po obróbce,pl
+Werkstoffersatz bedarf der Freigabe,zamiana materiału wymaga zatwierdzenia,pl
+Werkstoffsorte nicht ersetzen,nie zastępować wskazanego gatunku materiału innym,pl
+Schmelzennummer auf Reststücken erhalten,zachować numer wytopu na odcinkach pozostałych po cięciu,pl
+jedes Zuschnittteil mit der Schmelzennummer kennzeichnen,oznaczyć każdą wyciętą część numerem wytopu,pl
+Teile nach Schmelzennummer trennen,rozdzielić części według numeru wytopu,pl
+überholter Zeichnungsstand,nieaktualna rewizja rysunku,pl
+Positionskennzeichen mit der Stückliste abgleichen,sprawdzić zgodność oznaczenia pozycji z zestawieniem materiałowym,pl
+nach dem Spannungsarmglühen bearbeiten,obrabiać po wyżarzaniu odprężającym,pl
+beide Bohrungen in einer Aufspannung reiben,rozwiercić oba otwory w jednym zamocowaniu,pl
+nach der Montage auf Endmaß reiben,po montażu rozwiercić na wymiar końcowy,pl
+vor der Montage nicht reiben,nie rozwiercać przed montażem,pl
+Aufmaß für die Fertigbearbeitung belassen,pozostawić naddatek na obróbkę wykańczającą,pl
+Mindesttiefe des voll ausgeformten Gewindes,minimalna głębokość gwintu o pełnym zarysie,pl
+gegenüberliegende Wand nicht durchbohren,nie przewiercać przeciwległej ścianki,pl
+Plansenkung für die Auflage der Unterlegscheibe,pogłębienie walcowe pod powierzchnię przylegania podkładki,pl
+Grate an sich kreuzenden Bohrungen entfernen,usunąć zadziory na przecięciach otworów,pl
+Bezugsflächen schützen,zabezpieczyć powierzchnie bazowe,pl
+Dichtkanten nicht verrunden,nie zaokrąglać krawędzi uszczelniających,pl
+Ist-Durchmesser der Bohrung dokumentieren,udokumentować rzeczywistą średnicę otworu,pl
+Gewinde vor dem Strahlen abdecken,osłonić gwinty przed obróbką strumieniowo-ścierną,pl
+Flanschdichtflächen abdecken,osłonić powierzchnie uszczelniające kołnierzy,pl
+bearbeitete Flächen müssen unlackiert bleiben,powierzchnie obrabiane mają pozostać niepomalowane,pl
+Fügeflächen lackfrei halten,pozostawić powierzchnie styku bez powłoki malarskiej,pl
+Gewinde nicht lackieren,nie malować gwintów,pl
+Dichtflächen nicht beschichten,nie nakładać powłoki na powierzchnie uszczelniające,pl
+Flugrost nicht überstreichen,nie malować na rdzy nalotowej,pl
+eingebettetes Strahlmittel vollständig entfernen,całkowicie usunąć wbite ziarna ścierniwa,pl
+Strahlmittel aus Sacklöchern entfernen,usunąć ścierniwo z otworów nieprzelotowych,pl
+öl- und fettfreie Oberfläche,powierzchnia wolna od oleju i smaru,pl
+alle scharfen Kanten vorstreichen,nałożyć warstwę wyprawkową na wszystkie ostre krawędzie,pl
+Schweißnähte und Kanten vorstreichen,nałożyć warstwę wyprawkową na spoiny i krawędzie,pl
+Ränder der vorhandenen Beschichtung flach ausschleifen,"zeszlifować krawędzie istniejącej powłoki tak, aby uzyskać łagodne przejście",pl
+Beschichtungsschäden vor dem Versand ausbessern,naprawić uszkodzenia powłoki przed wysyłką,pl
+Mindestwartezeit bis zum Überbeschichten,minimalny czas oczekiwania przed nałożeniem następnej warstwy,pl
+maximales Überarbeitungsintervall überschritten,przekroczono maksymalny odstęp czasu przed nałożeniem kolejnej warstwy,pl
+Topfzeit nicht überschreiten,nie przekraczać czasu przydatności mieszaniny do użycia,pl
+Reifezeit nach dem Mischen,czas indukcji po wymieszaniu składników,pl
+Nassschichtdickenmesser,grubościomierz mokrej powłoki,pl
+Trockenschichtdicke nach der Aushärtung messen,zmierzyć grubość suchej powłoki po utwardzeniu,pl
+Chargennummer des Beschichtungsstoffs dokumentieren,odnotować numer partii wyrobu lakierowego,pl
+Grundierung aushärten lassen,pozostawić powłokę gruntującą do utwardzenia,pl
+reparierte Schweißnaht erneut prüfen,ponownie zbadać naprawioną spoinę,pl
+Sichtprüfung vor dem Beschichten,badanie wizualne przed nałożeniem powłoki,pl
+Grenzen der Anzeige markieren,oznaczyć granice wskazania,pl
+alle protokollpflichtigen Anzeigen erfassen,odnotować wszystkie wskazania podlegające ujęciu w protokole,pl
+Anzeige überschreitet die Zulässigkeitsgrenze,wskazanie przekracza granicę akceptacji,pl
+keine protokollpflichtigen Anzeigen,brak wskazań podlegających ujęciu w protokole,pl
+keine relevanten linearen Anzeigen,brak istotnych wskazań liniowych,pl
+Naht und angrenzenden Grundwerkstoff prüfen,zbadać spoinę i przylegający materiał rodzimy,pl
+Prüfung nur von einer Seite,badanie tylko z jednej strony,pl
+Ultraschallprüfung von Stumpfnähten,badanie ultradźwiękowe spoin czołowych,pl
+Kalibrierkörper für die Ultraschallprüfung,wzorzec kalibracyjny do badań ultradźwiękowych,pl
+Magnetpulverprüfung nach dem Schleifen,badanie magnetyczno-proszkowe po szlifowaniu,pl
+überschüssiges Eindringmittel entfernen,usunąć nadmiar penetrantu,pl
+eine dünne Entwicklerschicht auftragen,nanieść cienką warstwę wywoływacza,pl
+Eindringdauer des Prüfmittels,czas wnikania penetrantu,pl
+geprüften Bereich kennzeichnen,oznaczyć obszar objęty badaniem,pl
+für die Prüfung unzugängliche Bereiche,obszary niedostępne do badania,pl
+Baugruppe nicht zum Versand freigeben,nie dopuszczać zespołu do wysyłki,pl
+Freigabe nur nach schriftlicher Zustimmung,dopuszczenie wyłącznie po uzyskaniu pisemnej zgody,pl
+nach dem Ausfugen,po wyżłobieniu,pl
+Halter aus S355J2+N,uchwyt ze stali S355J2+N,pl
+Halter aus Stahl,uchwyt stalowy,pl
+Halter aus Edelstahl,uchwyt ze stali nierdzewnej,pl

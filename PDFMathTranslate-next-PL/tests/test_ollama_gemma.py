@@ -7,6 +7,7 @@ import gradio as gr
 import httpx
 import ollama
 import pytest
+from peewee import SqliteDatabase
 from pdf2zh_next.config.model import SettingsModel
 from pdf2zh_next.config.model import TranslationSettings
 from pdf2zh_next.config.translate_engine_model import OllamaSettings
@@ -14,6 +15,8 @@ from pdf2zh_next.document_translation import translate_document
 from pdf2zh_next.high_level import _get_glossaries
 from pdf2zh_next.high_level import _get_system_prompt
 from pdf2zh_next.translator import get_translator
+from pdf2zh_next.translator.cache import _TranslationCache
+from pdf2zh_next.translator.translator_impl.ollama import OllamaTranslator
 
 
 @pytest.mark.parametrize(
@@ -43,8 +46,10 @@ def test_gemma_download_and_translation_use_the_selected_ollama_model(
         assert request.url.path == "/api/chat"
         prompt = payload["messages"][0]["content"]
         if prompt.endswith("Input:\n\nHello"):
+            assert not payload.get("format")
             content = "Cześć"
         else:
+            assert payload["format"] == "json"
             assert term in prompt
             assert "spoina pachwinowa" in prompt
             content = '{"translations":[{"id":0,"text":"spoina pachwinowa"}]}'
@@ -103,3 +108,20 @@ def test_ollama_model_dropdown_preserves_custom_models(monkeypatch):
     field = OllamaSettings.model_fields["ollama_model"]
     assert field.json_schema_extra["gui"]["allow_custom_value"]
     assert _gui_field_update(field, True, "gemma2:latest")["value"] == "gemma2:latest"
+
+
+def test_ollama_json_response_cache_is_separate_from_plain_text(monkeypatch):
+    settings = SettingsModel(translate_engine_settings=OllamaSettings())
+    translator = OllamaTranslator(settings, Mock())
+    reply = Mock(side_effect=["tekst", '{"translations": []}'])
+    monkeypatch.setattr(translator, "do_llm_translate", reply)
+    local_db = SqliteDatabase(":memory:")
+    with local_db.bind_ctx([_TranslationCache]), local_db:
+        local_db.create_tables([_TranslationCache])
+        assert translator.llm_translate("Input") == "tekst"
+        for _ in range(2):
+            assert translator.llm_translate(
+                "Input", rate_limit_params={"request_json_mode": True}
+            ) == '{"translations": []}'
+        assert translator.llm_translate("Input") == "tekst"
+    assert reply.call_count == 2

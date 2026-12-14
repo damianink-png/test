@@ -97,9 +97,15 @@ class BaseTranslator(ABC):
         :return: translated text
         """
         self.translate_call_count += 1
+        response_cache = self.cache
+        if rate_limit_params and rate_limit_params.get("request_json_mode"):
+            # Old plain-text responses cannot satisfy a structured request.
+            response_cache = TranslationCache(
+                self.name, {**self.cache.params, "requested_response_format": "json"}
+            )
         if not (self.ignore_cache or ignore_cache):
             try:
-                cache = self.cache.get(text)
+                cache = response_cache.get(text)
                 if cache is not None:
                     self.translate_cache_call_count += 1
                     return cache
@@ -108,7 +114,7 @@ class BaseTranslator(ABC):
         self.rate_limiter.wait(rate_limit_params)
         translation = self.do_llm_translate(text, rate_limit_params)
         if not (self.ignore_cache or ignore_cache):
-            self.cache.set(text, translation)
+            response_cache.set(text, translation)
         return translation
 
     def do_llm_translate(self, text, rate_limit_params: dict = None):

@@ -1,0 +1,609 @@
+{
+  "protocol": 2,
+  "cases_sha256": {
+    "regression": "90b54ccb87c3142f517695f0d5fb9afde2ee5220c2dd31f545b130a416963d8d",
+    "holdout": "0da05eda210c8ab993ecef7b291a1602945e34904d4b418d4128ab5ea832fb4b"
+  },
+  "script_sha256": "67bec28befa9b3ea07bb8a6ca5c3f65b0f7ef5966abc218294fa9b7f32650979",
+  "selector_module_sha256": "9051e0c55b7a7eda38f3089502685c36a4eeeb51c50c5a845546c71ae3d49ec2",
+  "model": "hy-mt3-1.8b-q4",
+  "generation": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 180,
+    "stream": false
+  },
+  "glossary_sha256": {
+    "en": "4e6a3353a235a91cb245e25ce87341f1082e8123a2491293f15d02540090491d",
+    "de": "274c77aff7ed32062ae50bbf4fe561944f018af37a25ac513016a6a5c131a598"
+  },
+  "rows": [
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN01",
+      "source": "Do not paint the machined surfaces of the two coupling hubs.",
+      "pairs": [
+        [
+          "machined surface",
+          "powierzchnia obrobiona skrawaniem"
+        ],
+        [
+          "coupling",
+          "sprzęganie"
+        ]
+      ],
+      "translation": "Nie malować powierzchni obrobionych skrawaniem dwóch osi sprzęgania.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN02",
+      "source": "Before repair welding, transfer the heat number to the replacement plate.",
+      "pairs": [
+        [
+          "repair welding",
+          "spawanie naprawcze"
+        ],
+        [
+          "heat number",
+          "numer wytopu"
+        ]
+      ],
+      "translation": "Przed spawaniem naprawczym przenieś numer wytopu na płytę zastępczą.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN03",
+      "source": "Record the quantity per assembly for both washers and spacers in the bill of materials.",
+      "pairs": [
+        [
+          "quantity per assembly",
+          "liczba sztuk na zespół"
+        ],
+        [
+          "washers and spacers",
+          "podkładki i elementy dystansowe"
+        ],
+        [
+          "bill of materials",
+          "wykaz materiałów"
+        ]
+      ],
+      "translation": "Zanotuj liczbę sztuk na zespół dla zarówno podkładek, jak i elementów dystansowych w wykazie materiałów.",
+      "checks": {
+        "terms": [
+          true,
+          false
+        ],
+        "identifiers": [],
+        "condition": []
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN04",
+      "source": "Do not release the weld until the magnetic particle testing report has been signed.",
+      "pairs": [
+        [
+          "magnetic particle testing",
+          "badania magnetyczno-proszkowe"
+        ]
+      ],
+      "translation": "Nie uwalniaj spawu, dopóki nie zostanie podpisany raport badania magnetyczno-proszkowych.\n\nBadania magnetyczno-proszkowe",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          false
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN05",
+      "source": "After blast cleaning to Sa 2½, inspect the underside of each S355J2+N plate.",
+      "pairs": [
+        [
+          "blast cleaning",
+          "oczyszczanie strumieniowo-ścierne"
+        ],
+        [
+          "Sa 2½",
+          "Sa 2½"
+        ]
+      ],
+      "translation": "Po oczyszczaniu strumieniowo-ściernym do poziomu Sa 2½ sprawdź spód każdej płyty S355J2+N.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [
+          true,
+          true
+        ],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN06",
+      "source": "Mark the datum surface on both sides of the flange before final machining.",
+      "pairs": [
+        [
+          "datum surface",
+          "powierzchnia bazowa"
+        ],
+        [
+          "machining",
+          "obróbka skrawaniem"
+        ]
+      ],
+      "translation": "Oznacz powierzchnię bazową po obu stronach flansu przed końcową obróbką skrawaniem.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN07",
+      "source": "Check the lower limit of dry film thickness according to EN ISO 12944-5.",
+      "pairs": [
+        [
+          "dry film thickness",
+          "grubość suchej powłoki"
+        ],
+        [
+          "ISO 12944",
+          "ISO 12944"
+        ]
+      ],
+      "translation": "Sprawdź dolny limit grubości suchej powłoki zgodnie z EN ISO 12944-5.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [
+          true
+        ],
+        "condition": []
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "en",
+      "id": "EN08",
+      "source": "Repeat the visual inspection after the repair on beam B-17.",
+      "pairs": [
+        [
+          "visual inspection",
+          "kontrola wizualna"
+        ]
+      ],
+      "translation": "Przeprowadź kontrolę wizualną po naprawie belki B-17.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [
+          true
+        ],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE01",
+      "source": "Die bearbeiteten Dichtflächen dürfen beim Lackieren nicht beschichtet werden.",
+      "pairs": [],
+      "translation": "Obrane powierzchnie uszczelniające nie mogą być pokrywane lakierem.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE02",
+      "source": "Nach dem Ausfugen der Schweißnaht ist eine erneute Magnetpulverprüfung erforderlich.",
+      "pairs": [
+        [
+          "Magnetpulverprüfung",
+          "badanie magnetyczno-proszkowe"
+        ],
+        [
+          "nach dem Ausfugen",
+          "po wyżłobieniu"
+        ],
+        [
+          "Schweißnaht",
+          "spoina"
+        ]
+      ],
+      "translation": "Po wyżłobieniu spoiny badanie magnetyczno-proszkowe jest wymagane ponownie.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE03",
+      "source": "Die Schmelzennummer muss auf der Materialliste und auf dem Zuschnitt stehen.",
+      "pairs": [
+        [
+          "Schmelzennummer",
+          "numer wytopu"
+        ]
+      ],
+      "translation": "Numer wytopu musi znajdować się na liście materiałów i na kawałku bloku.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [],
+        "condition": []
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE04",
+      "source": "Erst nach der Freigabe durch den Prüfer darf die Deckbeschichtung aufgetragen werden.",
+      "pairs": [
+        [
+          "Deckbeschichtung",
+          "warstwa nawierzchniowa"
+        ]
+      ],
+      "translation": "Warstwa nawierzchniowa może zostać nałożona dopiero po zatwierdzeniu przez badającego.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE05",
+      "source": "Beschichtung gemäß DIN EN ISO 12944-5, Strahlen auf Sa 2½ vor dem Grundieren.",
+      "pairs": [
+        [
+          "Strahlen auf Sa 2½",
+          "oczyścić strumieniowo-ściernie do stopnia Sa 2½"
+        ],
+        [
+          "Beschichtung",
+          "powłoka"
+        ],
+        [
+          "EN ISO 12944",
+          "EN ISO 12944"
+        ]
+      ],
+      "translation": "Powłoka zgodnie z DIN EN ISO 12944-5, oczyścić strumieniowo-ściernie do stopnia Sa 2½ przed gruntowaniem.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [
+          true,
+          true
+        ],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE06",
+      "source": "Die Passbohrung für den Bolzen erst nach dem Schweißen aufreiben.",
+      "pairs": [
+        [
+          "Passbohrung",
+          "otwór pasowany"
+        ],
+        [
+          "Aufreiben",
+          "rozwiercanie"
+        ]
+      ],
+      "translation": "Otwór pasowany na śrubę należy rozwiercać dopiero po zgrzewie.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE07",
+      "source": "Für die Halter aus S355J2+N gilt die Ausführungsklasse EXC3.",
+      "pairs": [
+        [
+          "Halter aus S355J2+N",
+          "uchwyt ze stali S355J2+N"
+        ],
+        [
+          "Ausführungsklasse",
+          "klasa wykonania"
+        ]
+      ],
+      "translation": "Dla uchwytów ze stali S355J2+N obowiązuje klasa wykonania EXC3.",
+      "checks": {
+        "terms": [
+          true
+        ],
+        "identifiers": [
+          true,
+          true
+        ],
+        "condition": []
+      }
+    },
+    {
+      "suite": "regression",
+      "lang": "de",
+      "id": "DE08",
+      "source": "Der Stückliste sind die Prüfbescheinigungen nach EN 10204 beizulegen.",
+      "pairs": [
+        [
+          "Prüfbescheinigung",
+          "dokument kontroli"
+        ],
+        [
+          "Stückliste",
+          "wykaz części"
+        ],
+        [
+          "EN 10204",
+          "EN 10204"
+        ]
+      ],
+      "translation": "Do wykazu części należy dołączyć dokumenty kontroli zgodne z EN 10204.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [
+          true
+        ],
+        "condition": []
+      }
+    },
+    {
+      "suite": "holdout",
+      "lang": "en",
+      "id": "HE01",
+      "source": "The weld toe shall be ground smooth before the final magnetic particle inspection.",
+      "pairs": [
+        [
+          "weld toe",
+          "przejście lica spoiny w materiał podstawowy"
+        ]
+      ],
+      "translation": "Przejście lica spoiny w materiał podstawowy powinno być wygładzone przed końcową inspekcją magnetycznymi cząstkami.",
+      "checks": {
+        "terms": [
+          true,
+          false
+        ],
+        "identifiers": [],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "holdout",
+      "lang": "en",
+      "id": "HE02",
+      "source": "Apply a stripe coat to every exposed edge of the bracket marked BR-12.",
+      "pairs": [
+        [
+          "stripe coat",
+          "wyprawka malarska na krawędziach i spoinach"
+        ]
+      ],
+      "translation": "Nałóż wyprawkę malarską na krawędziach i spoinach na każdą odsłoniętą krawędź uchwytu oznaczonego BR-12.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [
+          true
+        ],
+        "condition": []
+      }
+    },
+    {
+      "suite": "holdout",
+      "lang": "de",
+      "id": "HD01",
+      "source": "Die Schweißnaht am Bauteil M-27 muss vor der Sichtprüfung von Spritzern befreit werden.",
+      "pairs": [
+        [
+          "Sichtprüfung",
+          "badanie wizualne"
+        ],
+        [
+          "Schweißnaht",
+          "spoina"
+        ]
+      ],
+      "translation": "Spoina na elementu M-27 musi zostać oczyszczona z nalotów przed badaniem wizualnym.",
+      "checks": {
+        "terms": [
+          false,
+          true
+        ],
+        "identifiers": [
+          true
+        ],
+        "condition": [
+          true
+        ]
+      }
+    },
+    {
+      "suite": "holdout",
+      "lang": "de",
+      "id": "HD02",
+      "source": "Schichtdickenmessungen sind für jede einzelne Charge des Decklacks zu protokollieren.",
+      "pairs": [
+        [
+          "Decklack",
+          "farba nawierzchniowa"
+        ]
+      ],
+      "translation": "Pomiary grubości warstwy należy dokonać dla każdej pojedynczej partii farby nawierzchniowej.",
+      "checks": {
+        "terms": [
+          true,
+          true
+        ],
+        "identifiers": [],
+        "condition": []
+      }
+    }
+  ],
+  "score": {
+    "regression/en": {
+      "terms": [
+        8,
+        9
+      ],
+      "condition": [
+        5,
+        6
+      ],
+      "identifiers": [
+        4,
+        4
+      ],
+      "all_checks_per_sentence": [
+        6,
+        8
+      ]
+    },
+    "regression/de": {
+      "terms": [
+        12,
+        12
+      ],
+      "condition": [
+        5,
+        5
+      ],
+      "identifiers": [
+        5,
+        5
+      ],
+      "all_checks_per_sentence": [
+        8,
+        8
+      ]
+    },
+    "holdout/en": {
+      "terms": [
+        3,
+        4
+      ],
+      "condition": [
+        1,
+        1
+      ],
+      "identifiers": [
+        1,
+        1
+      ],
+      "all_checks_per_sentence": [
+        1,
+        2
+      ]
+    },
+    "holdout/de": {
+      "terms": [
+        3,
+        4
+      ],
+      "condition": [
+        1,
+        1
+      ],
+      "identifiers": [
+        1,
+        1
+      ],
+      "all_checks_per_sentence": [
+        1,
+        2
+      ]
+    }
+  }
+}

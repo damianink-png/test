@@ -53,11 +53,9 @@ class OllamaTranslator(BaseTranslator):
         before_sleep=before_sleep_log(logger, logging.WARNING),
     )
     def do_translate(self, text, rate_limit_params: dict = None) -> str:
-        if (max_token := len(text) * 5) > self.options["num_predict"]:
-            self.options["num_predict"] = max_token
         response = self.client.chat(
             model=self.model,
-            options=self.options,
+            options={**self.options, "num_predict": max(self.options["num_predict"], len(text) * 5)},
             messages=self.prompt(text),
         )
         self.token_count.inc(response.prompt_eval_count + response.eval_count)
@@ -77,12 +75,10 @@ class OllamaTranslator(BaseTranslator):
         if text is None:
             return None
 
-        if (max_token := len(text) * 5) > self.options["num_predict"]:
-            self.options["num_predict"] = max_token
-
         response = self.client.chat(
             model=self.model,
-            options=self.options,
+            options={**self.options, "num_predict": max(self.options["num_predict"], len(text) * 5)},
+            format="json" if rate_limit_params and rate_limit_params.get("request_json_mode") else None,
             messages=[
                 {
                     "role": "user",

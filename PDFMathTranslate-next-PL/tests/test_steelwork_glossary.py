@@ -73,7 +73,7 @@ def test_result_selector_shows_excel_report_and_preserves_pdf_glossary(monkeypat
         (
             "en",
             "pl",
-            8480,
+            8564,
             "FILLET WELD with dry\nfilm thickness, machining allowance and EN 1090-2. "
             "Check the clearance between machines.",
             {
@@ -87,7 +87,7 @@ def test_result_selector_shows_excel_report_and_preserves_pdf_glossary(monkeypat
         (
             "de-DE",
             "pl-PL",
-            6514,
+            6605,
             "Kehlnaht mit Trockenschichtdicke und Bearbeitungszugabe. "
             "Magnetpulverprüfung nach EN ISO 17638. Wärmeeinflusszone berücksichtigen. "
             "Schweißverfahren freigeben.",
@@ -130,7 +130,7 @@ def test_manual_glossary_and_custom_prompt_are_kept(tmp_path):
     settings = _settings(glossaries=str(custom_file), custom_system_prompt="/no_think")
     custom, builtin = _get_glossaries(settings)
     assert custom.entries[0].target == "termin użytkownika"
-    assert len(builtin.entries) == 8479
+    assert len(builtin.entries) == 8563
     assert "clearance between machines" not in builtin.normalized_lookup
     assert _get_system_prompt(settings) == f"/no_think\n\n{TECHNICAL_SYSTEM_PROMPT}"
     settings.translation.disable_technical_profile = True
@@ -171,7 +171,7 @@ def test_full_glossary_csv_can_be_uploaded_and_read(monkeypatch):
     path = BUNDLED_GLOSSARIES["de"]
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    assert len(rows) == 6514
+    assert len(rows) == 6605
     assert all(
         row["source"] and row["target"] and row["tgt_lng"] == "pl" for row in rows
     )
@@ -189,10 +189,16 @@ def test_full_glossary_csv_can_be_uploaded_and_read(monkeypatch):
         ("en", "This primer introduces the subject.", None, "powłoka gruntująca"),
         ("en", "Apply the epoxy coating.", "powłoka", "płaszcz"),
         ("en", "Use S355J2+N plates.", "blachy ze stali S355J2+N", None),
+        ("en", "Report: no reportable indications.", "brak wskazań podlegających ujęciu w protokole", None),
+        ("en", "The reportable indications are listed below.", None, "brak wskazań"),
+        ("en", "Drawing note: do not ream before assembly.", "nie rozwiercać przed montażem", None),
         ("de", "Der Schwerpunkt liegt auf der Ausbildung.", None, "środek ciężkości"),
         ("de", "Die Lage des Schwerpunkts hängt von der Last ab.", "położenie środka ciężkości", None),
         ("de", "Der Prüfumfang ist im Bericht angegeben.", "zakres badania", None),
         ("de", "Beschichtung gemäß DIN EN ISO 12944-5.", "powłoka", "płaszcz"),
+        ("de", "Vorbereitung: Gewinde vor dem Strahlen abdecken.", "osłonić gwinty przed obróbką strumieniowo-ścierną", None),
+        ("de", "Dichtflächen nicht beschichten!", "nie nakładać powłoki na powierzchnie uszczelniające", None),
+        ("de", "Dichtflächen beschichten!", None, "nie nakładać powłoki"),
         (
             "de", "Strahlen auf Sa 2½.",
             "oczyścić strumieniowo-ściernie do stopnia Sa 2½", None,

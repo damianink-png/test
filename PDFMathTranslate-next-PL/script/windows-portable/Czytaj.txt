@@ -1,4 +1,4 @@
-PDFMathTranslate Next PL 2.10.2+pl.10 — wersja przenośna dla Windows x64
+PDFMathTranslate Next PL 2.10.2+pl.11 — wersja przenośna dla Windows x64
 
 1. Rozpakuj cały ZIP do folderu, w którym możesz zapisywać pliki.
 2. Otwórz PDFMathTranslate.exe. Polski interfejs uruchomi się w domyślnej przeglądarce.
@@ -8,8 +8,8 @@ Python i biblioteki znajdują się w folderze runtime. Aplikacja nie wymaga inst
 ani uprawnień administratora. Nie otwieraj EXE bezpośrednio w podglądzie ZIP.
 
 Obsługiwane pliki: PDF, XLSX, XLSM, DOCX, PPTX, CSV i TXT.
-Profil techniczny automatycznie dobiera słownik do języka dokumentu. Zawiera 8480
-haseł EN–PL i 6514 haseł DE–PL, m.in. dla spawalnictwa, powłok, norm i obróbki
+Profil techniczny automatycznie dobiera słownik do języka dokumentu. Zawiera 8564
+haseł EN–PL i 6605 haseł DE–PL, m.in. dla spawalnictwa, powłok, norm i obróbki
 skrawaniem. Źródła dodatkowych zwrotów obejmują ESCO v1.2.1, CPV i bazę Download IATE,
 European Union, 2019. Wykaz źródeł i metodyka są dostępne tutaj.
 https://github.com/damianink-png/test/tree/dab212dab399c48a6e5645f60d3fdaace9f8be3c/benchmark/real-documents/glossary-context
@@ -19,6 +19,10 @@ rozpoznanych parametrów, numerów norm, gatunków stali oraz oznaczeń takich j
 EXC3 i Sa 2½. Po nieudanej korekcie program zachowuje oryginalny fragment
 i zgłasza go w ostrzeżeniu. Raport kontroli dla arkuszy XLSX i XLSM podaje
 nazwy arkuszy i adresy komórek do sprawdzenia.
+
+W wykazach materiałowych program sprawdza kolejność wymiarów, np. 300 × 150 × 12 mm.
+Folder Testy-jakosci zawiera zdania porównawcze, skrypt testowy i wyniki dla
+modelu Hy-MT3. Do przeglądania wyników wystarczy otworzyć pliki JSON.
 
 Domyślna usługa tłumaczenia to SiliconFlow Free. Usługi online wymagają internetu,
 a dla niektórych trzeba wpisać własny klucz API. Pierwsze tłumaczenie PDF może
