@@ -179,3 +179,40 @@ def test_full_frame_can_reassign_ambiguous_descriptor_pair_after_sample(monkeypa
     cache.completed_negative_pairs.add((0, 0))
     full = gate.frame_support(left, right, .01, verify_all=True, proof_cache=cache)
     assert full['pairs'] == [(0, 1), (1, 0)]
+
+
+def test_expanded_samples_check_each_spatial_candidate_once(monkeypatch):
+    from dsac29 import registration_gate as gate, step_reexport_tolerance as rt
+
+    items, _, _, _, _ = case(n=12, rotated=False)
+    points = np.asarray([part.center for part in items])
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (points, points.copy())
+    calls = []
+    original = rt.world_candidate
+
+    def track(left, right, tolerance):
+        calls.append((id(left), id(right)))
+        return original(left, right, tolerance)
+
+    monkeypatch.setattr(rt, 'world_candidate', track)
+    for n in (4, 8, 12):
+        sample = gate.frame_support(items, items, .01, proofs=n, proof_cache=cache)
+        assert sample['proofs'] == n
+    assert len(calls) == len(set(calls)) == len(items)
+
+
+def test_lookup_updates_cannot_reuse_stale_spatial_candidates():
+    from dsac29 import registration_gate as gate
+
+    items, _, _, _, _ = case(n=1, rotated=False)
+    other = [replace(items[0], center=items[0].center + [10., 0., 0.])]
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (np.zeros((1, 3)), np.zeros((1, 3)))
+    first = gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)
+    assert first['count'] == 1
+    cache.lookup_points[1][0, 0] = 10.
+    second = gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)
+    assert second['count'] == 0
+    other[0].center[:] = items[0].center
+    assert gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)['count'] == 1
