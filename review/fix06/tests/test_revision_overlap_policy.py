@@ -900,3 +900,21 @@ def test_common_history_first_save_is_visible_in_this_session(tmp_path, monkeypa
         assert history.load(left, right, .01) is None
         assert history.load(left, right, .013) is not None
         assert history.load(left, right, .014) is not None
+
+
+def test_common_history_batches_verified_rows_in_bounded_transactions(tmp_path, monkeypatch):
+    from dsac29.common_history import CommonHistory
+    from dsac29.material_deltas import calculate
+
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path))
+    left, right = part(0, 10, 'A'), part(1, 10, 'B')
+    regions = calculate(left, right, .01)
+    with CommonHistory() as history:
+        history._open()
+        statements = []
+        history.db.set_trace_callback(lambda sql: statements.append(sql.split()[0]))
+        history.save_many((left, right, n / 1000., regions) for n in range(1, 36))
+        assert statements.count('COMMIT') == 3
+        assert statements.count('SELECT') == 3
+        assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (35,)
+        assert history.load(left, right, .035).common_mm3 == pytest.approx(900.)
