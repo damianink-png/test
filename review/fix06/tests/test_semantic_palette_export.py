@@ -228,3 +228,22 @@ def test_exact_brep_fingerprint_index_only_matches_exact_styles(tmp_path):
     audit=doc.write(tmp_path/'indexed.step')
     assert audit['rzeczywiste_bryly_step']==10
     assert audit['definicje_unikalne']==3
+
+
+def test_named_export_falls_back_safely_after_serialization_failure(monkeypatch):
+    from dsac29.step_io import ColoredDocument
+    doc = ColoredDocument(group_by_status=True)
+    pack = doc._serialized_brep_signature
+    calls = []
+
+    def interrupted(shape):
+        calls.append(shape)
+        return None if len(calls) == 1 else pack(shape)
+
+    monkeypatch.setattr(doc, '_serialized_brep_signature', interrupted)
+    for i, size in enumerate((5, 6, 5, 6, 7)):
+        shape = BRepPrimAPI_MakeBox(size, 10, 10).Shape()
+        doc.add(shape, str(i), (.2, .5, .8), group='SAME', source_name='Part')
+    assert doc.count == 5
+    assert doc.definitions_created == 3
+    assert doc.definitions_reused == 2

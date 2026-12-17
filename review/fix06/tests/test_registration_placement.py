@@ -144,3 +144,38 @@ def test_metadata_preservation_does_not_require_topods_for_mock_relocation():
     source=object()
     moved=object()
     assert registration._preserve_native_definition_evidence(source,moved) is moved
+
+
+def test_frame_candidates_preserve_bijection_across_samples_full_pass_and_cancel():
+    from dsac29 import registration_gate as gate
+    from dsac29.compare import Cancelled
+
+    parts, _, _, _, _ = case(n=18, rotated=False)
+    other = list(reversed(parts))
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (np.array([p.center for p in parts]),
+                           np.array([p.center for p in other]))
+    expected = [(i, len(parts) - i - 1) for i in range(len(parts))]
+    for size in (4, 8, 12):
+        sample = gate.frame_support(parts, other, .01, proofs=size, proof_cache=cache)
+        assert sample['count'] == len(parts)
+        assert sample['proofs'] == sample['checked'] == size
+        assert set(cache.sample_pairs).issubset(expected)
+    with pytest.raises(Cancelled):
+        gate.frame_support(parts, other, .01, cancelled=lambda: True, proof_cache=cache)
+    full = gate.frame_support(parts, other, .01, verify_all=True, proof_cache=cache)
+    assert full['pairs'] == expected
+
+
+def test_full_frame_can_reassign_ambiguous_descriptor_pair_after_sample(monkeypatch):
+    from dsac29 import registration_gate as gate
+
+    parts, _, _, _, _ = case(n=1, rotated=False)
+    left = [replace(parts[0]), replace(parts[0])]
+    right = [replace(parts[0]), replace(parts[0])]
+    cache = gate.FrameProofCache()
+    sample = gate.frame_support(left, right, .01, proofs=0, proof_cache=cache)
+    assert sample['count'] == 2
+    cache.completed_negative_pairs.add((0, 0))
+    full = gate.frame_support(left, right, .01, verify_all=True, proof_cache=cache)
+    assert full['pairs'] == [(0, 1), (1, 0)]
