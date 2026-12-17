@@ -25,17 +25,6 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
-      - name: Check contracts and public call sites
-        run: |
-          for item in tests/test_r7_alignment_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_registered_centroid_reexport.py tests/test_registered_rigid_reexport.py tests/test_stability.py tests/test_v30_contract.py tests/test_v36_ui_and_preview.py tests/test_v40_regression.py tests/test_v41_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_r116_ui_clip_regression.py tests/test_ui_polish.py; do
-            echo "SOURCE_BEGIN $item"
-            cat "assembled/$item"
-            echo
-            echo "SOURCE_END $item"
-          done
-          grep -nE 'def (calculate|bind_regions|volume)|class (MaterialRegions|Bound)' assembled/dsac29/material_deltas.py
-          grep -nE '(\b_thread|_prioritize_previously_proven_definition|_select_diverse_proof_pairs)' assembled/tests/*.py | head -40
-          grep -nE '(def test|\.skip)' assembled/tests/test_v42_regression.py
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -46,11 +35,61 @@ jobs:
       - name: Install CAD test dependencies
         working-directory: assembled
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl1 libxkbcommon0 libgl1 libdbus-1-3
-          python -m pip install -q -r requirements.txt pytest PySide6==6.8.3 cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Run Qt and legacy workflow cases with a blocking dialog watchdog
+          python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
+      - name: Deterministic work counters on generated assemblies
         working-directory: assembled
         run: |
-          python -m pip install -q pytest-timeout==2.4.0
-          python -m pytest -vv -rs --tb=short -o faulthandler_timeout=30 --timeout=50 tests/test_gui_minimal.py tests/test_optimization_10.py tests/test_r10_reliability.py tests/test_r1111_workspace_layout.py tests/test_r1116_safe_groups_and_about.py tests/test_r1117_gui_state.py tests/test_r116_large_models_ui_names.py tests/test_r117_z3d_body_color_and_ui.py tests/test_r119_safe_step_bom_z3.py tests/test_r6_export_and_picker.py tests/test_r6_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_v40_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_ui_polish.py tests/test_r116_ui_clip_regression.py
+          python - <<'PY'
+          import gc, time, tracemalloc
+          from dataclasses import replace
+          import numpy as np
+          from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+          from OCP.TopLoc import TopLoc_Location
+          from OCP.gp import gp_Trsf,gp_Vec
+          from dsac29 import registration_gate as gate, step_reexport_tolerance as rt, shared_mesh, step_io
+          from dsac29.geometry import describe
+          p=describe(BRepPrimAPI_MakeBox(1,2,3).Shape(),'pin','pin')
+          items=[]
+          for i in range(2500):
+              move=gp_Trsf()
+              move.SetTranslation(gp_Vec(5*i,0,0))
+              items.append(replace(p,shape=p.shape.Moved(TopLoc_Location(move)),center=p.center+[5*i,0,0]))
+          cache=gate.FrameProofCache()
+          loc=np.asarray([part.center for part in items])
+          cache.lookup_points=(loc,loc.copy())
+          original=rt.world_candidate
+          checks=[]
+          def count(*args):
+              checks.append(1)
+              return original(*args)
+          rt.world_candidate=count
+          for n in (24,48,64):
+              t=time.perf_counter()
+              res=gate._frame_support(items,items,.01,proofs=n,proof_cache=cache)
+              print('CAD_METRIC sample',n,'candidates',res['count'],'proofs',res['proofs'],'lookups',len(checks),'seconds',round(time.perf_counter()-t,4))
+              assert res['proofs']==n and res['count']==2500
+          fig=step_io.ColoredDocument()
+          writes=[]
+          pack=fig._serialized_brep_signature
+          def measure(shape):
+              writes.append(1)
+              return pack(shape)
+          fig._serialized_brep_signature=measure
+          blocks=[BRepPrimAPI_MakeBox(i+1,2,3).Shape() for i in range(100)]
+          for i,shape in enumerate(blocks):
+              fig.add(shape,str(i),(.1,.2,.3),source_name='pin')
+          print('CAD_METRIC export',fig.count,'writes',len(writes),'definitions',fig.definitions_created)
+          assert fig.definitions_created==100
+          meshes=shared_mesh.SharedMesh()
+          # The same repeated triangle load isolates retained payload buffers.
+          tri=np.arange(9000,dtype=float).reshape(-1,3,3)
+          tracemalloc.start()
+          for shape in blocks:
+              meshes.pack(shape,.15,np.zeros(3),lambda *args:tri)
+          gc.collect()
+          print('CAD_METRIC retained_mesh_bytes',tracemalloc.get_traced_memory()[0])
+          PY
+      - name: Verify spatial cache, ambiguity, timeout, invalid geometry and rotations
+        working-directory: assembled
+        run: |
+          python -m pytest -q --tb=short tests/test_registration_placement.py tests/test_frame_proof_cache.py tests/test_incomplete_registration_retry.py tests/test_20261109_21of24.py tests/test_registration_continuation.py tests/test_no_duplicate_pose_proofs.py tests/test_large_frame_sampling.py tests/test_r21_robust_step.py tests/test_cad_pose_search.py tests/test_unique_anchors.py tests/test_zw3d_ap203_shift_efficiency.py

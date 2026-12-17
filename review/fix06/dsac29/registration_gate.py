@@ -24,6 +24,8 @@ class FrameProofCache:
   self.failed_definition_pairs={};self.skipped_repeat_failures=0
   self.solid_difference_timeouts={}
   self._binding=None
+  self._candidate_key=None
+  self._candidate_options=None
   self.hits=0;self.proof_calls=0
   self.closed_shells={}
   self.invalid_pairs=set()
@@ -75,7 +77,7 @@ def _select_diverse_proof_pairs(pairs, parts, limit, represented=()):
  for k in ranked:
   if descriptors[k] in seen_keys:continue
   selected.append(k);used.add(k);seen_keys.add(descriptors[k])
-  if len(selected)>=n:break
+  if len(selected)>=n:return [pairs[i] for i in selected]
  centers=np.asarray([parts[i].center for i,j in pairs],dtype=float)
  distances=np.full(total,np.inf)
  def include(k):
@@ -86,7 +88,7 @@ def _select_diverse_proof_pairs(pairs, parts, limit, represented=()):
            key=lambda k:(float(distances[k]),
                          -frequency[descriptors[k]],volume(k),-k))
   selected.append(best);used.add(best)
-  include(best)
+  if len(selected)<n:include(best)
  return [pairs[k] for k in selected]
 
 
@@ -108,7 +110,7 @@ def _select_retry_proof_pairs(pairs, parts, limit, deferred, represented=()):
  return selection
 
 
-def _prioritize_previously_proven_definition(choices,a,part):
+def _prioritize_previously_proven_definition(choices,a,part,tolerance=None):
  """Order candidate assignments by already known complete local B-Rep.
 
  This is purely a correspondence hint, NEVER a geometry proof. Candidates
@@ -123,7 +125,62 @@ def _prioritize_previously_proven_definition(choices,a,part):
   left=getattr(a[i],'_dscompare_normalized_digest',None)
   exact=left is not None and right is not None and left==right
   return (0 if exact else 1,best[i],i)
- return sorted(best,key=key)
+ if tolerance is None:
+  return sorted(best,key=key)
+ from .step_reexport_tolerance import world_candidate
+ return sorted((i for i in best if world_candidate(a[i],part,tolerance)),key=key)
+
+
+def _spatial_options(a,b,tolerance,cancelled,cache):
+ """Cache only candidate edges. Full matching still checks every used edge."""
+ from .compare import Cancelled
+ from .step_reexport_tolerance import search_radius
+ if cancelled and cancelled():raise Cancelled('Przerwano analizę')
+ tol=max(tolerance,1.e-6)
+ radius=search_radius(tol)
+ cell_size=max(radius*2,.002)
+ centers=(np.asarray([p.center for p in a]),np.asarray([p.center for p in b]))
+ lookups=[centers]
+ if cache is not None:
+  if cache.lookup_points is not None:
+   points=tuple(np.asarray(side) for side in cache.lookup_points)
+   if not all(np.array_equal(x,y) for x,y in zip(points,centers)):
+    lookups.insert(0,points)
+  # bind() checks shapes, placement, order and tolerance. Descriptors and
+  # landmark arrays can be changed in-place, so snapshot their values too.
+  key=(tuple((v.shape,v.dtype.str,v.tobytes()) for pair in lookups for v in pair),
+       tuple((p.area,p.volume,getattr(p,'_dscompare_normalized_digest',None))
+             for side in (a,b) for p in side))
+  if cache._candidate_key==key:
+   return cache._candidate_options
+ def cell(point):
+  return tuple(floor(float(v)/cell_size) for v in point)
+ grids=[]
+ for left,right in lookups:
+  buckets=defaultdict(list)
+  for i,point in enumerate(left):
+   buckets[cell(point)].append(i)
+  grids.append((left,right,buckets))
+ offsets=tuple(product((-1,0,1),repeat=3))
+ options={}
+ for j,part in enumerate(b):
+  if cancelled and cancelled():raise Cancelled('Przerwano analizę')
+  choices=[]
+  for left,right,buckets in grids:
+   point=right[j]
+   x,y,z=cell(point)
+   for dx,dy,dz in offsets:
+    for i in buckets.get((x+dx,y+dy,z+dz),()):
+     distance=float(np.linalg.norm(left[i]-point))
+     if distance<=radius:choices.append((distance,i))
+  if choices:
+   ranked=_prioritize_previously_proven_definition(choices,a,part,tol)
+   if ranked:options[j]=ranked
+ if cache is not None:
+  cache._candidate_key=key
+  cache._candidate_options=options
+ return options
+
 
 def frame_support(a,b,tolerance,proofs=8,verify_all=False,progress=None,cancelled=None,proof_cache=None):
  from .native_session import world_session
@@ -131,7 +188,7 @@ def frame_support(a,b,tolerance,proofs=8,verify_all=False,progress=None,cancelle
   return _frame_support(a,b,tolerance,proofs,verify_all,progress,cancelled,proof_cache)
 
 def _frame_support(a,b,tolerance,proofs=8,verify_all=False,progress=None,cancelled=None,proof_cache=None):
- from .step_reexport_tolerance import coarse_candidate,reexport_equivalent_world,world_candidate,search_radius
+ from .step_reexport_tolerance import reexport_equivalent_world
  from .geometry_registry import GeometryRegistry
  from .compare import _relative_location_is_same,_location_matrix,Cancelled
  from . import native_guard
@@ -272,36 +329,7 @@ def _frame_support(a,b,tolerance,proofs=8,verify_all=False,progress=None,cancell
     proof_cache.completed_negative_anchors.setdefault(definition_pair,[]).append(pair)
   return same
  if not a or not b:return dict(count=0,ratio=0.,proofs=0,checked=0,pairs=[])
- tol=max(tolerance,1.e-6);radius=search_radius(tol);cell_size=max(radius*2,.002)
- points_a,points_b=(proof_cache.lookup_points if proof_cache is not None and proof_cache.lookup_points is not None
-                    else ([p.center for p in a],[p.center for p in b]))
- buckets=defaultdict(list)
- mass_buckets=defaultdict(list) if proof_cache is not None and proof_cache.lookup_points is not None else None
- for i,part in enumerate(a):
-  pos=tuple(floor(float(v)/cell_size) for v in points_a[i])
-  buckets[pos].append(i)
-  if mass_buckets is not None:mass_buckets[tuple(floor(float(v)/cell_size) for v in part.center)].append(i)
- options={}
- for j,part in enumerate(b):
-  if cancelled and cancelled():raise Cancelled('Przerwano analizę')
-  pos=np.asarray(points_b[j])
-  base=tuple(floor(float(v)/cell_size) for v in pos)
-  choices=[]
-  for steps in product((-1,0,1),repeat=3):
-   loc=tuple(x+y for x,y in zip(base,steps))
-   for i in buckets.get(loc,()):
-    distance=float(np.linalg.norm(points_a[i]-pos))
-    if distance<=radius and world_candidate(a[i],part,tol):
-     choices.append((distance,i))
-  if mass_buckets is not None:
-   point=np.asarray(part.center);mass_base=tuple(floor(float(v)/cell_size) for v in point)
-   for steps in product((-1,0,1),repeat=3):
-    loc=tuple(x+y for x,y in zip(mass_base,steps))
-    for i in mass_buckets.get(loc,()):
-     distance=float(np.linalg.norm(a[i].center-point))
-     if distance<=radius and world_candidate(a[i],part,tol):choices.append((distance,i))
-  if choices:
-   options[j]=_prioritize_previously_proven_definition(choices,a,part)
+ options=_spatial_options(a,b,tolerance,cancelled,proof_cache)
  # Iterative maximum-cardinality assignment; B-Rep proof before edge use.
  owner={};reverse={};checked_pairs={}
  for n,start in enumerate(sorted(options,key=lambda j:(len(options[j]),j))):
