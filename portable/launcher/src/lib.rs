@@ -79,14 +79,13 @@ fn percentage(done: u64, total: u64) -> Option<u32> {
         (done.saturating_mul(100) / total).min(100) as u32
     })
 }
-fn hash_file(path: &Path, stop: &AtomicBool) -> Result<(String, u64)> {
+fn hash_file(path: &Path, stop: &AtomicBool, buf: &mut [u8]) -> Result<(String, u64)> {
     let mut file = File::open(path).map_err(error)?;
     let mut hash = Sha256::new();
     let mut size = 0;
-    let mut buf = vec![0; 1024 * 1024];
     loop {
         cancelled(stop)?;
-        let n = file.read(&mut buf).map_err(error)?;
+        let n = file.read(buf).map_err(error)?;
         if n == 0 {
             break;
         }
@@ -102,7 +101,9 @@ pub fn verify(
     progress: &mut impl FnMut(Progress),
 ) -> Result<()> {
     let base = root.canonicalize().map_err(error)?;
+    let total = m.total();
     let mut done = 0;
+    let mut buffer = vec![0; 1024 * 1024];
     for e in &m.files {
         cancelled(stop)?;
         let path = root.join(relative(&e.path)?);
@@ -113,14 +114,14 @@ pub fn verify(
         {
             return Err(format!("Nieprawidłowy plik pakietu: {}", e.path));
         }
-        let (hash, size) = hash_file(&path, stop)?;
+        let (hash, size) = hash_file(&path, stop, &mut buffer)?;
         if size != e.size || hash != e.sha256 {
             return Err(format!("Uszkodzony plik pakietu: {}", e.path));
         }
         done += size;
         progress(Progress {
             text: "Sprawdzanie plików programu…".into(),
-            percent: percentage(done, m.total()),
+            percent: percentage(done, total),
         });
     }
     Ok(())
@@ -138,6 +139,8 @@ pub fn extract(
     }
     fs::create_dir_all(root).map_err(error)?;
     let mut done = 0;
+    let total = m.total();
+    let mut buffer = vec![0; 1024 * 1024];
     let mut seen = HashSet::new();
     let entries: std::collections::HashMap<_, _> =
         m.files.iter().map(|e| (e.path.as_str(), e)).collect();
@@ -168,7 +171,6 @@ pub fn extract(
             .map_err(error)?;
         let mut hash = Sha256::new();
         let mut count = 0;
-        let mut buffer = vec![0; 1024 * 1024];
         loop {
             cancelled(stop)?;
             let n = file.read(&mut buffer).map_err(error)?;
@@ -181,7 +183,7 @@ pub fn extract(
             done += n as u64;
             progress(Progress {
                 text: "Przygotowywanie wersji przenośnej…".into(),
-                percent: percentage(done, m.total()),
+                percent: percentage(done, total),
             });
         }
         if count != e.size || format!("{:x}", hash.finalize()) != e.sha256 {

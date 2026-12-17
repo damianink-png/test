@@ -105,43 +105,6 @@ mod win {
         SelectObject(dc, old);
         DeleteObject(f);
     }
-    unsafe fn poly(dc: HDC, pts: &[(i32, i32)], color: u32) {
-        let brush = CreateSolidBrush(color);
-        let pen = CreatePen(PS_SOLID, 1, rgb(24, 37, 52));
-        let ob = SelectObject(dc, brush);
-        let op = SelectObject(dc, pen);
-        let points: Vec<POINT> = pts.iter().map(|&(x, y)| POINT { x, y }).collect();
-        Polygon(dc, points.as_ptr(), points.len() as i32);
-        SelectObject(dc, op);
-        SelectObject(dc, ob);
-        DeleteObject(pen);
-        DeleteObject(brush);
-    }
-    unsafe fn cube(dc: HDC, x: i32, y: i32, teal: bool, label: &str) {
-        let (top, left, right) = if teal {
-            (rgb(80, 204, 185), rgb(25, 117, 108), rgb(40, 166, 149))
-        } else {
-            (rgb(255, 199, 99), rgb(172, 108, 39), rgb(225, 155, 62))
-        };
-        poly(
-            dc,
-            &[(x, y - 28), (x + 34, y - 12), (x, y + 5), (x - 34, y - 12)],
-            top,
-        );
-        poly(
-            dc,
-            &[(x - 34, y - 12), (x, y + 5), (x, y + 42), (x - 34, y + 24)],
-            left,
-        );
-        poly(
-            dc,
-            &[(x, y + 5), (x + 34, y - 12), (x + 34, y + 24), (x, y + 42)],
-            right,
-        );
-        text(dc, label, x + 6, y + 6, 22, 19, rgb(245, 250, 255), true);
-    }
-    // Lightweight vector drawing: no webview, images, or installed fonts.
-    // Win32/GDI renders the splash immediately even on a cold portable start.
     unsafe fn stroke(dc: HDC, x1: i32, y1: i32, x2: i32, y2: i32, color: u32, width: i32) {
         let pen = CreatePen(PS_SOLID, width, color);
         let old = SelectObject(dc, pen);
@@ -150,39 +113,6 @@ mod win {
         SelectObject(dc, old);
         DeleteObject(pen);
     }
-    unsafe fn panel(dc: HDC, x: i32, y: i32, w: i32, h: i32, border: u32) {
-        stroke(dc, x, y, x+w, y, border, 1);
-        stroke(dc, x+w, y, x+w, y+h, border, 1);
-        stroke(dc, x+w, y+h, x, y+h, border, 1);
-        stroke(dc, x, y+h, x, y, border, 1);
-    }
-    unsafe fn outline_cube(dc: HDC, x: i32, y: i32, color: u32) {
-        // 12 visible isometric edges / blueprint-like highlight.
-        let p=(x,y-28);
-        let left=(x-34,y-12);
-        let right=(x+34,y-12);
-        let core=(x,y+5);
-        let bottom=(x,y+42);
-        let low_l=(x-34,y+24);
-        let low_r=(x+34,y+24);
-        for (a,b) in [(p,left),(p,right),(left,core),(right,core),
-                      (left,low_l),(right,low_r),(core,bottom),
-                      (low_l,bottom),(low_r,bottom)] {
-            stroke(dc,a.0,a.1,b.0,b.1,color,1);
-        }
-    }
-    unsafe fn oval(dc: HDC, cx: i32, cy: i32, rx: i32, ry: i32, fill: u32, edge: u32, width: i32) {
-        let brush = CreateSolidBrush(fill);
-        let pen = CreatePen(PS_SOLID, width, edge);
-        let old_brush = SelectObject(dc, brush);
-        let old_pen = SelectObject(dc, pen);
-        Ellipse(dc, cx-rx, cy-ry, cx+rx, cy+ry);
-        SelectObject(dc, old_pen);
-        SelectObject(dc, old_brush);
-        DeleteObject(pen);
-        DeleteObject(brush);
-    }
-
     const ARTWORK_BMP: &[u8] =
         include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/splash-frame.bmp"));
     unsafe fn draw_approved_background(dc: HDC) {

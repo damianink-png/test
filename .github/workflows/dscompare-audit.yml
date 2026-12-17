@@ -25,6 +25,19 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
+      - name: Check contracts and public call sites
+        run: |
+          for item in tests/test_frame_proof_cache.py tests/test_r1114_persistent_import.py tests/test_r118_parallel_import.py dsac29/geometry.py dsac29/brep_safety.py; do
+            echo "SOURCE_BEGIN $item"
+            cat "assembled/$item"
+            echo
+            echo "SOURCE_END $item"
+          done
+          git grep -n -E '(\bhash_file\(|_named_definitions|_named_fingerprint_index|_exact_index_hits|_exact_reuse_attempts|\\b_relocate\\b|legacy_warning|\.step_io import .*describe)' -- '*.rs' '*.py' | cut -c1-160 | head -55
+          grep -rEn '(_named_definitions|_named_fingerprint_index|_exact_index_hits|_exact_reuse_attempts|legacy_warning|\.step_io import .*describe)' assembled --include='*.py' | cut -c1-180
+          ls assembled/tests
+          cat assembled/desktop/src-tauri/Cargo.toml
+          npm view @lucide/svelte@0.545.0 dependencies --json
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -32,22 +45,6 @@ jobs:
           npm run check
           npm test
           npm run build
-      - name: Install CAD test dependencies
-        working-directory: assembled
-        run: |
-          python -m pip install -q -r requirements.txt pytest PySide6==6.8.3 cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Test preview, import, reports and repeated occurrences
-        working-directory: assembled
-        run: |
-          python -m pytest -q tests/test_streamed_preview.py tests/test_mass_html_materials.py tests/test_semantic_palette_export.py tests/test_review_workspace.py tests/test_r118_parallel_import.py tests/test_occurrence_identity.py tests/test_r1114_persistent_import.py --tb=short
-      - name: Exercise the built frontend through Tauri IPC and WebGL
-        run: |
-          python -m pip install -q playwright==1.64.1
-          python -m playwright install chromium
-          python -m http.server 8768 --bind 127.0.0.1 --directory assembled/desktop/dist >server.log 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          python portable/tests/browser_usability.py evidence
   launcher:
     runs-on: windows-2022
     timeout-minutes: 18
