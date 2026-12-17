@@ -889,17 +889,22 @@ def test_common_history_first_save_is_visible_in_this_session(tmp_path, monkeypa
         assert history.load(right, left, .01) is None
         assert history.load(left, right, .001) is None
 
+        # RegionEvidence deliberately refuses tolerances above .01 mm.
+        history.save(left, right, .013, regions)
+        assert history.load(left, right, .013) is None
+        assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (1,)
+
         # A single oversized insert may force eviction of several rows.
-        for tol in (.011, .012, .013):
+        for tol in (.0011, .0012, .0013):
             history.save(left, right, tol, regions)
         size, = history.db.execute(
             'SELECT length(common)+length(added)+length(removed) FROM proofs LIMIT 1').fetchone()
         monkeypatch.setattr(common_history, 'MAX_TOTAL', size * 2)
-        history.save(left, right, .014, regions)
+        history.save(left, right, .0014, regions)
         assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (2,)
         assert history.load(left, right, .01) is None
-        assert history.load(left, right, .013) is not None
-        assert history.load(left, right, .014) is not None
+        assert history.load(left, right, .0013) is not None
+        assert history.load(left, right, .0014) is not None
 
 
 def test_common_history_batches_verified_rows_in_bounded_transactions(tmp_path, monkeypatch):
@@ -913,8 +918,8 @@ def test_common_history_batches_verified_rows_in_bounded_transactions(tmp_path, 
         history._open()
         statements = []
         history.db.set_trace_callback(lambda sql: statements.append(sql.split()[0]))
-        history.save_many((left, right, n / 1000., regions) for n in range(1, 36))
+        history.save_many((left, right, n / 10000., regions) for n in range(1, 36))
         assert statements.count('COMMIT') == 3
         assert statements.count('SELECT') == 3
         assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (35,)
-        assert history.load(left, right, .035).common_mm3 == pytest.approx(900.)
+        assert history.load(left, right, .0035).common_mm3 == pytest.approx(900.)

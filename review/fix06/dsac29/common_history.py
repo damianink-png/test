@@ -44,7 +44,8 @@ class CommonHistory(ExitStack):
         return self.digests[identity][1]
 
     def _key(self, left, right, tolerance, *, lookup=False):
-        if self.disabled:
+        # Keep the cache eligibility identical to material_deltas.bind_regions.
+        if self.disabled or not 0. < float(tolerance) <= .01:
             return None
         if self.db is None:
             try:
