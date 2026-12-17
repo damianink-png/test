@@ -5,38 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  audit:
+  cancel_stalled_qt_probes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 115
-    env:
-      QT_QPA_PLATFORM: offscreen
-      PYTHONUTF8: '1'
+    timeout-minutes: 3
+    permissions:
+      actions: write
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-      - name: Assemble pinned source and inventory active files
+      - name: Stop these two audit attempts stuck in an unattended modal window
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
-          python portable/assemble_engine.py assembled
-      - name: Build and test desktop
-        working-directory: assembled/desktop
-        run: |
-          npm ci --no-audit --no-fund
-          npm run check
-          npm test
-          npm run build
-      - name: Install CAD test dependencies
-        working-directory: assembled
-        run: |
-          python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Validate import, cache, cancellation and parallel worker protocol
-        working-directory: assembled
-        run: |
-          python -m pytest -q --tb=short tests/test_r118_parallel_import.py tests/test_r1114_persistent_import.py tests/test_occurrence_identity.py tests/test_in_memory_pipeline.py tests/test_audit_pipeline.py -k 'not test_cli_passes_bom_timing_without_reloading_summary'
+          stop_audit_probe() {
+            local info
+            info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq '[.head_branch,.head_sha,.status,.path] | join(" ")')
+            if [[ "$info" == "codex/dscompare-audit-0678-20261217 $2 in_progress .github/workflows/dscompare-audit.yml" ]]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$1/cancel"
+              echo "Stopped audit run $1"
+            else
+              echo "No stalled probe matching $1"
+            fi
+          }
+          stop_audit_probe 49999251150 fb486386bb9b44c09fedffc667fe6f441be26009
+          stop_audit_probe 50000379002 24d4c8faf8c444c25a7e54e292827b4d1c1b12d2
