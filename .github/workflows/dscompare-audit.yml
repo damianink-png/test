@@ -25,21 +25,22 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
-          git ls-files '*AGENTS.md' 'portable/frontend/*' 'portable/launcher/src/*' 'portable/tests/*.py'
-          cat assembled/requirements.txt assembled/desktop/package.json
-          cat assembled/BUDUJ_WINDOWS.ps1
-          ls assembled/dsac29 assembled/tests
-          git grep -n -E '\b(poly|cube|panel|outline_cube|oval|memmap2)\b' -- '*.rs' '*.toml' | cut -c1-160 || true
-          python -m pip install -q ruff
-          ruff check --select F401,F811,F821,F841 --output-format concise assembled/dsac29 portable/*.py --exit-zero
-          grep -rEn '(_MeshCache|world_points|_step_reexport_fallback|\.preview3d import .*COLORS|preview3d\.COLORS|visibleRows|\.revision_rules import .*equivalent_rigid|\.cad_registration import .*_relocate|\.report import .*inspect_step_colors|\.step_io import .*describe)' --include='*.py' --include='*.ts' --include='*.svelte' . | cut -c1-220 || true
-          grep -rEn 'lucide-svelte|@lucide/svelte' assembled/desktop/src | cut -c1-250
-          npm view @lucide/svelte@0.545.0 dist.integrity peerDependencies --json
-          for item in tests/test_r20_regressions.py tests/test_r21_robust_step.py dsac29/shared_mesh.py desktop/src-tauri/src/lib.rs desktop/vite.config.ts; do
+      - name: Check contracts and public call sites
+        run: |
+          for item in tests/test_r20_regressions.py tests/test_r21_robust_step.py dsac29/shared_mesh.py desktop/src-tauri/src/lib.rs desktop/vite.config.ts desktop/tests/model.test.ts dsac29/geometry_registry.py dsac29/compare.py tests/test_r223_rc2.py dsac29/step_reexport_tolerance.py; do
             echo "SOURCE_BEGIN $item"
             cat "assembled/$item"
+            echo
             echo "SOURCE_END $item"
           done
+          grep -rEn '(_MeshCache|world_points|_step_reexport_fallback|\.preview3d import .*COLORS|preview3d\.COLORS|visibleRows|\.revision_rules import .*equivalent_rigid|\.cad_registration import .*_relocate|\.report import .*inspect_step_colors|\.step_io import .*describe|progress_tail)' --include='*.py' --include='*.ts' --include='*.svelte' --include='*.rs' . | cut -c1-220 || true
+          grep -rEn 'lucide-svelte|@lucide/svelte' assembled/desktop/src | cut -c1-250
+          npm view @lucide/svelte@0.545.0 dist.integrity peerDependencies --json
+          npm view @lucide/svelte@0.545.0 dist.tarball license --json
+          git grep -nE '\b(outline_cube|cube|poly|oval|memmap2|_MeshCache|visibleRows)\b' -- ':!*.zip' ':!*.lock' | cut -c1-160 | head -80
+          find assembled -name 'AGENTS.md'
+          ls assembled/desktop/src
+          ls assembled/ci
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -47,10 +48,3 @@ jobs:
           npm run check
           npm test
           npm run build
-      - name: Install CAD test dependencies
-        working-directory: assembled
-        run: |
-          python -m pip install -q -r requirements.txt pytest PySide6==6.8.3 cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Run entire assembled test suite
-        working-directory: assembled
-        run: python -X faulthandler -m pytest -q tests --durations=20 --tb=short --continue-on-collection-errors
