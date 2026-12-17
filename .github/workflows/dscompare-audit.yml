@@ -5,25 +5,47 @@ on:
 permissions:
   contents: read
 jobs:
-  cancel_stalled_qt_probes:
+  audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    permissions:
-      actions: write
+    timeout-minutes: 115
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
     steps:
-      - name: Stop these two audit attempts stuck in an unattended modal window
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Assemble pinned source and inventory active files
         run: |
-          stop_audit_probe() {
-            local info
-            info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq '[.head_branch,.head_sha,.status,.path] | join(" ")')
-            if [[ "$info" == "codex/dscompare-audit-0678-20261217 $2 in_progress .github/workflows/dscompare-audit.yml" ]]; then
-              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$1/cancel"
-              echo "Stopped audit run $1"
-            else
-              echo "No stalled probe matching $1"
-            fi
-          }
-          stop_audit_probe 49999251150 fb486386bb9b44c09fedffc667fe6f441be26009
-          stop_audit_probe 50000379002 24d4c8faf8c444c25a7e54e292827b4d1c1b12d2
+          python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
+          python portable/assemble_engine.py assembled
+      - name: Inspect active settings and archived UI contracts
+        working-directory: assembled
+        run: |
+          grep -nE 'Niezapisane ustawienia|safe_export|step_verify|color_editor|weryfikac|_actions|QScrollArea' dsac29/gui_modern.py | cut -c1-179 | head -68
+          grep -n 'Niezapisane ustawienia' dsac29/gui*.py || true
+          grep -nE 'legacy|step_verify|DSCOMPARE_STEP_VERIFY|DSCOMPARE_SAFE_EXPORT|DSCOMPARE_FLAT_FALLBACK' dsac29/worker_v37.py
+          grep -n -R -e 'DSAssemblyCompare2019.dll' -e 'DSCompareV3.exe' -e 'DSCompare.exe' --include='*.ps1' . | head -26
+          ls desktop/src
+          cat desktop/vite.config.ts
+      - name: Build and test desktop
+        working-directory: assembled/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+          npm run build
+      - name: Install CAD test dependencies
+        working-directory: assembled
+        run: |
+          python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
+      - name: Check mass reports, CSV, stable occurrence grouping, cache and CLI timing
+        working-directory: assembled
+        run: |
+          python -m pytest -q --tb=short tests/test_audit_pipeline.py tests/test_mass_html_materials.py tests/test_r5_cleanup.py tests/test_semantic_palette_export.py tests/test_mass35.py tests/test_v41_regression.py::test_geometric_bill_preserves_all_occurrences tests/test_v41_regression.py::test_negative_measurement_is_numeric_but_names_are_escaped tests/test_review_workspace.py tests/test_occurrence_identity.py tests/test_streamed_preview.py tests/test_r118_parallel_import.py

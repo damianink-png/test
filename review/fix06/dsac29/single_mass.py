@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from .import_cache import load_step_persistent as load_step
 from .name_encoding import repair_polish_name
-from .report import _bill, write_csv, geometry_groups
+from .report import _bill_row, write_csv, geometry_groups
 
 CSV_HEADERS = ['Nazwa części', 'Ilość', 'Objętość jednej sztuki [mm³]',
                'Masa jednej sztuki [kg]', 'Masa łączna [kg]', 'Ścieżka w złożeniu']
@@ -41,14 +41,15 @@ def analyze_single(path, folder, density=7850.0, progress=None, preview=True,max
     solids = load_step(str(path), progress=progress,diagnostics=import_stats,max_solids=max_solids,partial_mass=True)
     if progress: progress('Obliczanie mas i przygotowywanie zestawienia...')
     groups=geometry_groups(solids,progress)
-    pairs=[(_bill(solids,density,[ids])[0],ids) for ids in groups]
+    pairs=[(_bill_row(solids,density,ids),ids) for ids in groups]
     pairs.sort(key=lambda pair:(pair[0][0],pair[0][2]))
-    rows=[row for row,ids in pairs]
+    rows=[row for row,_ in pairs]
+    ordered_groups=[ids for _,ids in pairs]
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for old_name in ('ZAKRES_IMPORTU.txt','UWAGI_SCENA.txt'):
         (folder/old_name).unlink(missing_ok=True)
-    (folder/'MASA_MAPA.json').write_text(json.dumps([ids for row,ids in pairs]),encoding='utf-8')
+    (folder/'MASA_MAPA.json').write_text(json.dumps(ordered_groups),encoding='utf-8')
     write_csv(folder/'MASY_CZESCI.csv', CSV_HEADERS, rows)
     total = sum(x.volume*density*1e-9 for x in solids)
     omitted_solids=import_stats.get('invalid_mass_solids',[])
@@ -86,7 +87,7 @@ table{{width:100%;border-collapse:collapse}}th,td{{border-bottom:1px solid #3442
     (folder/'RAPORT_MASY.html').write_text(page, encoding='utf-8')
     if progress: progress(f'Gotowe: {len(solids)} brył, {len(rows)} pozycji, {total:.3f} kg')
     if selection is not None:
-        selection['nodes'] = mass_tree(solids, density, groups)
+        selection['nodes'] = mass_tree(solids, density, ordered_groups)
         if preview_path is not None:
             from .preview3d import create_preview
             from .compare import Record
