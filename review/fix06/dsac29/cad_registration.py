@@ -136,6 +136,7 @@ def propose(a,b,records,tolerance,progress=None,cancelled=None,*,search_state=No
     mass=(np.asarray([p.center for p in a]),np.asarray([p.center for p in b]))
     attempted=0;best_sample=(0,0,0);winners=state.pose_winners;extra_time_given=False
 
+    invalid_frame=None
     search_pass='extended' if extended else 'initial'
 
     def same_pending(pose,failure):
@@ -189,7 +190,8 @@ def propose(a,b,records,tolerance,progress=None,cancelled=None,*,search_state=No
         else:finish(pose)
 
     def verify(poses):
-        nonlocal attempted,best_sample,body_deadline,deadline,extra_time_given
+        nonlocal attempted,best_sample,body_deadline,deadline,extra_time_given,invalid_frame
+        if invalid_frame is not None:return False
         for pose in poses:
             search.check_cancel(cancelled)
             count=len(pose.pairs)
@@ -230,6 +232,15 @@ def propose(a,b,records,tolerance,progress=None,cancelled=None,*,search_state=No
                     candidate_count=int(pre['count']),checked=checked,world_proofs=positive,
                     unknown_pair_count=len(cache.failed_pairs)))
                 best_sample=max(best_sample,(positive,checked,int(pre['count'])))
+                if checked and len(cache.invalid_pairs)==checked:
+                    # An invalid sample alone must not veto an alternative
+                    # pose of a mixed assembly. Only stop for an entire
+                    # input with no closed solid available as a witness.
+                    if not any(map(cache.closed,a)) or not any(map(cache.closed,placed)):
+                        invalid_frame=dict(status='unresolved',candidate_pairs=int(pre['count']),
+                            invalid_pairs=int(pre['count']),
+                            reason='Brak zamkniętych brył w jednym z modeli. Nie potwierdzono wyrównania.')
+                        return False
                 if (pre['count']<required or pre['count']<=baseline or
                     checked<min(8,pre['count']) or positive<min(pre['count'],max(4,ceil(.65*checked)))):
                     close_or_defer(pose,cache);continue
@@ -397,6 +408,10 @@ def propose(a,b,records,tolerance,progress=None,cancelled=None,*,search_state=No
             complete=verify(rotations)
         if complete:
             complete=verify(translations[3:])
+        if invalid_frame is not None:
+            state.checkpoint(invalid_frame)
+            invalid_frame['search_diagnostics']=state.summary()
+            return invalid_frame
         if (not winners and not strong_incomplete_hypotheses(state,population)
                 and baseline<max(8,int(.2*population)) and monotonic()<deadline):
             from .surface_registration import propose as preserved_frame

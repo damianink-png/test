@@ -25,9 +25,19 @@ class FrameProofCache:
   self.solid_difference_timeouts={}
   self._binding=None
   self.hits=0;self.proof_calls=0
+  self.closed_shells={}
+  self.invalid_pairs=set()
   self.completed_negative_pairs=set()
   self.completed_negative_anchors={}
   self.negative_cache_hits=0
+
+ def closed(self,part):
+  from .cad_properties import has_closed_shells
+  # The registry keeps native handles alive and checks IsPartner on collisions.
+  definition=self.registry.definition(part)
+  if definition not in self.closed_shells:
+   self.closed_shells[definition]=has_closed_shells(part.shape)
+  return self.closed_shells[definition]
 
  def bind(self,a,b,tolerance):
   if self._binding is None:
@@ -217,6 +227,13 @@ def _frame_support(a,b,tolerance,proofs=8,verify_all=False,progress=None,cancell
   return same
  def proven(i,j):
   pair=(i,j)
+  # Registration can reuse an anchor or an identical native definition
+  # without a Boolean. Even these shortcuts need actual closed solids.
+  if proof_cache is not None and proof_cache.deadline is not None:
+   if not proof_cache.closed(a[i]) or not proof_cache.closed(b[j]):
+    proof_cache.invalid_pairs.add(pair)
+    proof_cache.results.pop(pair,None)
+    return False
   if proof_cache is not None and pair in proof_cache.timed_out_pairs:
    # Incomplete remains incomplete. Do not restart the same 90s native
    # operation in the larger sample or full pass of this immutable pose.

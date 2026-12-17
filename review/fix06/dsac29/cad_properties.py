@@ -14,17 +14,26 @@ from OCP.BRepCheck import BRepCheck_Analyzer
 RELATIVE_INTEGRATION_ERROR = 1e-12
 
 
+def has_closed_shells(shape):
+    """Check shell boundaries without running a Boolean or repairing topology."""
+    if shape.IsNull():
+        return False
+    shells = TopExp_Explorer(shape, TopAbs_SHELL)
+    if not shells.More():
+        return False
+    while shells.More():
+        if not BRep_Tool.IsClosed_s(shells.Current()):
+            return False
+        shells.Next()
+    return True
+
+
 def volume_properties(shape, properties):
     error = BRepGProp.VolumeProperties_s(shape, properties, RELATIVE_INTEGRATION_ERROR)
     if properties.Mass() != 0 or shape.IsNull() or shape.ShapeType() != TopAbs_SOLID:
         return error
-    shells = TopExp_Explorer(shape, TopAbs_SHELL)
-    if not shells.More():
+    if not has_closed_shells(shape):
         return error
-    while shells.More():
-        if not BRep_Tool.IsClosed_s(shells.Current()):
-            return error
-        shells.Next()
     if not BRepCheck_Analyzer(shape).IsValid():
         return error
     # On import DescriptionCache supplies the local definition. Request the
