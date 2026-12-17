@@ -25,15 +25,6 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
-      - name: Inspect active settings and archived UI contracts
-        working-directory: assembled
-        run: |
-          grep -nE 'Niezapisane ustawienia|safe_export|step_verify|color_editor|weryfikac|_actions|QScrollArea' dsac29/gui_modern.py | cut -c1-179 | head -68
-          grep -n 'Niezapisane ustawienia' dsac29/gui*.py || true
-          grep -nE 'legacy|step_verify|DSCOMPARE_STEP_VERIFY|DSCOMPARE_SAFE_EXPORT|DSCOMPARE_FLAT_FALLBACK' dsac29/worker_v37.py
-          grep -n -R -e 'DSAssemblyCompare2019.dll' -e 'DSCompareV3.exe' -e 'DSCompare.exe' --include='*.ps1' . | head -26
-          ls desktop/src
-          cat desktop/vite.config.ts
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |

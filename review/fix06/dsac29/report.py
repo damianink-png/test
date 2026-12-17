@@ -298,10 +298,10 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
         if record.a_index is not None and record.b_index is not None:
             left,right=a[record.a_index],b[record.b_index]
             target.append((left.name,right.name,left.path,right.path))
-    for filename,rows in (('NAZWY_TE_SAME_GEOMETRIE.csv',renamed_rows),
+    for filename,name_rows in (('NAZWY_TE_SAME_GEOMETRIE.csv',renamed_rows),
                           ('NAZWY_ZMIENIONA_GEOMETRIA.csv',renamed_changed)):
-        if rows:
-            write_csv(out/filename,['Nazwa A','Nazwa B','Ścieżka A','Ścieżka B'],rows)
+        if name_rows:
+            write_csv(out/filename,['Nazwa A','Nazwa B','Ścieżka A','Ścieżka B'],name_rows)
     diagnostic={'zmienione_rewizje':changed_count,
                 'zmieniona_geometria_i_nazwa':len(renamed_changed),
                 'dobor_podobnych_rewizji':context_info.get('revision_overlap'),
