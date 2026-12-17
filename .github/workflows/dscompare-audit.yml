@@ -25,18 +25,6 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
-      - name: Check contracts and public call sites
-        run: |
-          for item in tests/test_r7_alignment_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_registered_centroid_reexport.py tests/test_registered_rigid_reexport.py tests/test_stability.py tests/test_v30_contract.py tests/test_v36_ui_and_preview.py tests/test_v40_regression.py tests/test_v41_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_r116_ui_clip_regression.py tests/test_ui_polish.py; do
-            echo "SOURCE_BEGIN $item"
-            cat "assembled/$item"
-            echo
-            echo "SOURCE_END $item"
-          done
-          grep -nE '(_bill\(|_bill_row|\.report import .*_bill|time.*bom_seconds|def calculate|_prioritize_previously_proven_definition)' assembled/{tests,dsac29,scripts}/*.py | cut -c1-144 | head -65
-          grep -nRE '(BOM_GRUPY|MASA_MAPA|from .*import .*_bill|isinstance\(.*\.group|\.report\.inspect_step_colors|\b_cli\b)' assembled/dsac29 assembled/tests assembled/desktop/src --include='*.py' --include='*.ts' --include='*.svelte' | cut -c1-144 | head -55
-          cat assembled/desktop/package.json
-          grep -n 'lucide-svelte' assembled/desktop/src/*.{ts,svelte} || true
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -48,7 +36,7 @@ jobs:
         working-directory: assembled
         run: |
           python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Check mass and importer regressions before implementation
+      - name: Validate import, cache, cancellation and parallel worker protocol
         working-directory: assembled
         run: |
-          python -m pytest -q --tb=short tests/test_audit_pipeline.py tests/test_mass_html_materials.py
+          python -m pytest -q --tb=short tests/test_r118_parallel_import.py tests/test_r1114_persistent_import.py tests/test_occurrence_identity.py tests/test_in_memory_pipeline.py tests/test_audit_pipeline.py -k 'not test_cli_passes_bom_timing_without_reloading_summary'

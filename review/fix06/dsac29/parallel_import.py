@@ -52,9 +52,8 @@ def should_parallel(a_path, b_path):
         return False, 'tryb wyłączony'
     if mode not in ('auto', 'on', '1', 'true'):
         mode = 'auto'
-    a, b = Path(a_path), Path(b_path)
-    sizes = a.stat().st_size, b.stat().st_size
     if mode == 'auto':
+        sizes = Path(a_path).stat().st_size, Path(b_path).stat().st_size
         # For tiny files process startup + native BREP transfer costs more than saved STEP time.
         if max(sizes) < 8 * 1024**2:
             return False, 'małe pliki STEP — import sekwencyjny jest zwykle szybszy'
@@ -96,7 +95,9 @@ def read_cache(path):
     from OCP.TopAbs import TopAbs_SOLID
     folder = Path(path)
     meta = json.loads((folder / 'shapes.json').read_text(encoding='utf-8'))
-    if meta.get('schema') != 2:
+    if (not isinstance(meta, dict) or meta.get('schema') != 2
+            or not isinstance(meta.get('solids'), list)
+            or not isinstance(meta.get('diagnostics'), dict)):
         raise RuntimeError('Nieobsługiwana wersja bufora BREP')
     compound = read_brep(folder / 'shapes.brep')
     it = TopoDS_Iterator(compound, True, True)
@@ -137,20 +138,23 @@ def import_worker(input_path, folder, max_solids, progress=None, source_proof=No
     diagnostics = {}
     source_proof=source_proof or {}
     key = cache_key(input_path,source_sha256=source_proof.get("sha256"),source_stat=source_proof.get("stat"))
-    solids = try_load(input_path, max_solids, progress, diagnostics, precomputed=key)
+    solids = try_load(input_path, max_solids, progress, diagnostics, precomputed=key) if key else None
     cache_hit = solids is not None
     if not cache_hit:
+        import re
+        counter = re.compile(r'wczytano (\d+) brył')
         def sampled_progress(message):
-            from re import search
-            match = search(r'wczytano (\d+) brył', str(message))
-            if progress and (not match or int(match.group(1)) % 100 == 0):
+            match = counter.search(str(message))
+            if not match or int(match.group(1)) % 100 == 0:
                 progress(message)
-        solids = load_step(input_path, progress=sampled_progress, diagnostics=diagnostics, max_solids=max_solids, partial_mass=True)
+        solids = load_step(input_path, progress=sampled_progress if progress else None,
+                           diagnostics=diagnostics, max_solids=max_solids, partial_mass=True)
     import_s = perf_counter() - before
+    if not cache_hit and key:
+        diagnostics['persistent_cache'] = 'MISS'
     write_cache(folder, solids, diagnostics)
     if not cache_hit and key and not diagnostics.get('invalid_mass_solids'):
         publish(input_path, solids, diagnostics, prepared_folder=folder, precomputed=key)
-        diagnostics['persistent_cache'] = 'MISS'
     (Path(folder) / 'import_timing.json').write_text(json.dumps({'import_s': import_s,
                 'count': len(solids), 'persistent_cache': 'HIT' if cache_hit else 'MISS'}), encoding='utf-8')
 
@@ -164,6 +168,27 @@ def _worker_command(input_path, cache_folder, max_solids, source_proof=None):
     script = Path(__file__).resolve().parents[1] / 'DSCompareV3.py'
     return [sys.executable, str(script), '--worker', 'import', '--input', str(input_path),
             '--output', str(cache_folder), '--max-solids', str(max_solids)]+proof_args
+
+
+def _drain_progress(cache, role, offset, progress, finished):
+    """Leave a partial UTF-8/JSON line for the next poll and flush at exit."""
+    try:
+        stream = (cache / '_POSTEP_V37.jsonl').open('rb')
+    except FileNotFoundError:
+        return offset
+    with stream:
+        stream.seek(offset)
+        for row in stream:
+            if not finished and not row.endswith(b'\n'):
+                break
+            offset += len(row)
+            try:
+                payload = json.loads(row)
+            except ValueError:
+                continue
+            if isinstance(payload, dict) and payload.get('tekst'):
+                progress(f"Model {role}: {payload['tekst']}")
+    return offset
 
 
 def load_pair(a_path, b_path, output, max_solids=20000, progress=None, cancelled=None, source_proofs=None, timeout_s=None):
@@ -204,32 +229,26 @@ def load_pair(a_path, b_path, output, max_solids=20000, progress=None, cancelled
             if progress:
                 progress('Import równoległy: model A i B otwierane jednocześnie (oddzielne procesy).')
             positions = {'A': 0, 'B': 0}
-            while any(proc.poll() is None for _, proc, _, _ in running):
+            while True:
+                codes = [proc.poll() for _, proc, _, _ in running]
+                if progress:
+                    for (role, _, cache, _), code in zip(running, codes):
+                        positions[role] = _drain_progress(cache, role, positions[role], progress, code is not None)
+                if None not in codes:
+                    break
+                if any(code not in (None, 0) for code in codes):
+                    raise RuntimeError('Jeden z procesów importu zakończył się niepowodzeniem')
                 if perf_counter()-began>=timeout_s:
                     raise TimeoutError(f'Import przekroczył limit {timeout_s:g} s. Przerwano procesy importerów; nie opublikowano wyniku.')
                 if cancelled and callable(cancelled) and cancelled():
                     raise InterruptedError('Import anulowany przez użytkownika')
-                for role, proc, cache, _ in running:
-                    events = cache / '_POSTEP_V37.jsonl'
-                    if events.exists() and progress:
-                        with events.open('r', encoding='utf-8', errors='replace') as event_stream:
-                            event_stream.seek(positions[role])
-                            for row in event_stream:
-                                try:
-                                    message = json.loads(row).get('tekst', '')
-                                    if message:
-                                        progress(f'Model {role}: {message}')
-                                except ValueError:
-                                    pass
-                            positions[role] = event_stream.tell()
-                if any(proc.poll() not in (None, 0) for _, proc, _, _ in running):
-                    raise RuntimeError('Jeden z procesów importu zakończył się niepowodzeniem')
                 time.sleep(0.15)
-            wall = perf_counter() - began
             for role, proc, cache, log in running:
                 log.close()
                 if proc.returncode:
-                    message = (cache / 'worker.log').read_text(encoding='utf-8', errors='replace')[-2000:]
+                    with (cache / 'worker.log').open('rb') as worker_log:
+                        worker_log.seek(max(0, worker_log.seek(0, os.SEEK_END)-8000))
+                        message = worker_log.read().decode('utf-8', errors='replace')[-2000:]
                     result = cache / '_WYNIK_V37.json'
                     if result.exists():
                         try:

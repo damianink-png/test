@@ -122,10 +122,10 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
     if not identical_sources:
         from .parallel_import import should_parallel, load_pair
         # Parallel import for moderate files, sequential for large models.
-        combined_size=Path(a_path).stat().st_size+Path(b_path).stat().st_size
-        parallel,reason=should_parallel(a_path,b_path)
-        if combined_size>75_000_000:
+        if source_stats['A'][0]+source_stats['B'][0]>75_000_000:
             parallel,reason=False,'duże STEP: import sekwencyjny chroni pamięć'
+        else:
+            parallel,reason=should_parallel(a_path,b_path)
         if parallel:
             try:
                 a,b,import_stats,import_parallel_worker_s,import_parallel_wall_s=load_pair(
@@ -266,7 +266,6 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
         trace.mark('alignment','BEGIN',proposal=bool(proposal))
         if proposal is not None:proposal.setdefault('search_diagnostics',registration_search.summary())
         from .alignment import AlignmentUnavailable,_relocate
-        import numpy as np
         shift_start=perf_counter()
         alignment.update(status='original_coordinates',method='stage1_first',
                          reason='Wstępna analiza nie potwierdziła lepszego globalnego przesunięcia.')
