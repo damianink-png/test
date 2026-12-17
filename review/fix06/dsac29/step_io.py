@@ -1,7 +1,6 @@
 """STEPCAF load/save to keep STEP names and per-body colors. Lengths expected in mm."""
 from __future__ import annotations
 import json
-from dataclasses import dataclass
 import re
 from pathlib import Path
 from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
@@ -16,7 +15,7 @@ from OCP.TopAbs import TopAbs_SOLID, TopAbs_FACE
 from OCP.TopLoc import TopLoc_Location
 from OCP.Quantity import Quantity_Color,Quantity_ColorRGBA,Quantity_TOC_RGB
 from OCP.IFSelect import IFSelect_RetDone
-from .geometry import SolidInfo,describe
+from .geometry import SolidInfo
 from .name_encoding import repair_polish_name
 
 
@@ -47,10 +46,14 @@ def _faces(shape: TopoDS_Shape):
         ex.Next()
 
 
-def inspect_step_colors(path: str) -> dict:
+def inspect_step_colors(path: str, *, _structure=None) -> dict:
     """Nie ufaj samemu sukcesowi zapisu: sprawdź kolory po ponownym imporcie XCAF."""
     from OCP.Quantity import Quantity_Color
     p=Path(path)
+    structure=_structure
+    if structure is None:
+        from .step_structure import structure_counts
+        structure=structure_counts(p)
     document=TDocStd_Document(TCollection_ExtendedString('BinXCAF'))
     reader=STEPCAFControl_Reader()
     reader.SetNameMode(True);reader.SetColorMode(True)
@@ -59,11 +62,12 @@ def inspect_step_colors(path: str) -> dict:
     shape_tool=XCAFDoc_DocumentTool.ShapeTool_s(document.Main())
     colors=XCAFDoc_DocumentTool.ColorTool_s(document.Main())
     roots=TDF_LabelSequence();shape_tool.GetFreeShapes(roots)
-    alphas=[]
-    seen=[]; colored_labels=0;colored_faces=0;missing_bodies=0;missing_faces=0
+    alphas=set()
+    transparent=0
+    seen=set(); colored_labels=0;colored_faces=0;missing_bodies=0;missing_faces=0
     solid_instances=0;non_solid_leaves=0
     def detect(lab,depth=0):
-        nonlocal colored_labels,colored_faces,missing_bodies,missing_faces,solid_instances,non_solid_leaves
+        nonlocal transparent,colored_labels,colored_faces,missing_bodies,missing_faces,solid_instances,non_solid_leaves
         if depth>64:raise RuntimeError('Cykliczna struktura STEP')
         target=TDF_Label()
         if shape_tool.IsReference_s(lab) and shape_tool.GetReferredShape_s(lab,target):
@@ -82,28 +86,28 @@ def inspect_step_colors(path: str) -> dict:
              colors.GetColor_s(lab,XCAFDoc_ColorType.XCAFDoc_ColorGen,color))
         if has:
             colored_labels+=1
-            seen.append(tuple(round(x,4) for x in [color.Red(),color.Green(),color.Blue()]))
+            seen.add(tuple(round(x,4) for x in [color.Red(),color.Green(),color.Blue()]))
         else:missing_bodies+=1
         for face in _faces(shape):
             facecol=Quantity_ColorRGBA()
             if colors.GetColor(face,XCAFDoc_ColorType.XCAFDoc_ColorSurf,facecol):
                 colored_faces+=1
-                alphas.append(round(facecol.Alpha(),4))
+                alpha=round(facecol.Alpha(),4)
+                alphas.add(alpha)
+                transparent+=alpha<0.9999
                 facecol=facecol.GetRGB()
-                seen.append(tuple(round(x,4) for x in [facecol.Red(),facecol.Green(),facecol.Blue()]))
+                seen.add(tuple(round(x,4) for x in [facecol.Red(),facecol.Green(),facecol.Blue()]))
             else:missing_faces+=1
     for idx in range(1,roots.Length()+1):detect(roots.Value(idx))
     # Diagnostyka zapisanych rekordów stylu STEP, a nie tylko wyglądu CADbro.
-    from .step_structure import structure_counts
-    structure=structure_counts(p)
     result={'liczba_etykiet':roots.Length(),'bryly_wynikowe':solid_instances,
             'elementy_bez_bryly':non_solid_leaves,'bryly_bez_koloru':missing_bodies,'powierzchnie_bez_koloru':missing_faces,
             'pokolorowane_etykiety':colored_labels,
             'pokolorowane_powierzchnie':colored_faces,
             'brak_kolorow_powierzchni':not bool(colored_faces),
-            'kolory_wczytane_rgb':sorted(set(seen)),
-            'alfy_powierzchni':sorted(set(alphas)),
-            'powierzchnie_przezroczyste':sum(x<0.9999 for x in alphas),
+            'kolory_wczytane_rgb':sorted(seen),
+            'alfy_powierzchni':sorted(alphas),
+            'powierzchnie_przezroczyste':transparent,
             'rekordy_przezroczystosci_step':structure['alpha'],
             'rekordy_kolorow_step':structure['colors'],
             'rekordy_stylow_step':structure['styles']}
@@ -219,13 +223,17 @@ def load_step(path: str, max_solids: int = 20000, progress=None, diagnostics=Non
         # ZW3D eksportuje czasem referencję jako =>[0:1:1:102].
         # To znacznik OCAF, nie nazwa części; preferuj nazwę docelowego kształtu.
         local_name=_label_name(lab,'')
-        target_name=_label_name(target,'')
-        name_origin='explicit' if _real_name(local_name) else 'definition_fallback'
-        label_name=local_name if _real_name(local_name) else target_name
-        if not _real_name(label_name):
-            name_origin='generated'
-            meaningful=[v for v in reversed(hierarchy.split('/')) if _real_name(v)]
-            label_name=meaningful[0] if meaningful else f'Element_{len(out)+1:04d}'
+        if _real_name(local_name):
+            name_origin='explicit'
+            label_name=local_name
+        else:
+            label_name=_label_name(target,'') if target is not lab else local_name
+            if _real_name(label_name):
+                name_origin='definition_fallback'
+            else:
+                name_origin='generated'
+                label_name=next((v for v in reversed(hierarchy.split('/')) if _real_name(v)),
+                                f'Element_{len(out)+1:04d}')
         fullname=f'{hierarchy}/{label_name}' if hierarchy else label_name
         comps=TDF_LabelSequence()
         if tool.GetComponents_s(target,comps) and comps.Length()>0:
@@ -300,8 +308,6 @@ class ColoredDocument:
     assembly tree without deleting geometry.
     """
     def __init__(self, group_by_status=False, reuse_definitions=True, flat_zw3d=False, rootless_group=False):
-        from OCP.TopoDS import TopoDS_Compound
-        from OCP.BRep import BRep_Builder
         self.doc=TDocStd_Document(TCollection_ExtendedString('BinXCAF'))
         self.tool=XCAFDoc_DocumentTool.ShapeTool_s(self.doc.Main())
         self.colors=XCAFDoc_DocumentTool.ColorTool_s(self.doc.Main())
@@ -327,9 +333,9 @@ class ColoredDocument:
         self.face_styles_created=0
         self.definitions_created=0
         self.definitions_reused=0
-        self._named_definitions={}
-        # Only previously serialized exact BRep signatures are indexed;
-        # hash lookup by itself never bypasses the original byte fingerprint.
+        # Defer the first fingerprint until the name/style actually recurs.
+        # Only byte-exact signatures can match independently imported shapes.
+        self._pending_fingerprints={}
         self._named_fingerprint_index={}
         self._exact_index_hits=0
         self._exact_reuse_attempts=0
@@ -456,29 +462,26 @@ class ColoredDocument:
         for candidate,known,known_faces in (self._definitions.get(key,()) if self.reuse_definitions else ()):
             if local.IsSame(candidate) and local.Orientation()==candidate.Orientation():
                 label=known;num_faces=known_faces;break
+        fingerprint=None
         if label is None and self.reuse_definitions and source_key:
-            candidates=self._named_definitions.get(source_key,())
-            if candidates:
+            index=self._named_fingerprint_index.get(source_key)
+            if index is not None:
                 import time
                 started=time.perf_counter()
                 self._exact_reuse_attempts+=1
                 fingerprint=self._serialized_brep_signature(local)
                 if fingerprint is not None:
-                    index=self._named_fingerprint_index.setdefault(source_key,{})
-                    candidate=index.get(fingerprint)
-                    if candidate is not None:
+                    # Only inspect unindexed definitions, once, on first
+                    # demand. Failure can only cost reuse, never prove SAME.
+                    for pending,known,faces in self._pending_fingerprints.pop(source_key,()):
+                        signature=self._serialized_brep_signature(pending)
+                        if signature is not None:
+                            index.setdefault(signature,(known,faces))
+                    match=index.get(fingerprint)
+                    if match is not None:
                         self._exact_index_hits+=1
-                        label=candidate['label'];num_faces=candidate['faces']
-                    else:
-                        for candidate in candidates:
-                            if not candidate['checked']:
-                                candidate['fingerprint']=self._serialized_brep_signature(candidate['shape'])
-                                candidate['checked']=True
-                                if candidate['fingerprint'] is not None:
-                                    index.setdefault(candidate['fingerprint'],candidate)
-                            if candidate['fingerprint'] is not None and fingerprint==candidate['fingerprint']:
-                                label=candidate['label'];num_faces=candidate['faces']
-                                break
+                        label,num_faces=match
+                        self._definitions.setdefault(key,[]).append((local,label,num_faces))
                 self._exact_reuse_seconds+=time.perf_counter()-started
         if label is None:
             # Do not modify the source shape. Copy only once per native definition.
@@ -502,8 +505,11 @@ class ColoredDocument:
             if self.reuse_definitions:
                 self._definitions.setdefault(key,[]).append((local,label,num_faces))
                 if source_key:
-                    self._named_definitions.setdefault(source_key,[]).append(
-                        {'shape':local,'label':label,'faces':num_faces,'checked':False,'fingerprint':None})
+                    index=self._named_fingerprint_index.setdefault(source_key,{})
+                    if fingerprint is None:
+                        self._pending_fingerprints.setdefault(source_key,[]).append((local,label,num_faces))
+                    else:
+                        index.setdefault(fingerprint,(label,num_faces))
             self.definitions_created+=1
         else:
             self.definitions_reused+=1
@@ -572,9 +578,10 @@ class ColoredDocument:
             do_full=(verify=='full' or verify=='auto' and self.count<=150)
             # Read-only mapped scans retain every structural assertion without
             # allocating an entire large STEP as a Python bytes buffer.
-            structure=None
+            from .step_structure import structure_counts
+            structure=structure_counts(temporary)
             if do_full:
-                diag=inspect_step_colors(str(temporary))
+                diag=inspect_step_colors(str(temporary),_structure=structure)
                 if diag['bryly_bez_koloru'] or (not self.body_colors and diag['powierzchnie_bez_koloru']):
                     raise RuntimeError('Niepełny zapis kolorów powierzchni STEP')
                 if diag['pokolorowane_etykiety']!=self.count:
@@ -585,8 +592,6 @@ class ColoredDocument:
                     raise RuntimeError('Niepełny zapis przezroczystości STEP')
                 diag['weryfikacja']='pelna_ponowny_import'
             else:
-                from .step_structure import structure_counts
-                structure=structure_counts(temporary)
                 ncol=structure['colors']
                 nstyle=structure['styles']
                 nalpha=structure['alpha']
@@ -599,15 +604,12 @@ class ColoredDocument:
                     'rekordy_kolorow_step':ncol,
                     'rekordy_stylow_step':nstyle,
                     'weryfikacja':'szybka_strukturalna_bez_ponownego_importu'}
+            products=structure['products']
+            usages=structure['usages']
+            reps=structure['representations']
             if not self.flat_zw3d:
-                import re
-                if structure is None:
-                    from .step_structure import structure_counts
-                    structure=structure_counts(temporary)
                 # Containers MUST remain to support subassemblies; reject
                 # surplus zero-volume PRODUCT leaves rather than flattening.
-                products=structure['products']
-                usages=structure['usages']
                 assemblies=len(self._groups)+(0 if self.rootless_group else 1)
                 free_roots=sum(isinstance(k,str) for k in self._groups) if self.rootless_group else 1
                 wanted_usages=self.count+assemblies-free_roots
@@ -615,7 +617,6 @@ class ColoredDocument:
                     raise RuntimeError(f'STEP ma nieoczekiwane produkty: {products} produktow, {usages} powiazan, {self.count} bryl')
                 # Only legitimate status/subassembly containers may generate
                 # anonymous SHAPE_REPRESENTATION in hierarchical export.
-                reps=structure['representations']
                 if reps>assemblies:
                     raise RuntimeError(f'Nadmiarowe SHAPE_REPRESENTATION powiązane z wystąpieniami: {reps}; dozwolona liczba kontenerów {assemblies}')
                 diag.update(puste_reprezentacje_step=max(0,reps-assemblies),
@@ -626,17 +627,10 @@ class ColoredDocument:
                             samodzielne_puste_produkty=0,grupowanie_zlozenia=True,
                             test_bez_korzenia=bool(self.rootless_group),
                             uwaga_absr='Brak kolorów wstawek i nadmiarowych reprezentacji; import ZW3D wymaga potwierdzenia')
-            if self.flat_zw3d:
+            else:
                 # Structural regression: no empty compound assembly shells or
                 # intermediary product definitions that ZW3D calls ABSR1, ABSR2.
                 # These are distinct from empty / non-solid leaves seen on import.
-                if structure is None:
-                    from .step_structure import structure_counts
-                    structure=structure_counts(temporary)
-                import re
-                products=structure['products']
-                usages=structure['usages']
-                reps=structure['representations']
                 if products!=self.count or usages or reps:
                     raise RuntimeError(f'Wynik STEP ma ukryte produkty zlozenia: produktow={products}, bryl={self.count}, wiazania={usages}, puste reprezentacje={reps}')
                 diag.update(produkty_step=products, powiazania_zlozenia=usages,
@@ -646,8 +640,9 @@ class ColoredDocument:
             if pcurve_mode=='off':
                 from .step_structure import mapped_step
                 with mapped_step(temporary) as mapped:
-                    if b'PCURVE(' in mapped:
+                    if mapped.find(b'PCURVE(')>=0:
                         raise RuntimeError('Kompaktowy STEP nadal zawiera PCURVE')
+            size=temporary.stat().st_size
             diag.update(krzywe_2d_step=('pominiete' if pcurve_mode=='off' else 'zapisane'),
                 eksperymentalny_step_bez_pcurves=(pcurve_mode=='off'),
                 definicje_unikalne=self.definitions_created,
@@ -658,9 +653,9 @@ class ColoredDocument:
                 przezroczystosc_w_zw3d='zalezy_od_importera',
                 kolory_na_poziomie_bryl=bool(self.body_colors),
                 tryb_bez_pustych_kontenerow=bool(self.flat_zw3d),
-                rozmiar_step_mb=round(temporary.stat().st_size/1048576,2),
+                rozmiar_step_mb=round(size/1048576,2),
                 style_powierzchni_utworzone=self.face_styles_created,
-                sredni_rozmiar_na_definicje_kb=round(temporary.stat().st_size/max(1,self.definitions_created)/1024,1),
+                sredni_rozmiar_na_definicje_kb=round(size/max(1,self.definitions_created)/1024,1),
                 dokladne_porownania_brep=self._exact_reuse_attempts,
                 czas_porownan_brep_s=round(self._exact_reuse_seconds,3))
             temporary.replace(target)
@@ -692,7 +687,7 @@ def export_differences_step(path: str, records, a_parts, b_parts,
     from OCP.BRepGProp import BRepGProp
     from OCP.GProp import GProp_GProps
     from OCP.TopExp import TopExp_Explorer
-    from OCP.TopAbs import TopAbs_SOLID, TopAbs_FACE
+    from OCP.TopAbs import TopAbs_SOLID
 
     changed = [r for r in records if r.status == 'CHANGED']
     if len(changed) > max_changed and material_regions is None:
@@ -704,7 +699,7 @@ def export_differences_step(path: str, records, a_parts, b_parts,
     palette={**COLORS,**MATERIAL_DEFAULTS, **(colors or {})}
     added_rgb=tuple(palette['ADDED']); removed_rgb=tuple(palette['REMOVED'])
     n=0; deltas=[]; errors=[]
-    from .material_deltas import COLORS as MATERIAL_COLORS,solids as delta_solids
+    from .material_deltas import solids as delta_solids
     material_regions=material_regions or {}
 
     def insert(shape, name, rgb):
@@ -782,7 +777,7 @@ def _export_revision_step(path, records, a_parts, b_parts, colors=None, old_alph
     roles={'SAME':0,'OLD':0,'NEW':0}
     product_groups=[]
     total=len(records)
-    from .material_deltas import COLORS as MATERIAL_COLORS,solids as delta_solids
+    from .material_deltas import solids as delta_solids
     material_regions=material_regions or {}
     changed_parts=0
     for number,r in enumerate(records):
@@ -822,7 +817,6 @@ def _export_revision_step(path, records, a_parts, b_parts, colors=None, old_alph
                 else ('UNCERTAIN_OLD' if revision=='A' else 'UNCERTAIN_NEW') if r.status=='UNCERTAIN'
                 else {'SAME':'SAME','OLD':'REMOVED','NEW':'ADDED'}[role]
             )
-            legacy_warning=' [DO_SPRAWDZENIA]' if r.status=='UNCERTAIN' else ''
             status_pl={'SAME':'BEZ_ZMIAN','RENAMED':'ZMIANA_NAZWY','MOVED':'PRZESUNIETE','REMOVED':'USUNIETE','ADDED':'NOWE','CHANGED':'ZMIENIONE','UNCERTAIN':'DO_SPRAWDZENIA'}[r.status]
             role_pl={'SAME':'BEZ_ZMIAN','OLD':'STARA','NEW':'NOWA'}[role]
             # Names are actual PRODUCT definitions in STEP (not only the HTML report).
@@ -837,7 +831,22 @@ def _export_revision_step(path, records, a_parts, b_parts, colors=None, old_alph
                 'podzlozenie':group_path,'nazwa_czesci':part.name,'pozycja':number})
             roles[role]+=1
     if progress:progress(f'Kolorowy STEP: {document.count} wystąpień, {document.definitions_created} definicji; zapis pliku...')
-    diag=document.write(path)
+    try:
+        diag=document.write(path)
+    except RuntimeError as first:
+        if flat_zw3d or not reuse_definitions:
+            raise
+        # A writer/validation failure with shared XCAF labels can be
+        # representation-specific. Retry once with separate definitions,
+        # retaining hierarchy, original operands and all validation checks.
+        if progress:progress('Nie udał się zapis współdzielonych definicji STEP. Ponawiam zapis z niezależnymi definicjami.')
+        try:
+            fallback=_export_revision_step(path,records,a_parts,b_parts,colors,old_alpha,progress,
+                reuse_definitions=False,rootless_group=rootless_group,material_regions=material_regions)
+        except RuntimeError as second:
+            raise RuntimeError(f'STEP: zapis współdzielony: {first}, zapis niezależny: {second}') from second
+        fallback.update(tryb_zapisu='niezalezne_definicje_awaryjne',blad_wspoldzielonych_definicji=str(first))
+        return fallback
     # STEP already contains actual native parent/child references.
     manifest=Path(path).with_name('GRUPY_ZW3D.json')
     manifest.write_text(json.dumps({'format':'dscompare-subassembly-groups-v2',
@@ -865,7 +874,7 @@ def export_revision_step(path, records, a_parts, b_parts, colors=None, old_alpha
     rows=list(records)
     result=_export_revision_step(path,rows,a_parts,b_parts,colors,old_alpha,progress,
                                  reuse_definitions=not flat,flat_zw3d=flat,material_regions=material_regions)
-    result['tryb_zapisu']='plaski_awaryjny' if flat else 'podzlozenia_bez_pustych_lisci'
+    result.setdefault('tryb_zapisu','plaski_awaryjny' if flat else 'podzlozenia_bez_pustych_lisci')
     result['czas_zapisu_i_weryfikacji_s']=round(time.perf_counter()-started,3)
     try:
         diagnostic=save_step_diagnostics(path,result)
