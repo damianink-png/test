@@ -1,0 +1,48 @@
+name: DS Compare full audit
+on:
+  push:
+    branches: ['codex/dscompare-audit-0678-20261217']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble pinned source and inventory active files
+        run: |
+          python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
+          python portable/assemble_engine.py assembled
+          git ls-files '*AGENTS.md' 'portable/frontend/*' 'portable/launcher/src/*' 'portable/tests/*.py'
+          cat assembled/requirements.txt assembled/desktop/package.json
+          cat assembled/BUDUJ_WINDOWS.ps1
+          ls assembled/dsac29 assembled/tests
+          git grep -n -E '\b(poly|cube|panel|outline_cube|oval|memmap2)\b' -- '*.rs' '*.toml' | cut -c1-160 || true
+          python -m pip install -q ruff
+          ruff check --select F401,F811,F821,F841 --output-format concise assembled/dsac29 portable/*.py --exit-zero
+      - name: Build and test desktop
+        working-directory: assembled/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+          npm run build
+      - name: Install CAD test dependencies
+        working-directory: assembled
+        run: |
+          python -m pip install -q -r requirements.txt pytest
+      - name: Run entire assembled test suite
+        working-directory: assembled
+        run: python -X faulthandler -m pytest -q tests --durations=20 --tb=short
