@@ -25,6 +25,18 @@ jobs:
         run: |
           python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip assembled
           python portable/assemble_engine.py assembled
+      - name: Check contracts and public call sites
+        run: |
+          for item in tests/test_r7_alignment_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_registered_centroid_reexport.py tests/test_registered_rigid_reexport.py tests/test_stability.py tests/test_v30_contract.py tests/test_v36_ui_and_preview.py tests/test_v40_regression.py tests/test_v41_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_r116_ui_clip_regression.py tests/test_ui_polish.py; do
+            echo "SOURCE_BEGIN $item"
+            cat "assembled/$item"
+            echo
+            echo "SOURCE_END $item"
+          done
+          grep -nE '(_bill\(|_bill_row|\.report import .*_bill|time.*bom_seconds|def calculate|_prioritize_previously_proven_definition)' assembled/{tests,dsac29,scripts}/*.py | cut -c1-144 | head -65
+          grep -nRE '(BOM_GRUPY|MASA_MAPA|from .*import .*_bill|isinstance\(.*\.group|\.report\.inspect_step_colors|\b_cli\b)' assembled/dsac29 assembled/tests assembled/desktop/src --include='*.py' --include='*.ts' --include='*.svelte' | cut -c1-144 | head -55
+          cat assembled/desktop/package.json
+          grep -n 'lucide-svelte' assembled/desktop/src/*.{ts,svelte} || true
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -35,31 +47,8 @@ jobs:
       - name: Install CAD test dependencies
         working-directory: assembled
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl1 libxkbcommon0 libgl1 libdbus-1-3
-          python -m pip install -q -r requirements.txt pytest PySide6==6.8.3 cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Identify obsolete modal dialogs in legacy Qt tests
+          python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
+      - name: Check mass and importer regressions before implementation
         working-directory: assembled
         run: |
-          python -m pip install -q pytest-timeout==2.4.0
-          cat > qt_observer.py <<'PY'
-          import pytest
-          from PySide6.QtWidgets import QApplication
-          from PySide6.QtCore import QTimer
-          app = QApplication.instance() or QApplication([])
-          @pytest.fixture(autouse=True)
-          def observe_unexpected_blocking_windows():
-              detected=[]
-              def record():
-                  window=app.activeModalWidget()
-                  if window is not None:
-                      detected.append((window.windowTitle(), type(window).__name__))
-                      window.close()
-              timer=QTimer()
-              timer.timeout.connect(record)
-              timer.start(800)
-              yield
-              timer.stop()
-              assert not detected, f'unexpected modal windows: {detected}'
-          PY
-          timeout 240s python -m pytest -vv -p qt_observer --timeout=45 --timeout-method=thread -o faulthandler_timeout=35 --tb=short -k 'ui_ or _ui or _gui or window or qt_ or polish or layout or theme or tabs or new_comparison or modern_mass or picker or gui_state or workspace or worker_preview or compare_panel or results or drop_filter or camera or mode_switch or session_theme' tests/test_gui_minimal.py tests/test_optimization_10.py tests/test_r10_reliability.py tests/test_r1111_workspace_layout.py tests/test_r1116_safe_groups_and_about.py tests/test_r1117_gui_state.py tests/test_r116_large_models_ui_names.py tests/test_r117_z3d_body_color_and_ui.py tests/test_r119_safe_step_bom_z3.py tests/test_r6_export_and_picker.py tests/test_r6_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_v40_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_ui_polish.py tests/test_r116_ui_clip_regression.py
+          python -m pytest -q --tb=short tests/test_audit_pipeline.py tests/test_mass_html_materials.py

@@ -311,8 +311,31 @@ def test_mass_map_keeps_stable_group_order_and_occurrence_volumes(tmp_path, monk
     monkeypatch.setattr(single_mass, 'load_step', lambda *args, **kwargs: parts)
     monkeypatch.setattr(single_mass, 'geometry_groups', lambda *args: [[0, 3], [2], [1]])
     rows = []
-    _, summary = single_mass.analyze_single('A.step', tmp_path, 1000, preview=False, rows_out=rows)
+    selection = {}
+    _, summary = single_mass.analyze_single('A.step', tmp_path, 1000, preview=False,
+                                             rows_out=rows, selection=selection)
+    assert [node['group'] for node in selection['nodes']] == [2, 1, 0, 2]
     assert [row[0] for row in rows] == ['Blacha', 'Blacha', 'Zaczep']
     assert json.loads((tmp_path / 'MASA_MAPA.json').read_text()) == [[2], [1], [0, 3]]
     assert rows[-1][1] == 2 and rows[-1][4] == round(161 * 1e-6, 5)
     assert summary['masa_calosci_kg'] == pytest.approx(201 * 1e-6)
+
+
+def test_batch_escapes_supplier_filenames_in_both_csv_reports(tmp_path, monkeypatch):
+    import csv
+    from dsac29 import mass_batch, single_mass
+
+    model = tmp_path / '=item.step'
+    model.write_bytes(b'placeholder')
+
+    def fake(path, folder, *args, rows_out, **kwargs):
+        rows_out.append(['01234', 1, 10., 1., 1., 'x'])
+        return folder, dict(liczba_bryl=1, liczba_pozycji=1, masa_calosci_kg=1.,
+                            analysis_complete=True, invalid_mass_solid_count=0)
+
+    monkeypatch.setattr(single_mass, 'analyze_single', fake)
+    out, _ = mass_batch.analyze_many([str(model)], tmp_path / 'out')
+    for filename in ('MASY_CZESCI.csv', 'MASY_PLIKI.csv'):
+        with (out / filename).open(encoding='utf-8-sig', newline='') as stream:
+            _, row = csv.reader(stream, delimiter=';')
+        assert row[0].startswith("'=item.step")
