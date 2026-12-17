@@ -299,3 +299,20 @@ def test_mass_tree_survives_cached_import_without_building_a_preview(tmp_path, m
     assert item['nodes'][0]['children']
     assert cold['selection_models'] == warm['selection_models']
     assert 'preview' not in item and not list(folder.glob('MASA_3D*.html'))
+
+
+def test_mass_map_keeps_stable_group_order_and_occurrence_volumes(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from dsac29 import single_mass
+
+    parts = [SimpleNamespace(name=name, volume=vol, path='Z/' + name)
+             for name, vol in [('Zaczep', 80), ('Blacha', 20), ('Blacha', 20), ('Zaczep', 81)]]
+    monkeypatch.setattr(single_mass, 'load_step', lambda *args, **kwargs: parts)
+    monkeypatch.setattr(single_mass, 'geometry_groups', lambda *args: [[0, 3], [2], [1]])
+    rows = []
+    _, summary = single_mass.analyze_single('A.step', tmp_path, 1000, preview=False, rows_out=rows)
+    assert [row[0] for row in rows] == ['Blacha', 'Blacha', 'Zaczep']
+    assert json.loads((tmp_path / 'MASA_MAPA.json').read_text()) == [[2], [1], [0, 3]]
+    assert rows[-1][1] == 2 and rows[-1][4] == round(161 * 1e-6, 5)
+    assert summary['masa_calosci_kg'] == pytest.approx(201 * 1e-6)

@@ -79,3 +79,39 @@ def test_viewer_instance_matrix_preserves_old_cpu_coordinates():
                             matrix[3]-origin[0],matrix[7]-origin[1],
                             matrix[11]-origin[2],span/2],dtype=float)*2/span
         assert np.allclose(as_float32.reshape(4,4).T,instance,rtol=0,atol=1e-11)
+
+
+def test_shared_mesh_reuses_definition_and_commits_only_complete_scene(tmp_path, monkeypatch):
+    import pytest
+    from OCP.gp import gp_Trsf, gp_Vec
+    from OCP.TopLoc import TopLoc_Location
+    from dsac29 import shared_mesh
+
+    shape = BRepPrimAPI_MakeBox(10, 12, 14).Shape()
+    move = gp_Trsf()
+    move.SetTranslation(gp_Vec(22, 0, 0))
+    left = describe(shape, 'Łącznik </script>', 'rama/A')
+    right = describe(shape.Moved(TopLoc_Location(move)), 'Łącznik', 'rama/B')
+    records = [Record(None, i, 'SAME', 'Masa') for i in range(2)]
+    target = tmp_path / 'MASA_3D_1.html'
+    create_preview(target, records, [], [left, right], mass_view=True)
+    original = target.read_bytes()
+    html = original.decode('utf-8')
+    scene = json.JSONDecoder().raw_decode(html.split('const scene=', 1)[1])[0]
+    assert [item['part_index'] for item in scene] == [0, 1]
+    assert scene[0]['name'] == left.name
+    assert scene[0]['mesh_id'] == scene[1]['mesh_id']
+    assert scene[0]['mesh_data'] and 'mesh_data' not in scene[1]
+    assert scene[1]['matrix'][3] - scene[0]['matrix'][3] == pytest.approx(22)
+    pack = shared_mesh.SharedMesh.pack
+
+    def fail_second(cache, *args):
+        if cache.definitions:
+            raise RuntimeError('second occurrence')
+        return pack(cache, *args)
+
+    monkeypatch.setattr(shared_mesh.SharedMesh, 'pack', fail_second)
+    with pytest.raises(RuntimeError, match='second occurrence'):
+        create_preview(target, records, [], [left, right], mass_view=True)
+    assert target.read_bytes() == original
+    assert not list(tmp_path.glob('*.tmp'))

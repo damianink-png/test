@@ -333,6 +333,23 @@ mod tests {
         path
     }
     #[test]
+    fn progress_tracks_real_bytes_and_verification_checks_every_file() {
+        let (zip, manifest) = fixture();
+        let m = Manifest::parse(&manifest).unwrap();
+        let base = temp();
+        let stop = AtomicBool::new(false);
+        let mut unpacked = Vec::new();
+        extract(&zip, &base, &m, &stop, &mut |p| unpacked.push(p.percent)).unwrap();
+        let mut verified = Vec::new();
+        verify(&base, &m, &stop, &mut |p| verified.push(p.percent)).unwrap();
+        assert_eq!(unpacked, vec![Some(40), Some(100)]);
+        assert_eq!(verified, unpacked);
+        let second = base.join(&m.files[1].path);
+        fs::write(&second, vec![b'x'; m.files[1].size as usize]).unwrap();
+        assert!(verify(&base, &m, &stop, &mut |_| {}).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+    #[test]
     fn cache_reuse_and_repair_never_overwrite_active_generation() {
         let (zip, manifest) = fixture();
         let base = temp();

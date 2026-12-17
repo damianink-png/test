@@ -105,6 +105,11 @@ with sync_playwright() as p:
  work.get_by_role('button',name='Pokaż całe złożenie').click()
  frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached')
  work.get_by_label('Grupuj powtarzające się części').check()
+ work.get_by_role('button',name='Pokaż grupę w 3D · Tuleja').click()
+ frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
+ assert inspected_parts()==[0,2]
+ work.get_by_role('button',name='Pokaż całe złożenie').click()
+ frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached')
  work.get_by_role('button',name='Rozwiń Tuleja',exact=True).click()
  work.get_by_role('button',name='Materiał Tuleja · grupa').click()
  work.locator('form select').select_option(label='Aluminium 6061')
