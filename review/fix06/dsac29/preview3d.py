@@ -4,9 +4,8 @@ The preview is an approximation produced from B-Rep triangulation, not CAD-quali
 geometry, and never substitutes for the original STEP geometry or the BOM.
 """
 from __future__ import annotations
-import base64
 import json
-import shutil
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 import numpy as np
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
@@ -15,11 +14,10 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.TopAbs import TopAbs_FACE
 from OCP.TopLoc import TopLoc_Location
-from .step_io import COLORS
 
 
 def _faces_meshed(shape, linear_deflection):
-    tess = BRepMesh_IncrementalMesh(shape, linear_deflection, False, 0.5, True)
+    BRepMesh_IncrementalMesh(shape, linear_deflection, False, 0.5, True)
     ex = TopExp_Explorer(shape, TopAbs_FACE)
     while ex.More():
         face = TopoDS.Face_s(ex.Current())
@@ -107,13 +105,18 @@ def create_preview(path, records, a_parts, b_parts, colors=None, max_triangles=3
     # Stream the potentially very large mesh scene to disk rather than
     # retaining the base64 data for every occurrence in the Python heap.
     path=Path(path)
-    scene_draft=path.with_suffix('.scene.json.tmp')
-    draft=path.with_suffix('.html.tmp')
+    template=Path(__file__).with_name('preview_template.html').read_text(encoding='utf-8')
+    before,after=template.split('/*__SCENE__*/',1)
+    draft = None
     packed_count=0;total=0;omitted=0
     from .shared_mesh import SharedMesh
     mesh_cache=SharedMesh()
     try:
-        with scene_draft.open('w',encoding='utf-8') as scene:
+        # A separate draft per export keeps simultaneous previews independent.
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                suffix='.html.tmp', delete=False) as scene:
+            draft = Path(scene.name)
+            scene.write(before)
             scene.write('[')
             for i,(part,key,role,alpha,record_index,part_index) in enumerate(entries):
                 extent=max(float(v) for v in part.bbox)
@@ -135,23 +138,14 @@ def create_preview(path, records, a_parts, b_parts, colors=None, max_triangles=3
                 packed_count+=1
                 if progress and i%100==0:progress(f'Podgląd HTML: {i+1}/{len(entries)} wystąpień')
             scene.write(']')
-        if not packed_count:raise ValueError('Podgląd 3D: brak pełnych brył w limicie siatki.')
-        info={'mass_view':mass_view,'elementy':packed_count,'wszystkie':len(entries),'trojkaty':total,'pominiete':omitted,
-              'dual_revisions':bool(dual_revisions),'alignment':alignment or {},'world_origin':origin.tolist(),
-              'mesh_cache_hits':mesh_cache.hits,'unique_meshes':mesh_cache.definitions,'ograniczony':False,'limit_trojkatow':max_triangles,'przekroczony_cel_siatki':total>max_triangles}
-        template=Path(__file__).with_name('preview_template.html').read_text(encoding='utf-8')
-        before,after=template.split('/*__SCENE__*/',1)
-        statistics=json.dumps(info,ensure_ascii=False).replace('<',r'\u003c')
-        before=before.replace('/*__STATS__*/',statistics)
-        after=after.replace('/*__STATS__*/',statistics)
-        with draft.open('w',encoding='utf-8') as stream:
-            stream.write(before)
-            with scene_draft.open('r',encoding='utf-8') as scene:
-                shutil.copyfileobj(scene,stream,length=1024*1024)
-            stream.write(after)
+            info={'mass_view':mass_view,'elementy':packed_count,'wszystkie':len(entries),'trojkaty':total,'pominiete':omitted,
+                  'dual_revisions':bool(dual_revisions),'alignment':alignment or {},'world_origin':origin.tolist(),
+                  'mesh_cache_hits':mesh_cache.hits,'unique_meshes':mesh_cache.definitions,'ograniczony':False,'limit_trojkatow':max_triangles,'przekroczony_cel_siatki':total>max_triangles}
+            statistics=json.dumps(info,ensure_ascii=False).replace('<',r'\u003c')
+            scene.write(after.replace('/*__STATS__*/', statistics))
         draft.replace(path)
     finally:
-        scene_draft.unlink(missing_ok=True)
-        draft.unlink(missing_ok=True)
+        if draft is not None:
+            draft.unlink(missing_ok=True)
     if progress:progress(f'Podgląd 3D: {packed_count} wystąpień, {total} trójkątów; pominięto {omitted}')
     return info
