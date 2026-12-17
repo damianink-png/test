@@ -27,13 +27,15 @@ jobs:
           python portable/assemble_engine.py assembled
       - name: Check contracts and public call sites
         run: |
-          for item in tests/test_manual_audit.py tests/test_native_session_lifecycle.py tests/test_optimization_10.py tests/test_output_palette.py tests/test_partial_material_review.py tests/test_r10_reliability.py tests/test_r1111_workspace_layout.py tests/test_r1112_worker_safe_default.py tests/test_r1116_safe_groups_and_about.py tests/test_r1117_gui_state.py tests/test_r1129_no_surplus_absr.py tests/test_r116_large_models_ui_names.py tests/test_r117_z3d_body_color_and_ui.py tests/test_r119_safe_step_bom_z3.py tests/test_r15_material_renamed.py tests/test_r223_rc4_registration_fail_closed.py tests/test_r22_2_native_guard.py tests/test_r5_cleanup.py tests/test_r6_export_and_picker.py tests/test_r6_preview.py; do
+          for item in tests/test_r7_alignment_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_registered_centroid_reexport.py tests/test_registered_rigid_reexport.py tests/test_stability.py tests/test_v30_contract.py tests/test_v36_ui_and_preview.py tests/test_v40_regression.py tests/test_v41_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_r116_ui_clip_regression.py tests/test_ui_polish.py; do
             echo "SOURCE_BEGIN $item"
             cat "assembled/$item"
             echo
             echo "SOURCE_END $item"
           done
-          grep -n 'pytest.skip\|skipif' assembled/tests/*.py | cut -c1-160 | head -65
+          grep -nE 'def (calculate|bind_regions|volume)|class (MaterialRegions|Bound)' assembled/dsac29/material_deltas.py
+          grep -nE '(\b_thread|_prioritize_previously_proven_definition|_select_diverse_proof_pairs)' assembled/tests/*.py | head -40
+          grep -nE '(def test|\.skip)' assembled/tests/test_v42_regression.py
       - name: Build and test desktop
         working-directory: assembled/desktop
         run: |
@@ -44,8 +46,11 @@ jobs:
       - name: Install CAD test dependencies
         working-directory: assembled
         run: |
-          python -m pip install -q -r requirements.txt pytest cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
-      - name: Baseline for new work counters and CAD safeguards
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libxkbcommon0 libgl1 libdbus-1-3
+          python -m pip install -q -r requirements.txt pytest PySide6==6.8.3 cadquery-ocp==7.9.3.1.1 'vtk>=9.6,<9.7'
+      - name: Run Qt and legacy workflow cases with a blocking dialog watchdog
         working-directory: assembled
         run: |
-          python -m pytest -q tests/test_revision_overlap_policy.py tests/test_registration_placement.py tests/test_semantic_palette_export.py -k 'test_expanded_samples_check_each or test_lookup_updates_cannot or test_common_history_first_save or test_compact_export_fails_for_unexpected or test_full_export_reads_structure or test_repeated_named_export_hashes' --tb=short
+          python -m pip install -q pytest-timeout==2.4.0
+          python -m pytest -vv -rs --tb=short -o faulthandler_timeout=30 --timeout=50 tests/test_gui_minimal.py tests/test_optimization_10.py tests/test_r10_reliability.py tests/test_r1111_workspace_layout.py tests/test_r1116_safe_groups_and_about.py tests/test_r1117_gui_state.py tests/test_r116_large_models_ui_names.py tests/test_r117_z3d_body_color_and_ui.py tests/test_r119_safe_step_bom_z3.py tests/test_r6_export_and_picker.py tests/test_r6_preview.py tests/test_r7_improvements.py tests/test_r8_fix.py tests/test_v40_regression.py tests/test_v42_regression.py tests/test_v44_workflow.py tests/test_v45_revision_export.py tests/test_v46_ui_speed.py tests/test_ui_polish.py tests/test_r116_ui_clip_regression.py
