@@ -27,7 +27,7 @@ with sync_playwright() as p:
   name=route.request.url.rsplit('/',1)[-1]
   if name in ('BOM_A.html','BOM_B.html'):route.fulfill(body='<html><body><h1>'+name+'</h1><table><tr><td>Osłona</td></tr></table></body></html>',content_type='text/html')
   elif name=='PODGLAD_KOLOROW_3D.html':route.fulfill(body=rendered_preview(),content_type='text/html')
-  elif name=='MASA_3D_0.html':route.fulfill(body=rendered_preview(mass=True),content_type='text/html')
+  elif name=='MASA_3D_1.html':route.fulfill(body=rendered_preview(mass=True),content_type='text/html')
   else:route.fulfill(path=str(demo/name),content_type='text/html')
  page.route('**/artifacts/*',route_artifact)
  page.add_init_script(script);page.goto('http://127.0.0.1:8768');page.wait_for_function("window.__listeners['tauri://drag-drop']!==undefined")
@@ -61,8 +61,12 @@ with sync_playwright() as p:
  page.screenshot(path=str(out/'compare-1280.png'))
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();assert 'Wybierz model A' in page.locator('[data-drop-role=a]').inner_text()
  page.get_by_role('button',name='Masa części',exact=True).click();drop(['C:\\A.step','C:\\A.step','D:\\B.step'],'mass');assert page.locator('.file-list li').count()==2
+ drop([f'part{i}.step' for i in range(499)],'mass')
+ assert '500' in page.get_by_role('alert').inner_text(timeout=3000)
+ assert page.locator('.file-list li').count()==2
+ page.get_by_label('Zamknij komunikat').click()
  page.get_by_role('button',name='Oblicz masę',exact=True).click()
- page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_0.html',nodes:[{name:'Wspornik',children:[{name:'Tuleja',group:4,part:0,kg:40},{name:'Tuleja',group:4,part:2,kg:3.931862}]},{name:'Pokrywa',part:1,kg:1}]}]}}}")
+ page.evaluate("window.__job={...window.__job,running:false,result:{ok:true,podsumowanie:{masa_calosci_kg:44.931862,liczba_plikow:2,liczba_bryl:553,gestosc_kg_m3:7850,selection_models:[{name:'Uchwyt.step',preview:'MASA_3D_1.html',nodes:[{name:'Wspornik',children:[{name:'Tuleja',group:4,part:0,kg:40},{name:'Tuleja',group:4,part:2,kg:3.931862}]},{name:'Pokrywa',part:1,kg:1}]}]}}}")
  page.get_by_label('Wynik obliczenia masy').wait_for();assert '44,932' in page.get_by_label('Wynik obliczenia masy').inner_text()
  work=page.get_by_role('region',name='Wybór części do obliczenia masy')
  frame=page.frame_locator('.scene iframe')
