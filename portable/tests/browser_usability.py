@@ -281,6 +281,51 @@ with sync_playwright() as p:
  assert search.input_value()==''
  assert view.locator('#treeCount').inner_text()==baseline
  assert not view.locator('.tree-leaf.selected').count()
+ # Inspect the values the GPU actually receives, in overlay and split mode.
+ # The fixture has 7 old parts, of which 3 are coincident, and 6 new parts.
+ view.evaluate("""() => {
+    const gl=document.querySelector('#cad').getContext('webgl'), draw=gl.drawArrays.bind(gl);
+    const program=gl.getParameter(gl.CURRENT_PROGRAM);
+    const location=name=>gl.getUniformLocation(program,name);
+    const alpha=location('opacity'), plane=location('clipPlane'), placement=location('placement');
+    gl.drawArrays=(...args)=>{
+      window.draws.push({alpha:gl.getUniform(program,alpha),
+        plane:[...gl.getUniform(program,plane)],offset:gl.getUniform(program,placement)[12],
+        viewport:gl.getParameter(gl.VIEWPORT)[0]});
+      return draw(...args);
+    };
+    window.draws=[];
+ }""")
+ def draw_state(layout, original=False, axis='off'):
+  return view.evaluate("""async ([layout,original,axis]) => {
+   await new Promise(requestAnimationFrame);
+   window.draws=[];
+   const set=(id,field,value)=>{
+     const el=document.getElementById(id);
+     el[field]=value;
+     el.dispatchEvent(new Event('change'));
+   };
+   set('layout','value',layout);
+   set('original','checked',original);
+   set('sectionAxis','value',axis);
+   await new Promise(requestAnimationFrame);
+   return window.draws;
+  }""", [layout, original, axis])
+ def transparent(draw):
+  return abs(draw['alpha']-.4)<1e-6
+ overlay=draw_state('overlay')
+ assert len(overlay)==10 and all(d['alpha']==1 for d in overlay[:6])
+ assert all(transparent(d) for d in overlay[6:])
+ assert all(d['plane']==[0,0,0,1] and d['offset']==0 for d in overlay)
+ split=draw_state('split',axis='1')
+ assert len(split)==13 and all(d['plane'][:3]==[0,1,0] for d in split)
+ assert all(d['viewport']==0 and transparent(d) for d in split[:7])
+ assert all(d['viewport']>0 and d['alpha']==1 for d in split[7:])
+ original=draw_state('overlay',original=True,axis='0')
+ assert len(original)==13 and all(d['plane'][:3]==[1,0,0] for d in original)
+ assert all(d['offset']!=0 for d in original[:6])
+ assert all(d['offset']==0 and transparent(d) for d in original[6:])
+ assert draw_state('overlay')==overlay
  view.close()
  print('PAIR_VIEW_AND_SHOW_ALL_PASS',flush=True)
  browser.close()
