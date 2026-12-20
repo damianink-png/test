@@ -292,3 +292,30 @@ update('r10_reliability',
     assert w.compare_table.verticalScrollBarPolicy""",
     """    assert w.verify_mode.currentData()=='auto' and w.schema.currentText()=='AP214IS'
     assert w.compare_table.verticalScrollBarPolicy"""))
+
+# The current Common stage pairs the sample's overlapping old and new body
+# into a single CHANGED result. Read the actual worker files, then use the
+# lazy CSV reader to exercise both versions of the Qt filter.
+for file in ('v45_revision_export','v46_ui_speed'):
+    update(file,(' assert w.compare_table.rowCount()==6',
+    """ assert w.compare_table.rowCount()==0
+ from dsac29.gui_modern import ModernWindow
+ import json
+ report=json.loads((w.results['compare']/'PODSUMOWANIE.json').read_text(encoding='utf-8'))
+ assert report['statuses']==dict(CHANGED=1,SAME=1,MOVED=1,ADDED=1,REMOVED=1)
+ assert len(report['records'])==5 and len(report['material_regions'])==1
+ ModernWindow._load_result_table(w,'compare')
+ assert w.compare_table.rowCount()==5"""))
+update('v45_revision_export',
+    ('assert all(w.compare_table.isRowHidden(i) for i in range(6))',
+     'assert all(w.compare_table.isRowHidden(i) for i in range(5))'),
+    ('assert all(not w.compare_table.isRowHidden(i) for i in range(6))',
+     'assert all(not w.compare_table.isRowHidden(i) for i in range(5))'))
+update('v46_ui_speed',
+    ("w.select_filter('ADDED');assert sum(not w.compare_table.isRowHidden(i) for i in range(6))==2",
+    """for category in report['statuses']:
+  w.select_filter(category)
+  assert [w.row_statuses[i] for i in range(5) if not w.compare_table.isRowHidden(i)]==[category]"""),
+    ("'#111316'", "'#0B1119'"),
+    ("'#f7f8fa'", "'#E5ECF4'"),
+    (' w.close();w=Window()', ' w._save_settings_explicit();w.close();w=Window()'))
