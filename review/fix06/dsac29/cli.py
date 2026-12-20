@@ -243,17 +243,11 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
     step_reexport_tol=False
     certified_pairs=[]
     def do_compare(stage_hook=None):
-        # A large translated STEP frame can require thousands of independent
-        # B-Rep checks after sampled alignment. Recycle the crash-contained
-        # OCCT process, NOT its verdicts, across those checks. Each request
-        # retains its own input B-Rep and 90s bounded deadline.
-        from .native_session import world_session
         registered_frame=bool(alignment.get('applied') or (alignment.get('status')=='already_aligned' and alignment.get('verification_scope')=='surface_anchors_then_full_revision'))
-        with world_session(registered_frame or (max(len(a),len(b))>=80 and bool(certified_pairs))):
-            return compare(a,b,tolerance,progress=progress,cancelled=cancelled,
-                           revision_only=revision_style and not manual_review,
-                           exact_serialization=True,geometry_context=geometry_context,
-                           stage1_check=stage_hook,step_reexport_tolerance=step_reexport_tol,certified_pairs=certified_pairs,registered_frame=registered_frame)
+        return compare(a,b,tolerance,progress=progress,cancelled=cancelled,
+                       revision_only=revision_style and not manual_review,
+                       exact_serialization=True,geometry_context=geometry_context,
+                       stage1_check=stage_hook,step_reexport_tolerance=step_reexport_tol,certified_pairs=certified_pairs,registered_frame=registered_frame)
 
     proposal=None
     with trace.phase('initial_comparison'):
@@ -329,7 +323,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
                          if sample_only else f'{votes} potwierdzeń B-Rep')+
                         f' vs {original} bez przesunięcia. Wyrównuję automatycznie. '+
                         ('Końcowe porównanie zweryfikuje resztę.' if sample_only else ''))
-            if automatic_alignment and proposal.get('status')=='registered':
+            if automatic_alignment and decision is None and proposal.get('status')=='registered':
                 decision='align';automatic=True
                 if progress:progress('Potwierdzone przesunięcie: stosuję automatycznie i sprawdzam wynik w końcowym porównaniu.')
             if automatic_alignment and decision is None and proposal.get('status')=='unresolved':

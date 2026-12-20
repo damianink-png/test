@@ -186,11 +186,17 @@ s=once(s,
 # already has an independent timeout. Scale the aggregate watchdog only
 # with input size; preserve both the global fail-closed and per-pair guards.
 s=once(s,'def compare(a: list[SolidInfo]',
-"""def native_rigid_stage_budget(solid_count):
+"""from .native_session import world_session
+
+
+def native_rigid_stage_budget(solid_count):
     \"\"\"Bounded stage budget in seconds; source population controls scale.\"\"\"
     return max(240.0,0.5*max(0,int(solid_count)))
 
 
+# Reuse transport for both direct and CLI callers. No worker is started until
+# an isolated operation needs it. Nested calls honor an existing session.
+@world_session()
 def compare(a: list[SolidInfo]""",
 'rigid watchdog helper')
 s=once(s,'    native_guard_budget_s = 240.0',

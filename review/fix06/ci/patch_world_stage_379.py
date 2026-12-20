@@ -12,7 +12,6 @@ import sys
 root=Path(sys.argv[1])
 native=root/'dsac29/native_guard.py'
 compare=root/'dsac29/compare.py'
-cli=root/'dsac29/cli.py'
 
 def once(source,old,new,label):
     if source.count(old)!=1:
@@ -216,11 +215,4 @@ s=once(s,
 compile(s,str(compare),'exec')
 compare.write_text(s,encoding='utf-8')
 
-s=cli.read_text(encoding='utf-8')
-s=once(s,
-"        with world_session(registered_frame or (max(len(a),len(b))>=80 and bool(certified_pairs))):",
-"        with world_session(max(len(a),len(b))>=80 or registered_frame):",
-"medium native session reuse")
-compile(s,str(cli),'exec')
-cli.write_text(s,encoding='utf-8')
 print('WORLD_STAGE_379_BOUNDED_NATIVE_PASS',root,flush=True)
