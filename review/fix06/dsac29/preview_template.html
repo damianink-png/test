@@ -114,7 +114,7 @@ const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vertex));
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
 const loc=gl.getAttribLocation(pr,'pos'),nloc=gl.getAttribLocation(pr,'normal'),matLoc=gl.getUniformLocation(pr,'mat'),rotLoc=gl.getUniformLocation(pr,'rotation'),colLoc=gl.getUniformLocation(pr,'color'),alphaLoc=gl.getUniformLocation(pr,'opacity'),pickModeLoc=gl.getUniformLocation(pr,'pickMode'),placementLoc=gl.getUniformLocation(pr,'placement'),instanceLoc=gl.getUniformLocation(pr,'instance'),clipLoc=gl.getUniformLocation(pr,'clipPlane');
 let chunks=[],lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],visible={},itemVisible=[],rows=[];
-const meshDefinitions=new Map();
+const meshDefinitions=new Map(),statusCounts=new Map();
 for(const piece of scene){
  if(piece.mesh_data!==undefined){
   let bytes;
@@ -151,6 +151,9 @@ for(const piece of scene){
   c.min[k]=bounds.min[k]+offset;c.max[k]=bounds.max[k]+offset;c.center[k]=bounds.center[k]+offset;
   lo[k]=Math.min(lo[k],c.min[k]);hi[k]=Math.max(hi[k],c.max[k]);
  }
+ const count=statusCounts.get(piece.status);
+ if(count)count.total++;
+ else statusCounts.set(piece.status,{total:1,rgb:piece.rgb});
  chunks.push(c);visible[piece.status]=true;itemVisible.push(true);
 }
 if(!chunks.length)throw Error('Brak brył w scenie HTML.');
@@ -162,11 +165,13 @@ function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b)
 for(const mesh of meshDefinitions.values()){
  const local=mesh.points,normals=new Float32Array(local.length);
  for(let i=0;i<local.length;i+=9){
-  const u=[local[i+3]-local[i],local[i+4]-local[i+1],local[i+5]-local[i+2]];
-  const v=[local[i+6]-local[i],local[i+7]-local[i+1],local[i+8]-local[i+2]];
-  const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-  const length=Math.hypot(...n)||1;
-  for(let j=0;j<9;j++)normals[i+j]=n[j%3]/length;
+  const ux=local[i+3]-local[i],uy=local[i+4]-local[i+1],uz=local[i+5]-local[i+2];
+  const vx=local[i+6]-local[i],vy=local[i+7]-local[i+1],vz=local[i+8]-local[i+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  const length=Math.hypot(nx,ny,nz)||1;
+  normals[i]=normals[i+3]=normals[i+6]=nx/length;
+  normals[i+1]=normals[i+4]=normals[i+7]=ny/length;
+  normals[i+2]=normals[i+5]=normals[i+8]=nz/length;
  }
  mesh.buf=buffer(local);mesh.nbuf=buffer(normals);mesh.len=local.length/3;
  delete mesh.points;delete mesh.bounds;
@@ -189,9 +194,9 @@ for(const c of chunks){
 }
 meshDefinitions.clear();
 const checks=[],legend=document.getElementById('legend');
-for(const status of Object.keys(visible)){const group=chunks.filter(c=>c.status===status),label=document.createElement('label'),check=document.createElement('input'),swatch=document.createElement('span');
-check.type='checkbox';check.checked=true;check.dataset.status=status;checks.push(check);swatch.className='swatch';swatch.style.background=`rgb(${group[0].rgb.map(c=>Math.round(c*255)).join(',')})`;
-label.append(check,swatch,document.createTextNode(`${names[status]||status} (${group.length})`));legend.append(label);check.addEventListener('change',()=>{visible[status]=check.checked;syncTree();schedule();});}
+for(const [status,group] of statusCounts){const label=document.createElement('label'),check=document.createElement('input'),swatch=document.createElement('span');
+check.type='checkbox';check.checked=true;check.dataset.status=status;checks.push(check);swatch.className='swatch';swatch.style.background=`rgb(${group.rgb.map(c=>Math.round(c*255)).join(',')})`;
+label.append(check,swatch,document.createTextNode(`${names[status]||status} (${group.total})`));legend.append(label);check.addEventListener('change',()=>{visible[status]=check.checked;syncTree();schedule();});}
 const identity=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 const alignment=stats.alignment||{},origin=stats.world_origin||[0,0,0];
 const originalInput=document.getElementById('original'),layoutInput=document.getElementById('layout'),sectionAxis=document.getElementById('sectionAxis'),sectionPosition=document.getElementById('sectionPosition');
@@ -206,7 +211,30 @@ updateFrameLabel();
 function placement(c){return originalInput.checked&&c.role==='B'?originalMatrix:identity;}
 function point(c,p){const m=placement(c);return [0,1,2].map(k=>m[k]*p[0]+m[4+k]*p[1]+m[8+k]*p[2]+m[12+k]);}
 let layoutMode='overlay',passRole=null,viewWidth=0,viewHeight=0,clipBounds=[[-1,-1,-1],[1,1,1]];
-function updateClipBounds(){const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];for(const c of chunks)for(let mask=0;mask<8;mask++){const p=point(c,[0,1,2].map(k=>mask&(1<<k)?c.max[k]:c.min[k]));for(let k=0;k<3;k++){low[k]=Math.min(low[k],p[k]);high[k]=Math.max(high[k],p[k]);}}clipBounds=[low,high];}
+function sceneBounds(visibleOnly){
+ const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<chunks.length;i++){
+  const c=chunks[i];
+  if(visibleOnly&&!isVisible(c,i))continue;
+  const m=placement(c);
+  for(let k=0;k<3;k++){
+   let min=c.min[k],max=c.max[k];
+   if(m!==identity){
+    // Each axis is linear. Select the lower and upper corner contributions
+    // directly, including negative coefficients for rotated source frames.
+    min=max=m[12+k];
+    for(let axis=0;axis<3;axis++){
+     const coeff=m[axis*4+k],a=coeff*c.min[axis],b=coeff*c.max[axis];
+     min+=Math.min(a,b);max+=Math.max(a,b);
+    }
+   }
+   low[k]=Math.min(low[k],min);
+   high[k]=Math.max(high[k],max);
+  }
+ }
+ return low[0]===Infinity?null:[low,high];
+}
+function updateClipBounds(){clipBounds=sceneBounds(false);}
 originalInput.onchange=()=>{updateFrameLabel();updateClipBounds();reset();syncTree();};
 layoutInput.onchange=()=>{layoutMode=layoutInput.value;syncTree();schedule();};
 sectionAxis.onchange=()=>schedule();sectionPosition.oninput=()=>{document.getElementById('sectionValue').textContent=sectionPosition.value+'%';schedule();};
@@ -220,26 +248,61 @@ function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r
 function rx(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
 function ry(v){const c=Math.cos(v),s=Math.sin(v);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
-function isVisible(c,i){return (!stats.mass_view || (massInspect===null ? !massExcluded.has(c.part_index) : massInspect.has(c.part_index))) && !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||!['SAME','CHANGED_COMMON'].includes(c.status));}
-function camera(){const w=viewWidth||canvas.clientWidth||innerWidth,h=viewHeight||canvas.clientHeight||innerHeight,dpr=Math.min(devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+function isVisible(c,i){return (!stats.mass_view || (massInspect===null ? !massExcluded.has(c.part_index) : massInspect.has(c.part_index))) && !!visible[c.status] && itemVisible[i] && (!isolation||i===selectedId) && (!passRole||c.role===passRole) && (layoutMode==='split'||originalInput.checked||c.role!=='A'||(c.status!=='SAME'&&c.status!=='CHANGED_COMMON'));}
+function camera(){const w=viewWidth||canvas.clientWidth||innerWidth,h=viewHeight||canvas.clientHeight||innerHeight;
 const aspect=w/h,f=2.1*scale*Math.min(1,aspect),proj=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,-1.002,-1,0,0,-.2002,0]),view=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,panX,panY,-4.7,1]),rotation=mul(rx(pitch),ry(yaw));
 const target=new Float32Array(identity);target[12]=-cameraTarget[0];target[13]=-cameraTarget[1];target[14]=-cameraTarget[2];const fit=new Float32Array(identity);fit[0]=fit[5]=fit[10]=fitScale;gl.uniformMatrix4fv(matLoc,false,mul(proj,mul(view,mul(rotation,mul(fit,target)))));gl.uniformMatrix4fv(rotLoc,false,rotation);return rotation;}
-function draw(c,alpha,rgb,pickMode){gl.uniformMatrix4fv(placementLoc,false,placement(c));gl.uniformMatrix4fv(instanceLoc,false,c.instance);const k=sectionAxis.value,plane=[0,0,0,1];if(k!=='off'){const a=Number(k);plane[a]=1;plane[3]=clipBounds[0][a]+(clipBounds[1][a]-clipBounds[0][a])*Number(sectionPosition.value)/100;}gl.uniform4fv(clipLoc,plane);gl.bindBuffer(gl.ARRAY_BUFFER,c.buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,c.nbuf);gl.enableVertexAttribArray(nloc);gl.vertexAttribPointer(nloc,3,gl.FLOAT,false,0,0);gl.uniform3fv(colLoc,rgb);gl.uniform1f(alphaLoc,alpha);gl.uniform1f(pickModeLoc,pickMode?1:0);gl.drawArrays(gl.TRIANGLES,0,c.len);}
+gl.enableVertexAttribArray(loc);
+gl.enableVertexAttribArray(nloc);
+let boundMesh=null;
+function draw(c,alpha,rgb){
+ gl.uniformMatrix4fv(placementLoc,false,placement(c));
+ gl.uniformMatrix4fv(instanceLoc,false,c.instance);
+ if(c.buf!==boundMesh){
+  gl.bindBuffer(gl.ARRAY_BUFFER,c.buf);
+  gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,c.nbuf);
+  gl.vertexAttribPointer(nloc,3,gl.FLOAT,false,0,0);
+  boundMesh=c.buf;
+ }
+ gl.uniform3fv(colLoc,rgb);
+ gl.uniform1f(alphaLoc,alpha);
+ gl.drawArrays(gl.TRIANGLES,0,c.len);
+}
 function renderPass(picking=false){gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(picking?0:.055,picking?0:.082,picking?0:.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const rotation=camera();
 function color(i){return picking?[((i+1)&255)/255,(((i+1)>>8)&255)/255,(((i+1)>>16)&255)/255]:chunks[i].rgb;}
-const seen=[];for(let i=0;i<chunks.length;i++){const c=chunks[i];if(!isVisible(c,i))continue;seen.push([i,c]);if(c.role!=='A'||oldAlpha>=1){draw(c,1,color(i),picking);}}
-const depth=c=>rotation[2]*c.center[0]+rotation[6]*c.center[1]+rotation[10]*c.center[2];const transparent=seen.filter(([i,c])=>c.role==='A'&&oldAlpha<1).sort((a,b)=>depth(a[1])-depth(b[1]));
+const transparent=[];
+for(let i=0;i<chunks.length;i++){
+ const c=chunks[i];
+ if(!isVisible(c,i))continue;
+ if(c.role==='A' && oldAlpha<1)transparent.push(i);
+ else draw(c,1,color(i));
+}
+const depth=i=>{
+ const p=chunks[i].center;
+ return rotation[2]*p[0]+rotation[6]*p[1]+rotation[10]*p[2];
+};
+transparent.sort((a,b)=>depth(a)-depth(b));
 if(transparent.length){if(!picking){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
 // X-ray changes visual blending only. Keep depth testing for picking so B remains selectable.
-if(xray.checked&&!picking)gl.disable(gl.DEPTH_TEST);for(const [i,c] of transparent)draw(c,picking?1:oldAlpha,color(i),picking);
+if(xray.checked&&!picking)gl.disable(gl.DEPTH_TEST);
+for(const i of transparent)draw(chunks[i],picking?1:oldAlpha,color(i));
 gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);}
 if(!picking && highlightSelected && selectedId>=0 && isVisible(chunks[selectedId],selectedId)){
  // High-contrast selected model, independent of its classification color.
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- draw(chunks[selectedId],.36,[1,.86,.20],false);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);}
+ draw(chunks[selectedId],.36,[1,.86,.20]);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);}
 }
 function render(picking=false){
  const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ const plane=[0,0,0,1];
+ if(sectionAxis.value!=='off'){
+  const axis=Number(sectionAxis.value);
+  plane[axis]=1;
+  plane[3]=clipBounds[0][axis]+(clipBounds[1][axis]-clipBounds[0][axis])*Number(sectionPosition.value)/100;
+ }
+ gl.uniform4fv(clipLoc,plane);
+ gl.uniform1f(pickModeLoc,picking?1:0);
  gl.enable(gl.SCISSOR_TEST);viewHeight=canvas.clientHeight;
  const halves=layoutMode==='split'?[['A',0,Math.floor(w/2)],['B',Math.floor(w/2),w-Math.floor(w/2)]]:[[null,0,w]];
  for(const [role,x,width] of halves){passRole=role;viewWidth=width/dpr;gl.viewport(x,0,width,h);gl.scissor(x,0,width,h);renderPass(picking);}
@@ -390,15 +453,9 @@ function reset(){scale=1;panX=panY=0;cameraTarget=clipBounds[0].map((v,k)=>(v+cl
 // Fit only currently visible, proven material deltas; tiny revisions otherwise
 // disappear when the camera remains fitted to a large assembly.
 function focusVisible(){
- const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];let found=false;
- for(let i=0;i<chunks.length;i++){
-  const c=chunks[i];if(!isVisible(c,i))continue;found=true;
-  for(let mask=0;mask<8;mask++){
-   const p=point(c,[0,1,2].map(k=>(mask&(1<<k))?c.max[k]:c.min[k]));
-   for(let k=0;k<3;k++){low[k]=Math.min(low[k],p[k]);high[k]=Math.max(high[k],p[k]);}
-  }
- }
- if(!found)return;
+ const bounds=sceneBounds(true);
+ if(!bounds)return;
+ const [low,high]=bounds;
  cameraTarget=low.map((v,k)=>(v+high[k])/2);
  fitScale=2.8/Math.max(...high.map((v,k)=>v-low[k]),.001);
  scale=1;panX=panY=0;schedule();
