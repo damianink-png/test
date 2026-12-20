@@ -39,32 +39,6 @@ def extract_verified(base, out):
     return files
 
 
-def prepare_bridge(path):
-    source = path.read_text(encoding='utf8')
-    diagnostic = ' if r.mode=="mass"&&r.files.is_empty()'
-    mass = ' }else if r.mode=="mass"{let list=out.join("inputs.json");'
-    changes = (
-        ('"BOM_A.csv","BOM_B.csv"', '"BOM_A.csv","BOM_B.csv","BOM_A.html","BOM_B.html","_POSTEP_V37.jsonl"'),
-        ('let history=fs::read_to_string(job.folder.join("_POSTEP_V37.jsonl")).unwrap_or_default();\n'
-         ' let values=history.lines().rev().filter_map(|line|serde_json::from_str::<Value>(line).ok()).take(100).collect::<Vec<_>>();',
-         'let values=progress_tail::values(&job.folder.join("_POSTEP_V37.jsonl"),100).unwrap_or_default();'),
-        ('tol>10.', 'tol>1.'),
-        ('(0, 10] mm', '(0, 1] mm'),
-        ('density>1e9', 'density>25000.'),
-        ('1.0..=1000000.0', '1.0..=50000.0'),
-        (diagnostic, ' if r.mode=="diagnostic"&&!r.files.is_empty()&&r.files.len()!=2{return Err("Wybierz dwa pliki STEP".into())}\n' + diagnostic),
-        (mass, ' }else if r.mode=="diagnostic"&&r.files.len()==2{a.extend(["--a".into(),r.files[0].clone(),"--b".into(),r.files[1].clone()]);'
-               ' }else if r.mode=="mass"{if !flag(s,"massPreview",true){a.push("--no-preview".into());}let list=out.join("inputs.json");'),
-        ('if !valid.contains(&name)', '''let mass_preview = name.strip_prefix("MASA_3D_").and_then(|tail| tail.strip_suffix(".html"))
-     .and_then(|index| index.parse::<u16>().ok()).is_some_and(|index| (1..=500).contains(&index));
- if !mass_preview && !valid.contains(&name)'''),
-        ('"RAPORT_TESTOW.html"]', '"RAPORT_TESTOW.html","DIAGNOSTYKA_MODELI.txt","DIAGNOSTYKA_SCIAN.txt"]'),
-    )
-    for old, new in changes:
-        source = replace_once(source, old, new)
-    path.write_text(source + '\npub mod startup;\npub mod reports;\n\npub mod progress_tail;\n', encoding='utf8')
-
-
 def update_icons(package):
     dependencies = package['dependencies']
     if dependencies.pop('lucide-svelte') != '^0.468.0':
@@ -128,7 +102,6 @@ def prepare(base, out):
         else:
             continue
         target.write_bytes(source.read_bytes())
-    prepare_bridge(desktop / 'src-tauri/src/lib.rs')
     configure_desktop(desktop, version)
     (desktop / 'tests/usability.test.ts').write_bytes((HERE / 'tests/model.test.ts').read_bytes())
     tests = desktop / 'src-tauri/tests'
