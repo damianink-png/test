@@ -23,7 +23,7 @@
  let elapsed=$state(0),startedAt=0;
  let massPreview=$state(true),massModels=$state.raw<MassModel[]>([]),massExcluded=$state.raw(new Set<string>());
  let massView=$state(newMassView()), adjustedMass=$state<number|null>(null),baseMaterialName=$state('');
- const autoReviewTokens=new Set<string>();let massResult=$state<ReturnType<typeof massSummary>>(null),massFolder=$state(''),dropRole=$state(''),dismissedJob='',massInputKey='';
+ const autoReviewTokens=new Set<string>();let massResult=$state<ReturnType<typeof massSummary>>(null),massFolder=$state(''),dropRole=$state(''),massInputKey='';
  $effect(()=>{const key=JSON.stringify({files:[...massFiles],density:settings.density});if(massResult&&key!==massInputKey)massResult=null;});
  const running=$derived(job?.running===true);
  const nav=[{id:'compare',label:'Porównanie',icon:GitCompareArrows},{id:'mass',label:'Masa części',icon:Scale}];
@@ -31,32 +31,109 @@
  function focusDialog(node:HTMLElement){const previous=document.activeElement as HTMLElement|null;queueMicrotask(()=>node.querySelector<HTMLButtonElement>('button')?.focus());const onKey=(e:KeyboardEvent)=>{if(e.key==='Tab'){const buttons=Array.from(node.querySelectorAll<HTMLElement>('button,summary,[tabindex]')).filter(x=>!(x as HTMLButtonElement).disabled);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};node.addEventListener('keydown',onKey);return{destroy(){node.removeEventListener('keydown',onKey);previous?.focus()}}}
  function fail(e:unknown){error=String(e);}
  async function choose(role:'a'|'b'|'mass'|'output'){try{const p=await pick(role==='output',role==='mass');if(!p.length)return;if(role==='a')a=p[0];else if(role==='b')b=p[0];else if(role==='mass')massFiles=[...new Set([...massFiles,...p])];else settings.output=p[0];}catch(e){fail(e)}}
- async function run(mode:'compare'|'mass'='compare'){error='';notice='';autoReviewTokens.clear();activeMode=mode;if(mode==='mass'){massResult=null;massModels=[];massExcluded=new Set();massView=newMassView();adjustedMass=null;baseMaterialName=materials.find(m=>m.name===materialName&&m.density===settings.density)?.name||'Gęstość bazowa';massInputKey=JSON.stringify({files:[...massFiles],density:settings.density});}const problem=validate(settings);if(problem){error=problem;return;}busy=true;try{job=await start(mode,mode==='mass'?massFiles:[a,b],{...structuredClone($state.snapshot(settings)),massPreview});startedAt=Date.now();elapsed=0;}catch(e){fail(e)}finally{busy=false}}
- async function poll(){if(polling||!native||(job&&!job.running))return;polling=true;try{const next=await call<Job|null>('poll_job');if(next&&next.id!==dismissedJob){
-    if(next.running&&next.question?.material_unverified){
-      const token=next.question.token;
-      if(!autoReviewTokens.has(token)){
-        autoReviewTokens.add(token);
-        try{
-          await call('answer_question',{token,decision:'review'});
-          notice='Raport częściowy jest tworzony automatycznie. Niepotwierdzone części pozostają oznaczone jako „Do sprawdzenia”.';
-        }catch(e){autoReviewTokens.delete(token);fail(e)}
-      }
-      // Never display the partial-report confirmation dialog.
-      next.question=null;
-    }
-    const finished=job?.running&&!next.running;job=next;if(next.running&&startedAt)elapsed=Math.floor((Date.now()-startedAt)/1000);if(finished){if(next.error)error=next.error;else if(next.cancelled)notice='Analiza anulowana. Poprzednie wyniki pozostają dostępne.';else if(next.summary){summary=next.summary;resultFolder=next.folder;tab='compare';void revealResults();}else{notice='Operacja zakończona.';if(next.result?.podsumowanie){massResult=massSummary(next.result.podsumowanie);massFolder=next.folder;const models=(next.result.podsumowanie as {selection_models?:MassModel[]}).selection_models;massModels=Array.isArray(models)?models:[];notice=massResult?'':'Zestawienie mas jest gotowe.';}}}}}catch(e){fail(e)}finally{polling=false}}
+ // A single startup query can reattach to an active worker after a reload.
+ // Replies from an earlier request cannot replace a newly started analysis.
+ let generation=0;
+ $effect(()=>{
+   if(!native || !running)return;
+   const timer=setInterval(()=>void poll(),750);
+   return ()=>clearInterval(timer);
+ });
+
+ async function run(mode:'compare'|'mass'='compare'){
+   if(busy || running)return;
+   const problem=validate(settings);
+   if(problem){error=problem;return;}
+   const epoch=++generation;
+   error='';notice='';autoReviewTokens.clear();activeMode=mode;
+   if(mode==='mass'){
+     massResult=null;massModels=[];massExcluded=new Set();massView=newMassView();adjustedMass=null;
+     baseMaterialName=materials.find(m=>m.name===materialName&&m.density===settings.density)?.name||'Gęstość bazowa';
+     massInputKey=JSON.stringify({files:[...massFiles],density:settings.density});
+   }
+   busy=true;
+   try{
+     const next=await start(mode,mode==='mass'?massFiles:[a,b],{...$state.snapshot(settings),massPreview});
+     startedAt=Date.now();elapsed=0;
+     if(epoch===generation)await applySnapshot(next,epoch);
+   }catch(e){if(epoch===generation)fail(e);}
+   finally{busy=false;}
+ }
+
+ async function applySnapshot(next:Job,epoch:number){
+   if(next.running&&next.question?.material_unverified){
+     const token=next.question.token;
+     if(!autoReviewTokens.has(token)){
+       autoReviewTokens.add(token);
+       try{
+         await call('answer_question',{token,decision:'review'});
+         if(epoch!==generation)return;
+         notice='Raport częściowy jest tworzony automatycznie. Niepotwierdzone części pozostają oznaczone jako „Do sprawdzenia”.';
+       }catch(e){
+         if(epoch!==generation)return;
+         autoReviewTokens.delete(token);
+         fail(e);
+       }
+     }
+     next.question=null;
+   }
+   job=next;
+   if(next.running){
+     if(startedAt)elapsed=Math.floor((Date.now()-startedAt)/1000);
+     return;
+   }
+   if(next.error){error=next.error;return;}
+   if(next.cancelled){notice='Analiza anulowana. Poprzednie wyniki pozostają dostępne.';return;}
+   if(next.summary){
+     summary=next.summary;resultFolder=next.folder;tab='compare';
+     void revealResults();
+     return;
+   }
+   const result=next.result?.podsumowanie;
+   if(!result){notice='Operacja zakończona.';return;}
+   massResult=massSummary(result);
+   massFolder=next.folder;
+   const models=(result as {selection_models?:MassModel[]}).selection_models;
+   massModels=Array.isArray(models)?models:[];
+   notice=massResult?'':'Zestawienie mas jest gotowe.';
+ }
+
+ async function poll(reattach=false){
+   if(polling||!native||busy||(!reattach&&!running))return;
+   const epoch=generation;
+   polling=true;
+   try{
+     const next=await call<Job|null>('poll_job');
+     if(!next||epoch!==generation||busy)return;
+     if(reattach){
+       if(!next.running)return;
+       activeMode='compare';startedAt=Date.now();
+     }else if(next.id!==job?.id)return;
+     await applySnapshot(next,epoch);
+   }catch(e){if(epoch===generation)fail(e);}
+   finally{polling=false;}
+ }
+
  async function cancel(){try{await call('cancel_job');await poll();}catch(e){fail(e)}}
- async function answer(decision:string){if(!job?.question)return;busy=true;try{await call('answer_question',{token:job.question.token,decision});job={...job,question:null};}catch(e){fail(e)}finally{busy=false}}
+ async function answer(decision:string){
+   if(!job?.question||busy)return;
+   busy=true;
+   generation++;
+   try{
+     await call('answer_question',{token:job.question.token,decision});
+     job={...job,question:null};
+   }catch(e){fail(e);}
+   finally{busy=false;}
+ }
  async function save(){const problem=validate(settings);if(problem){error=problem;return;}try{await call('save_settings',{settings:structuredClone($state.snapshot(settings))});saved=structuredClone($state.snapshot(settings));notice='Ustawienia zapisane.';}catch(e){fail(e)}}
  async function openResult(){notice='';try{const p=await pick(true);if(!p.length)return;const s=await call<Summary>('load_result',{folder:p[0]});summary=s;resultFolder=p[0];tab='compare';void revealResults();}catch(e){fail(e)}}
  async function revealResults(){await tick();document.getElementById('compare-results')?.scrollIntoView({block:'start',behavior:'smooth'});}
  async function output(name:string){try{await call('open_artifact',{folder:name==='RAPORT_MASY.html'?massFolder:resultFolder||job?.folder,name});}catch(e){fail(e)}}
  function theme(){settings.theme=settings.theme==='dark'?'light':'dark';}
- function newComparison(){if(running||busy)return;autoReviewTokens.clear();dismissedJob=job?.id||dismissedJob;job=null;a='';b='';summary=null;resultFolder='';error='';notice='';elapsed=0;tab='compare';}
+ function newComparison(){if(running||busy)return;autoReviewTokens.clear();generation++;job=null;a='';b='';summary=null;resultFolder='';error='';notice='';elapsed=0;tab='compare';}
  function dropTarget(position?:{x:number;y:number}){if(!position)return '';return document.elementFromPoint(position.x/window.devicePixelRatio,position.y/window.devicePixelRatio)?.closest<HTMLElement>('[data-drop-role]')?.dataset.dropRole||'';}
  function dropped(paths:string[],role:string){if(running||busy)return;try{const valid=stepPaths(paths);if(role==='mass'||tab==='mass'){massFiles=[...new Set([...massFiles,...valid])];return;}if(tab!=='compare')return;if(valid.length>2)throw Error('Do porównania wybierz jeden lub dwa pliki STEP.');if(valid.length===2){[a,b]=valid;}else if(role==='b'||(!role&&a)){b=valid[0];}else a=valid[0];error='';}catch(e){fail(e)}}
- onMount(()=>{let alive=true;let unlisten:(()=>void)|undefined;(async()=>{if(!native)return;try{const [s,env]=await Promise.all([call<Settings|null>('load_settings'),call<{engine_ready:boolean}>('environment')]);if(alive){if(s){settings={...structuredClone(defaults),...s,paletteVersion:defaults.paletteVersion,palette:restorePalette(s.palette,s.paletteVersion)};saved=structuredClone($state.snapshot(settings));}engineReady=env.engine_ready;}}catch(e){fail(e)}let dragReady=false;try{const stop=await watchDrops(e=>{if(!alive)return;if(e.type==='leave'){dropRole='';return;}const target=dropTarget(e.position);if(e.type==='drop'){dropped(e.paths||[],target);dropRole='';}else dropRole=target;});dragReady=true;if(alive)unlisten=stop;else stop();}catch(e){fail(e)}try{await call('startup_ready',{dragDropReady:dragReady})}catch(e){fail(e)}})();const timer=setInterval(poll,750);return()=>{alive=false;clearInterval(timer);unlisten?.()}});
+ onMount(()=>{let alive=true;let unlisten:(()=>void)|undefined;(async()=>{if(!native)return;try{const [s,env]=await Promise.all([call<Settings|null>('load_settings'),call<{engine_ready:boolean}>('environment')]);if(alive){if(s){settings={...structuredClone(defaults),...s,paletteVersion:defaults.paletteVersion,palette:restorePalette(s.palette,s.paletteVersion)};saved=structuredClone($state.snapshot(settings));}engineReady=env.engine_ready;}}catch(e){fail(e)}let dragReady=false;try{const stop=await watchDrops(e=>{if(!alive)return;if(e.type==='leave'){dropRole='';return;}const target=dropTarget(e.position);if(e.type==='drop'){dropped(e.paths||[],target);dropRole='';}else dropRole=target;});dragReady=true;if(alive)unlisten=stop;else stop();}catch(e){fail(e)}try{await call('startup_ready',{dragDropReady:dragReady})}catch(e){fail(e)}})();void poll(true);return()=>{alive=false;generation++;unlisten?.()}});
 </script>
 <svelte:head><title>DS Compare · Porównanie rewizji CAD</title></svelte:head>
 <div class="app" data-theme={settings.theme}>
