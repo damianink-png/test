@@ -63,6 +63,7 @@ MODULES = [
     'step_io.py',
     'step_structure.py',
     'surface_registration.py',
+    'trace_r22.py',
     'translation_refinement.py',
     'unique_anchors.py',
     'worker_v37.py',
