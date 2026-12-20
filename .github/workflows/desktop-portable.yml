@@ -18,13 +18,13 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: dtolnay/rust-toolchain@stable
       - name: Prepare UI around exact Windows-tested CAD source
         id: portable_source
@@ -34,8 +34,7 @@ jobs:
           $version=(Get-Content portable/VERSION -Raw).Trim()
           if($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$'){throw 'Invalid portable version'}
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          Invoke-WebRequest 'https://raw.githubusercontent.com/damianink-png/test/22b9e73746e8721e146b10d3e3656df67e77956c/DSCompare_RC9_KOMPLET_ZRODLA.zip' -OutFile baseline.zip
-          python portable/prepare_source.py baseline.zip portable-src
+          python portable/prepare_source.py DSCompare_RC9_KOMPLET_ZRODLA.zip portable-src
           if($LASTEXITCODE -ne 0){throw 'Source baseline failed'}
       - name: Overlay current CAD fixes and build the engine shipped with this UI
         shell: pwsh
@@ -50,13 +49,12 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Startup artwork browser dependency failed'}
           python -m playwright install chromium
           if($LASTEXITCODE -ne 0){throw 'Startup browser unavailable'}
-          if($LASTEXITCODE -ne 0){throw 'Startup artwork image dependency failed'}
           python portable/launcher/render_splash.py portable/launcher/assets/DSCompare_Splash_Prototyp.html portable/launcher/assets/splash-frame.bmp
           if($LASTEXITCODE -ne 0){throw 'Approved startup artwork rendering failed'}
           if(!(Test-Path portable/launcher/assets/splash-frame.bmp)){throw 'Native startup artwork missing'}
           python -c "from PIL import Image; im=Image.open('portable/launcher/assets/splash-frame.bmp'); assert im.size == (3360,1860) and im.mode == 'RGB', ('HiDPI splash resolution regression', im.size, im.mode)"
           if($LASTEXITCODE -ne 0){throw 'HiDPI startup artwork validation failed'}
-      - name: Run geometry regression tests and compile the exact shipped CAD engine
+      - name: Install CAD and test dependencies
         shell: pwsh
         working-directory: portable-src
         run: |
@@ -65,8 +63,28 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'CAD dependencies failed'}
           python -m pip install pytest
           if($LASTEXITCODE -ne 0){throw 'pytest install failed'}
-          python -X faulthandler -m pytest -vv -x -o faulthandler_timeout=120 tests/test_repeated_world_recovery.py tests/test_boundary_work.py tests/test_rigid_timeout_partial.py tests/test_mixed_export_dispatch.py tests/test_closed_shell_import.py tests/test_bernstein_partition.py tests/test_bernstein_degree.py tests/test_original_boundary.py tests/test_in_memory_pipeline.py tests/test_boundary_descriptor.py tests/test_nurbs_orientation.py tests/test_nurbs_boundary.py tests/test_model_diagnostic.py tests/test_same_domain.py tests/test_audit_pipeline.py tests/test_r118_parallel_import.py tests/test_r1114_persistent_import.py tests/test_20261109_volume_alignment.py tests/test_20261109_21of24.py tests/test_world_stage_379.py tests/test_zw3d_ap203_shift_efficiency.py tests/test_no_duplicate_pose_proofs.py tests/test_occurrence_placement_zw3d.py tests/test_occurrence_identity.py tests/test_occurrence_bucket_neighbourhood.py tests/test_dynamic_rigid_budget.py tests/test_repeated_material_exception.py tests/test_repeated_revision_policy.py tests/test_material_worker_failclosed.py tests/test_material_timeout_policy.py tests/test_stale_failed_pair_guard.py tests/test_audit_legacy_guards.py tests/test_v43_assignment.py tests/test_r223_rc2.py::test_current_registration_delegates_to_only_one_verified_engine tests/test_overlap_evidence.py tests/test_candidate_policy.py tests/test_fingerprint_priority.py tests/test_revision_overlap_policy.py tests/test_gui_minimal.py tests/test_partial_material_continue.py tests/test_progress_durable_phases.py tests/test_streamed_preview.py tests/test_translated_proof_index.py tests/test_semantic_palette_export.py tests/test_spatial_index_oracle.py tests/test_spatial_index_2500.py tests/test_spatial_index_dense.py tests/test_20261104_audit_fixes.py tests/test_alignment_stage2_guard.py tests/test_mass_html_materials.py tests/test_large_frame_sampling.py tests/test_native_completion_read.py tests/test_rigid_registration.py tests/test_shift_proof_candidates.py tests/test_registration_continuation.py tests/test_translation_refinement.py tests/test_frame_proof_cache.py tests/test_cad_pose_search.py tests/test_surface_registration.py tests/test_unique_anchors.py tests/test_population_preparation.py tests/test_frame_with_local_moves.py tests/test_incomplete_registration_retry.py tests/test_operation_reuse.py tests/test_registration_placement.py tests/test_registered_solid_sets.py tests/test_r13_deferred_alignment.py tests/test_r14_sparse_shift.py tests/test_r14_stage1_shift.py
+      - name: Verify the source archive, native package and additional integration contracts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pytest -q portable/tests/test_packaging.py portable/tests/test_source_assembly.py
+          if($LASTEXITCODE -ne 0){throw 'Source assembly or packaging regression'}
+          $env:PYTHONPATH=(Resolve-Path portable-src).Path + ';' + (Resolve-Path portable-src/tests).Path
+          python -m pytest -q review/fix06/tests/test_ci_source_download.py review/fix06/tests/test_material_deterministic_retry_guard.py review/fix06/tests/test_rc9_retry_after_assembly_failure.py review/fix06/tests/test_step_compact.py
+          if($LASTEXITCODE -ne 0){throw 'Additional CAD integration tests failed'}
+      - name: Run the entire assembled CAD and desktop compatibility suite
+        shell: pwsh
+        working-directory: portable-src
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -X faulthandler -m pytest -v --tb=short -r fEs --durations=20 tests
           if($LASTEXITCODE -ne 0){throw 'CAD regression tests failed'}
+      - name: Compile the tested engine included in both launchers
+        shell: pwsh
+        working-directory: portable-src
+        run: |
+          $ErrorActionPreference='Stop'
           ./BUDUJ_WINDOWS.ps1 -NoInstall
           if($LASTEXITCODE -ne 0){throw 'CAD build failed'}
           $source='dist/DSCompare'
@@ -77,7 +95,7 @@ jobs:
           $hash=(Get-FileHash (Join-Path $target 'DSCompare.exe') -Algorithm SHA256).Hash.ToLower()
           "DSCOMPARE_ENGINE_SHA=$hash" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "CURRENT_CAD_ENGINE_COMPILED_AND_TESTED sha256=$hash"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: portable-src/desktop/src-tauri/target
           key: portable-ui-${{ runner.os }}-${{ hashFiles('portable/frontend/**', 'portable/prepare_source.py', 'portable/VERSION') }}
@@ -105,10 +123,6 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           New-Item evidence -ItemType Directory -Force | Out-Null
-          python -m pip install playwright==1.64.1
-          if($LASTEXITCODE -ne 0){throw 'Browser test dependency failed'}
-          python -m playwright install chromium
-          if($LASTEXITCODE -ne 0){throw 'Browser installation failed'}
           $vite=(Resolve-Path portable-src/desktop/node_modules/vite/bin/vite.js).Path
           $server=Start-Process node.exe -ArgumentList @($vite,'--host','127.0.0.1','--port','8768') -WorkingDirectory portable-src/desktop -PassThru -RedirectStandardOutput evidence/vite.log -RedirectStandardError evidence/vite-error.log
           try {
@@ -120,7 +134,7 @@ jobs:
             python portable/tests/test_mass_report_browser.py
             if($LASTEXITCODE -ne 0){throw 'Offline mass HTML per-part materials and UTF-8 browser regression failed'}
           } finally {Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: DSCompare-Portable-native-UI-binary
           path: portable-src/desktop/src-tauri/target/release/DSCompareDesktop.exe
@@ -161,8 +175,8 @@ jobs:
           if($result.total -ne 12){throw 'Packaged CAD is missing the current alignment diagnostic tests'}
           $build=Get-Content (Join-Path $diagnostic 'ENGINE_BUILD.json') -Raw | ConvertFrom-Json
           if(-not $build.frozen -or $build.build.source_commit -ne $env:GITHUB_SHA){throw 'Packaged engine provenance differs from the tested commit'}
-          if($build.build.portable_version -cne $env:DSCOMPARE_PORTABLE_VERSION){
-            throw "Packaged engine version mismatch: expected $env:DSCOMPARE_PORTABLE_VERSION, got $($build.build.portable_version)"
+          if($build.build.portable_version -cne $env:DSCOMPARE_PORTABLE_VERSION -or $build.build.version -cne $env:DSCOMPARE_PORTABLE_VERSION){
+            throw "Packaged engine version mismatch: expected $env:DSCOMPARE_PORTABLE_VERSION, got $($build.build.portable_version) and $($build.build.version)"
           }
           Write-Host "PACKAGED_CAD_PASS $($result.passed)/$($result.total)"
           $env:PYTHONPATH=(Resolve-Path portable-src).Path
@@ -196,13 +210,13 @@ jobs:
           ./portable/tests/verify_delivery.ps1 -Launcher (Resolve-Path delivery/onefile/DSCompare.exe).Path -Output evidence/onefile
           ./portable/tests/capture_splash.ps1 -Launcher (Resolve-Path delivery/portable/DSCompare.exe).Path -Output evidence/splash
           Get-FileHash delivery/portable/DSCompare.exe,delivery/onefile/DSCompare.exe | Format-List | Out-File evidence/launcher-hashes.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: DSCompare-${{ steps.portable_source.outputs.version }}-Portable-ZIP
           path: delivery/portable/
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: DSCompare-${{ steps.portable_source.outputs.version }}-Portable-OneEXE
           path: delivery/onefile/DSCompare.exe
@@ -215,7 +229,7 @@ jobs:
         run: |
           New-Item evidence/startup-logs -ItemType Directory -Force | Out-Null
           Get-ChildItem "$env:LOCALAPPDATA/DSCompare/portable-webview" -Recurse -Filter startup.log -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path evidence/startup-logs ($_.Directory.Name+'.log')) }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: DSCompare-Portable-validation
