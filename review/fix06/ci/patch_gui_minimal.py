@@ -68,6 +68,28 @@ change("gui46.py",
        "  win=self.parent().window();palette=PALETTES.get(win.theme.currentText(),PALETTES['Jasny'])",
        "  win=self.parent().window();theme=win.theme.currentText() if hasattr(win,'theme') else 'Jasny';palette=PALETTES.get(theme,PALETTES['Jasny'])")
 
+# Resolve the production window lazily. gui_modern can then import its
+# superclass without attempting to import itself halfway through loading.
+change("gui_modern.py", "from .gui46 import Window as PreviousWindow",
+       "from .gui46 import LegacyWindow as PreviousWindow")
+change("gui46.py", "class Window(BaseWindow):", "class LegacyWindow(BaseWindow):")
+change("gui46.py",
+       """LegacyWindow = Window
+from .gui_modern import ModernWindow as Window
+
+def main(a='',b=''):""",
+       """def __getattr__(name):
+    if name == 'Window':
+        from .gui_modern import ModernWindow
+        globals()['Window'] = ModernWindow
+        return ModernWindow
+    raise AttributeError(name)
+
+__all__ = [name for name in globals() if not name.startswith('_')] + ['Window', 'main']
+
+def main(a='',b=''):
+ from .gui_modern import ModernWindow as Window""")
+
 # An older GUI must never block analysis on the partial-report modal.
 # The worker already auto-approves safe partial reports, but this also
 # protects the GUI if it encounters a legacy material_unverified request.
