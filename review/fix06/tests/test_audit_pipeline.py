@@ -24,6 +24,58 @@ def copies(count=12):
     return rows
 
 
+@pytest.mark.parametrize("outcome", ["interrupt", "positive", "negative", "error"])
+def test_slow_bom_proof_preserves_result_errors_and_interrupts(monkeypatch, outcome):
+    from dsac29 import report
+    parts = copies(3)
+    ctx = GeometryRegistry()
+    now, checks = [0.0], []
+    monkeypatch.setattr(report, "perf_counter", lambda: now[0])
+    monkeypatch.setattr(ctx, "definition", lambda part: part.path)
+    monkeypatch.setattr(ctx, "exact_digest", lambda part: None)
+
+    def check(left, right, tolerance):
+        checks.append((left.path, right.path))
+        now[0] += 6.0
+        if outcome == "interrupt":
+            raise KeyboardInterrupt("cancelled")
+        if outcome == "error":
+            raise RuntimeError("native error")
+        return outcome == "positive"
+
+    monkeypatch.setattr(ctx, "rigid_equivalent", check)
+    if outcome == "interrupt":
+        with pytest.raises(KeyboardInterrupt, match="cancelled"):
+            report.geometry_groups(parts, context=ctx, time_budget_s=5)
+        return
+    groups = report.geometry_groups(parts, context=ctx, time_budget_s=5)
+    assert groups == ([[0, 1], [2]] if outcome == "positive" else [[0], [1], [2]])
+    assert len(checks) == 1
+    assert ctx.stats["bom_budget_exhausted"] == 1
+    assert len(ctx.bom_errors) == int(outcome == "error")
+
+
+@pytest.mark.parametrize('bad_groups', [[[0], [2]], [[-1, 0, 1]], [[0, 2, 3]], [[0, 0, 2]]])
+def test_malformed_source_bom_never_seeds_partial_or_complete_transfer(bad_groups):
+    from dsac29.compare import Record
+    from dsac29.report import reuse_verified_bom_groups, partial_verified_bom_groups
+    records = [Record(i, 2-i, 'SAME', '') for i in range(3)]
+    assert reuse_verified_bom_groups(bad_groups, records, 3, 3) is None
+    assert partial_verified_bom_groups(bad_groups, records, 3, 3) == []
+
+
+def test_only_verified_pairs_seed_partial_bom_preserving_occurrence_order():
+    from dsac29.compare import Record
+    from dsac29.report import reuse_verified_bom_groups, partial_verified_bom_groups
+    groups = [[5, 2, 1], [4, 3], [0]]
+    records = [Record(i, 5-i, status, '') for i, status in enumerate(
+        ('UNCERTAIN', 'RENAMED', 'MOVED', 'CHANGED', 'SAME', 'SAME'))]
+    assert reuse_verified_bom_groups(groups, records, 6, 6) is None
+    assert partial_verified_bom_groups(groups, records, 6, 6) == [[0, 3, 4], [1]]
+    for bad in (Record(0, 1, 'MOVED', ''), Record(2, 5, 'SAME', ''), Record(0, 6, 'SAME', '')):
+        assert partial_verified_bom_groups(groups, [*records, bad], 6, 6) == []
+
+
 def test_import_transport_preserves_definitions_and_distinct_placements(tmp_path, monkeypatch):
     original = copies()
     write_cache(tmp_path, original, {'solids': len(original)})
