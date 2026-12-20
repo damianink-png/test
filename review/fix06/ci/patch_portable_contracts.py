@@ -142,3 +142,88 @@ update('r15_material_renamed', (
     rec,regions,stats=merge_material_revisions(a,b,rec)
     assert len(regions)==stats['accepted']==2
     assert sorted(r.status for r in rec)==['CHANGED','CHANGED','SAME'],rec"""))
+
+# Exercise both the default assembly and the explicit flat ZW3D fallback.
+update('r1112_worker_safe_default',
+    ("""def test_worker_export_is_flat_without_explicit_safe_flag(tmp_path,monkeypatch):
+    monkeypatch.setenv('DSCOMPARE_SAFE_EXPORT','0')  # worker overrides this only during its isolated process""",
+    """import pytest
+
+@pytest.mark.parametrize('flat',[False,True])
+def test_worker_export_preserves_single_solid(tmp_path,monkeypatch,flat):
+    monkeypatch.setenv('DSCOMPARE_FLAT_FALLBACK','0')"""),
+    ("'--no-bom'])", "'--no-bom']+(['--flat-zw3d'] if flat else []))"),
+    ("""    assert b'NEXT_ASSEMBLY_USAGE_OCCURRENCE' not in raw
+    assert 'plaski STEP' in (out/'RAPORT.html').read_text(encoding='utf8')""",
+    """    assert (b'NEXT_ASSEMBLY_USAGE_OCCURRENCE' in raw) is (not flat)
+    groups=json.loads((out/'GRUPY_ZW3D.json').read_text(encoding='utf8'))
+    assert groups['status']==('plaskie_warstwy_step' if flat else 'natywne_podzlozenia_step')
+    assert groups['liczba_bryl']==1
+    assert ('plaski STEP' if flat else 'STEP ze struktura podzlozen') in (out/'RAPORT.html').read_text(encoding='utf8')"""))
+update('r1116_safe_groups_and_about',
+    ("'DSCOMPARE_SAFE_EXPORT','1'", "'DSCOMPARE_FLAT_FALLBACK','1'"),
+    ('wymaga_zweryfikowanego_grupowania_przez_api_zw3d','plaskie_warstwy_step'))
+update('r119_safe_step_bom_z3',
+    ("'DSCOMPARE_SAFE_EXPORT','1'", "'DSCOMPARE_FLAT_FALLBACK','1'"),
+    ('plaski_bez_pustych_absr','plaski_awaryjny'))
+
+# STEP readback returns four-decimal RGB values. Only roles actually exported
+# should occur (the palette also defines independent Common/Cut colours).
+update('v45_revision_export',
+    (" assert set(map(tuple,diag['kolory_wczytane_rgb']))==set(REVISION_COLORS.values())",
+    """ roles=('SAME','RENAMED','ADDED','REMOVED','MOVED','MOVED_OLD','CHANGED_NEW','CHANGED_OLD','UNCERTAIN_OLD','UNCERTAIN_NEW')
+ expected={tuple(round(c,4) for c in REVISION_COLORS[k]) for k in roles}
+ assert set(map(tuple,diag['kolory_wczytane_rgb']))==expected"""),
+    (" assert 'Stara wersja A' in (folder/'RAPORT.html').read_text()",
+    """ report=(folder/'RAPORT.html').read_text(encoding='utf-8')
+ assert 'A — stara rewizja:' in report and 'B — nowa rewizja:' in report"""))
+update('output_palette', (
+    """    assert COLORS['SAME']==REVISION_COLORS['SAME']==MATERIAL_COLORS['CHANGED_COMMON']
+    assert COLORS['ADDED']==MATERIAL_COLORS['CHANGED_ADDED']
+    assert COLORS['REMOVED']==MATERIAL_COLORS['CHANGED_REMOVED']""",
+    """    for body,region in [('SAME','CHANGED_COMMON'),('ADDED','CHANGED_ADDED'),('REMOVED','CHANGED_REMOVED')]:
+        assert COLORS[body]==REVISION_COLORS[body]
+        assert MATERIAL_COLORS[region]==REVISION_COLORS[region]
+        assert COLORS[body]!=MATERIAL_COLORS[region]"""))
+update('v36_ui_and_preview', ("'#9199A6'", "'#249B60'"))
+update('v46_ui_speed', ("assert cache.hits==(7 if rotation==0 else 0)", "assert cache.hits==7"))
+
+# The deferred alignment proposal and extended search replaced align_assembly.
+update('v41_regression',
+    ("""    from dsac29.alignment import AlignmentUnavailable
+    import dsac29.alignment as alignment
+    def unavailable(*a,**kw):raise AlignmentUnavailable('Test niejednoznaczności')
+    monkeypatch.setattr(alignment,'align_assembly',unavailable)""",
+    """    from dsac29 import deferred_alignment,registration_search
+    attempts=[]
+    def unavailable(*a,**kw):
+        attempts.append(1)
+        return dict(status='unresolved',reason='Test niejednoznaczności')
+    monkeypatch.setattr(deferred_alignment,'propose_from_stage1',unavailable)
+    monkeypatch.setattr(registration_search,'continue_registration',unavailable)"""),
+    ("tmp_path,step=False,diff_step=False,align=True,progress=None)",
+     "tmp_path,step=False,diff_step=False,align=True,automatic_alignment=True,progress=None)"),
+    ("""    assert 'Porównano oryginalne' in (folder/'RAPORT.html').read_text()
+    assert (folder/'OSTRZEZENIA.txt').is_file()""",
+    """    assert len(attempts)==2
+    for name in ('RAPORT.html','OSTRZEZENIA.txt'):
+        message=(folder/name).read_text(encoding='utf-8')
+        assert 'Porównano modele w oryginalnych współrzędnych.' in message
+        assert 'Test niejednoznaczności' in message"""))
+
+# Keep the C++ DLL API checks. The old v46 workflow was never shipped in
+# the pinned archive. Check the actual Windows build chain for this release.
+update('v30_contract', (
+    """def test_workflow_builds_exe_and_dll():
+    wf = (ROOT / '.github' / 'workflows' / 'build-dscompare-v46-r113.yml').read_text(encoding='utf-8')
+    assert '--collect-all OCP' in wf
+    assert 'DSAssemblyCompare2019.dll' in wf
+    assert 'DSCompareV3.exe' in wf""",
+    """def test_workflow_builds_cad_desktop_and_both_launchers():
+    wf = (ROOT / '.github' / 'workflows' / 'desktop-portable.yml').read_text(encoding='utf-8')
+    assert './BUDUJ_WINDOWS.ps1 -NoInstall' in wf
+    assert 'src-tauri/engine/DSCompare/DSCompare.exe' in wf
+    assert 'npm run tauri -- build --no-bundle' in wf
+    assert '--features onefile --locked' in wf
+    for kind in ('portable','onefile'):
+        assert f'verify_delivery.ps1 -Launcher (Resolve-Path delivery/{kind}/DSCompare.exe)' in wf"""))

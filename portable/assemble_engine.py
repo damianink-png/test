@@ -17,6 +17,9 @@ def assemble(target):
     repo=Path(__file__).resolve().parent.parent
     version=(repo/'portable/VERSION').read_text(encoding='utf8').strip()
     overlays=repo/'review/fix06'
+    workflow=Path('.github/workflows/desktop-portable.yml')
+    (target/workflow).parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(repo/workflow,target/workflow)
     for directory,names in [('dsac29',MODULES),('tests',TESTS)]:
         for name in names:
             shutil.copyfile(overlays/directory/name,target/directory/name)
