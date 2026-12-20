@@ -923,3 +923,36 @@ def test_common_history_batches_verified_rows_in_bounded_transactions(tmp_path, 
         assert statements.count('SELECT') == 3
         assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (35,)
         assert history.load(left, right, .0035).common_mm3 == pytest.approx(900.)
+
+
+def test_common_preparation_scans_each_unchanged_operand_set_once(monkeypatch):
+    from dsac29.repeated_geometry import RepeatedMaterialPolicy
+    seen=[]
+    original=RepeatedMaterialPolicy.eligible
+    def track(self,old,new):
+        seen.append((frozenset(old),frozenset(new)))
+        return original(self,old,new)
+    monkeypatch.setattr(RepeatedMaterialPolicy,'eligible',track)
+    a=[_distinct_occurrence(10,x,"czesc1_afm0") for x in (0,40,80,120)]
+    b=[_distinct_occurrence(11,x,"czesc1_afm2") for x in (0,40,80,120)]
+    out,regions,stats=revision_overlap.merge_material_revisions(a,b,records(a,b))
+    assert [(r.a_index,r.b_index,r.status) for r in out]==[(i,i,'CHANGED') for i in range(4)]
+    assert stats['accepted']==len(regions)==4
+    assert seen==[(frozenset(range(4)),frozenset(range(4)))]
+
+
+def test_common_preparation_rechecks_after_real_exclusions(monkeypatch):
+    from dsac29.geometry_registry import GeometryRegistry
+    from dsac29.repeated_geometry import RepeatedMaterialPolicy
+    seen=[]
+    original=RepeatedMaterialPolicy.eligible
+    def track(self,old,new):
+        seen.append((frozenset(old),frozenset(new)))
+        return original(self,old,new)
+    monkeypatch.setattr(RepeatedMaterialPolicy,'eligible',track)
+    a=[_distinct_occurrence(10,x,'inserts') for x in (0,40)]
+    b=[_distinct_occurrence(10,40,'inserts'),_distinct_occurrence(11,0,'different')]
+    previous=[Record(0,None,'REMOVED',''),Record(1,0,'SAME',''),Record(None,1,'ADDED','')]
+    out,regions,stats=revision_overlap.merge_material_revisions(a,b,previous,geometry_context=GeometryRegistry())
+    assert out==previous and not regions and stats['boolean_checks']==0
+    assert seen==[({0},{1}),(set(),{1})]
