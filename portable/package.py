@@ -1,32 +1,98 @@
-"""Create the exact app manifest/payload and append it to the native PE stub."""
-import argparse,hashlib,json,shutil,struct,zipfile
+"""Create the portable manifest, ZIP payload and native single-file launcher."""
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
 from pathlib import Path
-p=argparse.ArgumentParser();sub=p.add_subparsers(dest='command',required=True)
-a=sub.add_parser('payload');a.add_argument('app',type=Path);a.add_argument('output',type=Path)
-a=sub.add_parser('onefile');a.add_argument('stub',type=Path);a.add_argument('payload',type=Path);a.add_argument('output',type=Path)
-args=p.parse_args()
-def sha(path):
- h=hashlib.sha256()
- with path.open('rb') as f:
-  for block in iter(lambda:f.read(4*1024*1024),b''):h.update(block)
- return h.hexdigest()
-if args.command=='payload':
- args.output.mkdir(parents=True,exist_ok=True);files=[]
- for path in sorted(args.app.rglob('*')):
-  if path.is_file():files.append({'path':path.relative_to(args.app).as_posix(),'size':path.stat().st_size,'sha256':sha(path)})
- assert any(f['path']=='DSCompareDesktop.exe' for f in files)
- assert any(f['path']=='WebView2/msedgewebview2.exe' for f in files)
- assert any(f['path']=='engine/DSCompare/DSCompare.exe' for f in files)
- version=Path(__file__).with_name('VERSION').read_text(encoding='utf8').strip()
- (args.output/'manifest.json').write_text(json.dumps({'version':version,'files':files},ensure_ascii=False,separators=(',',':')),encoding='utf8')
- with zipfile.ZipFile(args.output/'payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-  for entry in files:z.write(args.app/entry['path'],entry['path'])
- print('PORTABLE_PAYLOAD_PASS',len(files),'files',sum(f['size'] for f in files),'uncompressed bytes',flush=True)
-else:
- args.output.parent.mkdir(parents=True,exist_ok=True)
- with args.output.open('wb') as out,args.stub.open('rb') as stub,args.payload.open('rb') as payload:
-  shutil.copyfileobj(stub,out,4*1024*1024);offset=out.tell();shutil.copyfileobj(payload,out,4*1024*1024);length=out.tell()-offset
-  out.write(b'DSCPORTABLE01ZIP'+struct.pack('<QQ',offset,length))
- with args.output.open('rb') as f:
-  f.seek(-32,2);marker=f.read(16);start,size=struct.unpack('<QQ',f.read(16));assert marker==b'DSCPORTABLE01ZIP' and start+size+32==args.output.stat().st_size
- print('ONEFILE_OVERLAY_PASS',args.output.stat().st_size,'bytes','sha256',sha(args.output),flush=True)
+import struct
+from tempfile import NamedTemporaryFile
+import zipfile
+
+
+CHUNK = 4 * 1024 * 1024
+MARKER = b'DSCPORTABLE01ZIP'
+FOOTER = struct.Struct('<16sQQ')
+REQUIRED = {'DSCompareDesktop.exe', 'WebView2/msedgewebview2.exe', 'engine/DSCompare/DSCompare.exe'}
+
+
+@contextmanager
+def staged(path):
+    """Keep the previous output intact until writing and verification finish."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, prefix=path.name + '.', delete=False) as handle:
+        temp = Path(handle.name)
+    try:
+        yield temp
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def transfer(source, destination, digest):
+    size = 0
+    for block in iter(lambda: source.read(CHUNK), b''):
+        destination.write(block)
+        digest.update(block)
+        size += len(block)
+    return size
+
+
+def pack(app, output):
+    entries = [(p, p.relative_to(app).as_posix()) for p in sorted(app.rglob('*')) if p.is_file()]
+    missing = REQUIRED.difference(name for _, name in entries)
+    if missing:
+        raise ValueError('Missing portable component: ' + ', '.join(sorted(missing)))
+    version = Path(__file__).with_name('VERSION').read_text(encoding='utf8').strip()
+    files = []
+    # Publish the manifest last. Hash precisely the bytes entering each ZIP
+    # member, avoiding a second read of the complete WebView and CAD trees.
+    with staged(output / 'manifest.json') as manifest, staged(output / 'payload.zip') as archive:
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as package:
+            for path, name in entries:
+                info = zipfile.ZipInfo.from_file(path, name)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                digest = hashlib.sha256()
+                with path.open('rb') as src, package.open(info, 'w') as dst:
+                    size = transfer(src, dst, digest)
+                files.append({'path': name, 'size': size, 'sha256': digest.hexdigest()})
+        manifest.write_text(json.dumps({'version': version, 'files': files}, ensure_ascii=False,
+                                       separators=(',', ':')), encoding='utf8')
+    print('PORTABLE_PAYLOAD_PASS', len(files), 'files',
+          sum(f['size'] for f in files), 'uncompressed bytes', flush=True)
+
+
+def onefile(stub, payload, output):
+    digest = hashlib.sha256()
+    with staged(output) as temp:
+        with stub.open('rb') as launcher, payload.open('rb') as archive, temp.open('w+b') as out:
+            offset = transfer(launcher, out, digest)
+            length = transfer(archive, out, digest)
+            footer = FOOTER.pack(MARKER, offset, length)
+            out.write(footer)
+            digest.update(footer)
+            size = out.tell()
+            out.seek(-FOOTER.size, 2)
+            if out.read(FOOTER.size) != footer or offset + length + FOOTER.size != size:
+                raise ValueError('Failed to verify OneEXE payload footer')
+    print('ONEFILE_OVERLAY_PASS', size, 'bytes', 'sha256', digest.hexdigest(), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(dest='command', required=True)
+    payload = commands.add_parser('payload')
+    payload.add_argument('app', type=Path)
+    payload.add_argument('output', type=Path)
+    overlay = commands.add_parser('onefile')
+    overlay.add_argument('stub', type=Path)
+    overlay.add_argument('payload', type=Path)
+    overlay.add_argument('output', type=Path)
+    args = parser.parse_args()
+    if args.command == 'payload':
+        pack(args.app, args.output)
+    else:
+        onefile(args.stub, args.payload, args.output)
+
+
+if __name__ == '__main__':
+    main()
