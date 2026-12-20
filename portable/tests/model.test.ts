@@ -1,10 +1,11 @@
 import {it,expect} from 'vitest';
 import {massSummary,stepPaths,hasTranslation,hasPlacement,defaults,paletteKeys,paletteLabels,restorePalette,validate} from '../src/model';
 
-it('matches the native density, solid and opacity limits before launching', () => {
-  expect(validate({...defaults, density:25000, maxSolids:50000, oldAlpha:0})).toBe('');
+it('matches B-Rep tolerance, density, solid count and opacity limits before launching', () => {
+  expect(validate({...defaults, tolerance:1, density:25000, maxSolids:50000, oldAlpha:0})).toBe('');
   expect(validate({...defaults, oldAlpha:1})).toBe('');
-  for (const invalid of [{density:25001}, {maxSolids:50001}, {maxSolids:1.5},
+  for (const invalid of [{tolerance:1.00001}, {tolerance:0}, {tolerance:NaN},
+    {density:25001}, {maxSolids:50001}, {maxSolids:1.5},
     {oldAlpha:NaN}, {oldAlpha:1.01}, {oldAlpha:-0.01}]) {
     expect(validate({...defaults, ...invalid})).not.toBe('');
   }

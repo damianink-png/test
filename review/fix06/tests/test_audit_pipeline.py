@@ -24,6 +24,14 @@ def copies(count=12):
     return rows
 
 
+@pytest.mark.parametrize("value", [0., 1.00001, float("nan"), float("inf")])
+def test_invalid_tolerance_rejected_before_touching_step_or_results(tmp_path, value):
+    from dsac29 import cli
+    with pytest.raises(ValueError, match="Tolerancja"):
+        cli.process(tmp_path/'a.step', tmp_path/'b.step', tmp_path/'results', tolerance=value)
+    assert not list(tmp_path.iterdir())
+
+
 @pytest.mark.parametrize("outcome", ["interrupt", "positive", "negative", "error"])
 def test_slow_bom_proof_preserves_result_errors_and_interrupts(monkeypatch, outcome):
     from dsac29 import report

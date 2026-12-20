@@ -5,8 +5,8 @@ use std::process::{Command, Stdio};
 
 #[test]
 fn match_python_engine_limits_before_starting_a_worker() {
-    assert!(validate_settings(&json!({"density":25000, "maxSolids":50000})).is_ok());
-    for (field, invalid) in [("density", 25001.), ("maxSolids", 50001.), ("maxSolids", 1.5)] {
+    assert!(validate_settings(&json!({"tolerance":1, "density":25000, "maxSolids":50000})).is_ok());
+    for (field, invalid) in [("tolerance", 1.00001), ("density", 25001.), ("maxSolids", 50001.), ("maxSolids", 1.5)] {
         assert!(validate_settings(&json!({(field):invalid})).is_err(), "{field}={invalid}");
     }
 }
