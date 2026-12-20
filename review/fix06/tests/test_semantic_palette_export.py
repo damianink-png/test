@@ -125,10 +125,26 @@ def test_verified_material_only_preview_is_available_and_focuses_small_deltas(tm
 def test_old_revision_transparency_in_split_and_overlay():
     """Split A/B must not turn verified removed material into opaque red."""
     template = (Path(__file__).parents[1] / 'dsac29' / 'preview_template.html').read_text(encoding='utf-8')
-    assert "if(c.role!=='A'||oldAlpha>=1){draw(c,1,color(i),picking);}" in template
-    assert "seen.filter(([i,c])=>c.role==='A'&&oldAlpha<1)" in template
-    assert "if(layoutMode==='split'||c.role!=='A'||oldAlpha>=1)" not in template
-    assert "layoutMode!=='split'&&c.role==='A'" not in template
+    if not shutil.which("node"):
+        pytest.skip("Node.js is required to exercise the shipped render pass")
+    render = template[template.index('function renderPass('):template.index('function render(picking=')]
+    script = """
+const assert=require("node:assert/strict");
+const gl=new Proxy({}, {get:()=>()=>{}});
+let layoutMode='overlay',oldAlpha=.4,draws=[],highlightSelected=false;
+const xray={checked:false},camera=()=>[0,0,1,0,0,0,0,0,0,0,0],isVisible=c=>!c.hidden;
+const chunks=[{role:'A',center:[4,0,0]}, {role:'B'}, {role:'A',center:[1,0,0]}, {role:'A',hidden:true}];
+function draw(c,alpha){draws.push([chunks.indexOf(c),alpha]);}
+""" + render + """
+for(layoutMode of ['overlay','split']){
+  oldAlpha=.4;draws=[];renderPass();
+  assert.deepEqual(draws,[[1,1],[2,.4],[0,.4]]);
+  draws=[];renderPass(true);assert.deepEqual(draws,[[1,1],[2,1],[0,1]]);
+  oldAlpha=1;draws=[];renderPass();assert.deepEqual(draws,[[0,1],[1,1],[2,1]]);
+}
+"""
+    result = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_pair_view_isolation_and_focus():
