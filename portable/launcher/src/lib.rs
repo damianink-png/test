@@ -335,6 +335,23 @@ mod tests {
         path
     }
     #[test]
+    fn percentage_handles_empty_full_and_large_packages() {
+        assert_eq!(percentage(0, 0), Some(100));
+        assert_eq!(percentage(0, 12), Some(0));
+        assert_eq!(percentage(19, 12), Some(100));
+        assert_eq!(percentage(u64::MAX / 2, u64::MAX), Some(49));
+        assert_eq!(percentage(u64::MAX, u64::MAX), Some(100));
+    }
+
+    #[test]
+    fn rejects_manifest_when_total_exceeds_u64() {
+        let (_, text) = fixture();
+        let mut m = Manifest::parse(&text).unwrap();
+        m.files[0].size = u64::MAX;
+        assert!(Manifest::parse(&serde_json::to_string(&m).unwrap()).is_err());
+    }
+
+    #[test]
     fn progress_tracks_real_bytes_and_verification_checks_every_file() {
         let (zip, manifest) = fixture();
         let m = Manifest::parse(&manifest).unwrap();
