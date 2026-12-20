@@ -205,6 +205,51 @@ def test_150_repeated_zw3d_copies_recover_after_one_unproven_world_sample(monkey
     assert len(calls)==3, 'Do not run 150 independent native Booleans'
 
 
+@pytest.mark.parametrize("lookup", ["both","cad_only","mass_only"])
+def test_registered_recovery_queries_the_same_two_indexes_as_the_first_pass(monkeypatch,lookup):
+    """A cone's seam landmark is far from its integrated mass centre."""
+    from dataclasses import replace
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeCone
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
+    from OCP.gp import gp_Ax1,gp_Dir,gp_Trsf
+    from dsac29 import cad_pose_search
+    from dsac29.alignment import _relocate
+
+    left=BRepPrimAPI_MakeCone(10.,4.,30.).Shape()
+    right=BRepPrimAPI_MakeCone(10.,4.,30.).Shape()
+    if lookup=="mass_only":
+        # A re-export can rotate the seam of a surface of revolution.
+        rot=gp_Trsf()
+        rot.SetRotation(gp_Ax1(gp_Pnt(0.,0.,0.),gp_Dir(0.,0.,1.)),np.pi)
+        right=BRepBuilderAPI_Transform(right,rot,True).Shape()
+    def copies(shape,rev):
+        part=describe(shape,"insert",rev)
+        return [_relocate(part,np.eye(3),np.array([i*40.,0.,0.])) for i in range(108)]
+    a,b=copies(left,"a"),copies(right,"b")
+    if lookup=="cad_only":
+        # Reproduce centroid drift without changing the native surfaces.
+        b=[replace(p,center=p.center+np.array([.75,0.,0.])) for p in b]
+    cad_a,cad_b=cad_pose_search.landmarks(a),cad_pose_search.landmarks(b)
+    assert np.linalg.norm(cad_a[0]-a[0].center)>1.
+    assert (np.linalg.norm(cad_a[0]-cad_b[0])>.5)==(lookup=="mass_only")
+    assert (np.linalg.norm(a[0].center-b[0].center)>.5)==(lookup=="cad_only")
+    # Keep one local shift inside the broad search radius but outside .01 mm.
+    for i,dx in [(106,.02),(107,6.)]:
+        b[i]=_relocate(b[i],np.eye(3),np.array([dx,0.,0.]))
+    calls=[]
+    def verify(s,t,tol,**kwargs):
+        calls.append(s)
+        # An inconclusive first trial, followed by an independently verified
+        # occurrence of the very same pair of native definitions.
+        return s is a[1] and t is b[1]
+    monkeypatch.setattr(comparator,'guarded_registered_world',verify)
+    rows=comparator.compare(a,b,.01,revision_only=True,registered_frame=True)
+    assert [(r.a_index,r.b_index) for r in rows if r.status=='SAME']==[(i,i) for i in range(106)]
+    assert {r.a_index for r in rows if r.status=='REMOVED'}=={106,107}
+    assert {r.b_index for r in rows if r.status=='ADDED'}=={106,107}
+    assert len(rows)==110 and len(calls)<=3
+
+
 def test_one_native_timeout_cannot_poison_150_repeated_occurrences(monkeypatch):
     from collections import Counter
     from dsac29.geometry_registry import GeometryRegistry
