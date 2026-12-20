@@ -1,12 +1,11 @@
 use dscompare_portable::{Progress, Result};
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc, Mutex,
-};
+use std::sync::{atomic::AtomicBool, Arc, Mutex};
 pub struct Shared {
     pub status: Mutex<Progress>,
+    #[cfg(windows)]
     pub done: AtomicBool,
     pub cancel: AtomicBool,
+    #[cfg(windows)]
     pub error: Mutex<Option<String>>,
 }
 impl Shared {
@@ -16,8 +15,10 @@ impl Shared {
                 text: "Uruchamianie DS Compare…".into(),
                 percent: None,
             }),
+            #[cfg(windows)]
             done: AtomicBool::new(false),
             cancel: AtomicBool::new(false),
+            #[cfg(windows)]
             error: Mutex::new(None),
         })
     }
@@ -31,7 +32,7 @@ mod win {
     use super::*;
     use std::{
         ptr::{null, null_mut},
-        sync::OnceLock,
+        sync::{atomic::Ordering, OnceLock},
         time::Instant,
     };
     use windows_sys::Win32::{

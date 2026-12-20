@@ -10,14 +10,17 @@ use std::{
 };
 const MANIFEST: &str = include_str!(concat!(env!("OUT_DIR"), "/manifest.json"));
 
+#[cfg(not(windows))]
 fn command(exe: &Path) -> Command {
-    let mut c = Command::new(exe);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        c.creation_flags(0x08000000);
-    }
-    c
+    Command::new(exe)
+}
+
+#[cfg(windows)]
+fn command(exe: &Path) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut command = Command::new(exe);
+    command.creation_flags(0x08000000);
+    command
 }
 fn work(state: Arc<splash::Shared>) -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
