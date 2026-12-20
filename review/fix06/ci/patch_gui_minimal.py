@@ -7,9 +7,10 @@ from pathlib import Path
 import sys
 
 root=Path(sys.argv[1])
+updated={}
 def change(filename,old,new):
     path=root/"dsac29"/filename
-    data=path.read_text(encoding="utf-8")
+    data=updated[path] if path in updated else path.read_text(encoding="utf-8")
     if filename=="gui_modern.py":
         # The frozen Qt source uses two-space method indentation.
         old="\n".join(line[1:] if line.startswith("   ") else line for line in old.split("\n"))
@@ -17,7 +18,7 @@ def change(filename,old,new):
     count=data.count(old)
     if count!=1:
         raise RuntimeError(f"UI patch anchor missing or duplicated: {filename}: {count}: {old[:80]!r}")
-    path.write_text(data.replace(old,new),encoding="utf-8")
+    updated[path]=data.replace(old,new)
 
 change("gui_modern.py",
        "   self.run_compare.setText('Porównaj');self.run_compare.setMinimumWidth(220)",
@@ -106,5 +107,52 @@ s=s[:start]+"""        if data.get('material_unverified'):
             self._reply_coordinate_prompt(token,'review')
             return
 """+s[end:]
-p.write_text(s,encoding="utf-8")
+updated[p]=s
+
+# Visibility must be final before fitting the camera. Draw once after the
+# interactor is ready, instead of drawing before, during and after setup.
+viewer = "gui_qt37.py"
+change(viewer, 'def refresh_legend(self,*_):', 'def refresh_legend(self,*_,draw=True):')
+change(viewer,
+       """        self.vtk_widget.GetRenderWindow().Render()
+
+    def set_visible_indices""",
+       """        if draw:self.vtk_widget.GetRenderWindow().Render()
+
+    def set_visible_indices""")
+change(viewer,
+       """            self.scene_is_result=Path(path).name=='SCENA_WYNIK.npz' and Path(path).parent==self.result_dir
+            self.refresh_legend()""",
+       """            self.refresh_legend(draw=False)""")
+change(viewer,
+       """            self.interactor.Initialize();self.vtk_widget.GetRenderWindow().Render()
+            self.refresh_legend()
+            self.active_scene=(str(path.resolve()),path.stat().st_mtime_ns)""",
+       """            self.interactor.Initialize();self.vtk_widget.GetRenderWindow().Render()
+            self.active_scene=scene_key""")
+change(viewer, "        if getattr(self,'active_scene',None)==(str(path.resolve()),path.stat().st_mtime_ns):",
+       """        scene_key=(str(path.resolve()),path.stat().st_mtime_ns)
+        if getattr(self,'active_scene',None)==scene_key:""")
+change(viewer, "            import vtkmodules.vtkInteractionStyle\n",
+       "            import vtkmodules.vtkInteractionStyle  # noqa: F401 - register VTK interactor factories\n")
+change(viewer, "            names=arr['names']\n", "")
+change(viewer,
+       """            arr=np.load(path,allow_pickle=False)
+            vertex=arr['vertices'];offset=arr['offsets'];colors=arr['colors']""",
+       """            with np.load(path,allow_pickle=False) as arr:
+                vertex=arr['vertices'];offset=arr['offsets'];colors=arr['colors'];names=arr['names']""")
+change(viewer, "vertex[offset[i]:offset[i+1]].astype(np.float32)",
+       "vertex[offset[i]:offset[i+1]].astype(np.float32,copy=False)")
+change(viewer,
+       """                cells=np.arange(n*4,dtype=np.int64).reshape(n,4)
+                cells[:,0]=3
+                cells[:,1:]=np.arange(n*3,dtype=np.int64).reshape(n,3)
+                tri=vtkCellArray();tri.SetCells(n,numpy_to_vtkIdTypeArray(cells.ravel(),deep=True))""",
+       """                ids=numpy_to_vtkIdTypeArray(np.arange(n*3,dtype=np.int64),deep=True)
+                tri=vtkCellArray()
+                if not tri.SetData(3,ids):raise ValueError('Błędna siatka trójkątów')""")
+
+for path,source in updated.items():
+    compile(source,str(path),'exec')
+    path.write_text(source,encoding='utf-8')
 print("DSCOMPARE_MINIMAL_GUI_PATCH_PASS",root,flush=True)
