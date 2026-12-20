@@ -869,3 +869,57 @@ def test_disjoint_removed_part_stays_out_of_population_work(monkeypatch):
     assert any(r.a_index==1 and r.status=='REMOVED' for r in result)
     assert all(1 not in scope for parts,scope in scopes if parts is a)
     assert stats['disjoint_operands_skipped']>=1
+
+
+def test_common_history_first_save_is_visible_in_this_session(tmp_path, monkeypatch):
+    from dsac29 import common_history
+    from dsac29.material_deltas import calculate
+
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path))
+    left, right = part(0, 10, 'A'), part(1, 10, 'B')
+    regions = calculate(left, right, .01)
+    with common_history.CommonHistory() as history:
+        assert history.load(left, right, .01) is None
+        history.save(left, right, .01, regions)
+        restored = history.load(left, right, .01)
+        assert restored is not None
+        assert restored.common_mm3 == pytest.approx(900.)
+        assert restored.added_mm3 == pytest.approx(100.)
+        assert restored.removed_mm3 == pytest.approx(100.)
+        assert history.load(right, left, .01) is None
+        assert history.load(left, right, .001) is None
+
+        # RegionEvidence deliberately refuses tolerances above .01 mm.
+        history.save(left, right, .013, regions)
+        assert history.load(left, right, .013) is None
+        assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (1,)
+
+        # A single oversized insert may force eviction of several rows.
+        for tol in (.0011, .0012, .0013):
+            history.save(left, right, tol, regions)
+        size, = history.db.execute(
+            'SELECT length(common)+length(added)+length(removed) FROM proofs LIMIT 1').fetchone()
+        monkeypatch.setattr(common_history, 'MAX_TOTAL', size * 2)
+        history.save(left, right, .0014, regions)
+        assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (2,)
+        assert history.load(left, right, .01) is None
+        assert history.load(left, right, .0013) is not None
+        assert history.load(left, right, .0014) is not None
+
+
+def test_common_history_batches_verified_rows_in_bounded_transactions(tmp_path, monkeypatch):
+    from dsac29.common_history import CommonHistory
+    from dsac29.material_deltas import calculate
+
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path))
+    left, right = part(0, 10, 'A'), part(1, 10, 'B')
+    regions = calculate(left, right, .01)
+    with CommonHistory() as history:
+        history._open()
+        statements = []
+        history.db.set_trace_callback(lambda sql: statements.append(sql.split()[0]))
+        history.save_many((left, right, n / 10000., regions) for n in range(1, 36))
+        assert statements.count('COMMIT') == 3
+        assert statements.count('SELECT') == 3
+        assert history.db.execute('SELECT count(*) FROM proofs').fetchone() == (35,)
+        assert history.load(left, right, .0035).common_mm3 == pytest.approx(900.)

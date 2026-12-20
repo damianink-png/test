@@ -44,7 +44,8 @@ class CommonHistory(ExitStack):
         return self.digests[identity][1]
 
     def _key(self, left, right, tolerance, *, lookup=False):
-        if self.disabled:
+        # Keep the cache eligibility identical to material_deltas.bind_regions.
+        if self.disabled or not 0. < float(tolerance) <= .01:
             return None
         if self.db is None:
             try:
@@ -91,7 +92,7 @@ class CommonHistory(ExitStack):
         except CACHE_ERRORS:
             return None
 
-    def save(self, left, right, tolerance, regions):
+    def _encode(self, left, right, tolerance, regions):
         key = self._key(left, right, tolerance)
         if key is None:
             return
@@ -104,15 +105,50 @@ class CommonHistory(ExitStack):
                 if total_size > MAX_ENTRY:
                     return
                 blobs.append(self.path.read_bytes())
-            checksum = self._checksum(key, blobs)
-            with self.db:
-                self.db.execute('INSERT OR REPLACE INTO proofs VALUES (?,?,?,?,?)', (key, checksum, *blobs))
-                sizes = 'length(common)+length(added)+length(removed)'
-                count, total = self.db.execute(f'SELECT count(*),sum({sizes}) FROM proofs').fetchone()
-                while count > 2048 or total > MAX_TOTAL:
-                    row, size = self.db.execute(f'SELECT rowid,{sizes} FROM proofs ORDER BY rowid LIMIT 1').fetchone()
-                    self.db.execute('DELETE FROM proofs WHERE rowid=?', (row,))
-                    total -= size
-                    count -= 1
+            return (key, self._checksum(key, blobs), *blobs)
         except CACHE_ERRORS:
+            return None
+
+    def _store(self, rows):
+        sizes = 'length(common)+length(added)+length(removed)'
+        try:
+            # Keep OCCT and file I/O outside the write transaction. Inserts
+            # and pruning share one snapshot even when another worker saves.
+            with self.db:
+                self.db.executemany('INSERT OR REPLACE INTO proofs VALUES (?,?,?,?,?)', rows)
+                count, total = self.db.execute(f'SELECT count(*),sum({sizes}) FROM proofs').fetchone()
+                if count > 2048 or total > MAX_TOTAL:
+                    last = None
+                    oldest = self.db.execute(f'SELECT rowid,{sizes} FROM proofs ORDER BY rowid')
+                    for last, size in oldest:
+                        total -= size
+                        count -= 1
+                        if count <= 2048 and total <= MAX_TOTAL:
+                            break
+                    oldest.close()
+                    if last is not None:
+                        self.db.execute('DELETE FROM proofs WHERE rowid<=?', (last,))
+            self.has_entries = count > 0
+        except CACHE_ERRORS:
+            # A locked/damaged optional history must never invalidate a proof.
             return
+
+    def save_many(self, entries):
+        rows = []
+        size = 0
+        for args in entries:
+            row = self._encode(*args)
+            if row is None:
+                continue
+            row_size = sum(len(blob) for blob in row[2:])
+            if rows and (len(rows) >= 16 or size + row_size > MAX_ENTRY):
+                self._store(rows)
+                rows = []
+                size = 0
+            rows.append(row)
+            size += row_size
+        if rows:
+            self._store(rows)
+
+    def save(self, left, right, tolerance, regions):
+        self.save_many(((left, right, tolerance, regions),))

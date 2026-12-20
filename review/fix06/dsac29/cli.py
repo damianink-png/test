@@ -122,10 +122,10 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
     if not identical_sources:
         from .parallel_import import should_parallel, load_pair
         # Parallel import for moderate files, sequential for large models.
-        combined_size=Path(a_path).stat().st_size+Path(b_path).stat().st_size
-        parallel,reason=should_parallel(a_path,b_path)
-        if combined_size>75_000_000:
+        if source_stats['A'][0]+source_stats['B'][0]>75_000_000:
             parallel,reason=False,'duże STEP: import sekwencyjny chroni pamięć'
+        else:
+            parallel,reason=should_parallel(a_path,b_path)
         if parallel:
             try:
                 a,b,import_stats,import_parallel_worker_s,import_parallel_wall_s=load_pair(
@@ -266,7 +266,6 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
         trace.mark('alignment','BEGIN',proposal=bool(proposal))
         if proposal is not None:proposal.setdefault('search_diagnostics',registration_search.summary())
         from .alignment import AlignmentUnavailable,_relocate
-        import numpy as np
         shift_start=perf_counter()
         alignment.update(status='original_coordinates',method='stage1_first',
                          reason='Wstępna analiza nie potwierdziła lepszego globalnego przesunięcia.')
@@ -476,6 +475,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
     if progress:progress(f'Dopasowanie geometrii: {matching_s:.1f} s')
     if progress:progress('Zapis modelu STEP, raportu i BOM...')
     t_output=perf_counter()
+    report_timings={}
     trace.mark('export_step_html_bom','BEGIN',records=len(rec),step=bool(step),preview=bool(preview3d),bom=bool(full_bom))
     folder,err=produce(output,a,b,rec,density,generate_step=step,colors=colors,
                        diff_step=diff_step,tolerance=tolerance,progress=progress,preview3d=preview3d,revision_style=revision_style,old_alpha=old_alpha,geometry_context=geometry_context,full_bom=full_bom,bom_fast=bom_fast,bom_csv=bom_csv,report_context={
@@ -485,15 +485,12 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
                         "import":import_stats,"alignment":alignment,"tolerance_mm":tolerance,
                         "fingerprints":fingerprints,
                         "manual_pairs":manual_review['pairs'] if manual_review else [],
-                        "revision_overlap":overlap_diagnostics},
+                        "revision_overlap":overlap_diagnostics,"_timings":report_timings},
                        precomputed_material_regions=precomputed_regions)
     output_stage_s=perf_counter()-t_output
     trace.mark('export_step_html_bom','END',duration_s=round(output_stage_s,3),step_error=err)
     if progress:progress(f'Zapis wyników (STEP + raport + BOM): {output_stage_s:.1f} s')
     import json
-    # report.produce already wrote HTML and summary once using report_context.
-    # Do not read/write multi-MB HTML again just to prepend the provenance.
-    summary=json.loads((folder/'PODSUMOWANIE.json').read_text(encoding='utf8'))
     if thumbnails:
         from .thumbnails46 import make_thumbnail
         for role,parts in [('A',a),('B',b)]:
@@ -511,7 +508,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
         except Exception as exc:
             (folder/'UWAGI_SCENA.txt').write_text(str(exc),encoding='utf-8')
             if progress:progress('Podgląd niedostępny: '+str(exc))
-    timing={'import_A_including_fingerprint_s':import_a_s,'import_B_s':import_b_s,'import_mode':import_mode,'parallel_import_wall_s':import_parallel_wall_s,'parallel_worker_import_s':import_parallel_worker_s,'alignment_preflight_and_optional_registration_s':alignment_s,'alignment_status':alignment.get('status','not_requested'),'matching_and_classification_s':matching_s,'revision_occurrence_classification_s':revision_classification_s,'material_revision_matching_s':material_revision_matching_s,'bom_grouping_s':summary.get('bom_seconds',0),
+    timing={'import_A_including_fingerprint_s':import_a_s,'import_B_s':import_b_s,'import_mode':import_mode,'parallel_import_wall_s':import_parallel_wall_s,'parallel_worker_import_s':import_parallel_worker_s,'alignment_preflight_and_optional_registration_s':alignment_s,'alignment_status':alignment.get('status','not_requested'),'matching_and_classification_s':matching_s,'revision_occurrence_classification_s':revision_classification_s,'material_revision_matching_s':material_revision_matching_s,'bom_grouping_s':report_timings.get('bom_seconds',0),
          'slowest_common_pairs':(overlap_diagnostics or {}).get('slowest_common_pairs',[]),
          'persistent_common_hits':(overlap_diagnostics or {}).get('persistent_common_hits',0),
          'step_and_reports_stage_s':output_stage_s,

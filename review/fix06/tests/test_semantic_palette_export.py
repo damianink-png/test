@@ -228,3 +228,92 @@ def test_exact_brep_fingerprint_index_only_matches_exact_styles(tmp_path):
     audit=doc.write(tmp_path/'indexed.step')
     assert audit['rzeczywiste_bryly_step']==10
     assert audit['definicje_unikalne']==3
+
+
+def test_named_export_falls_back_safely_after_serialization_failure(monkeypatch):
+    from dsac29.step_io import ColoredDocument
+    doc = ColoredDocument(group_by_status=True)
+    pack = doc._serialized_brep_signature
+    calls = []
+
+    def interrupted(shape):
+        calls.append(shape)
+        return None if len(calls) == 1 else pack(shape)
+
+    monkeypatch.setattr(doc, '_serialized_brep_signature', interrupted)
+    for i, size in enumerate((5, 6, 5, 6, 7)):
+        shape = BRepPrimAPI_MakeBox(size, 10, 10).Shape()
+        doc.add(shape, str(i), (.2, .5, .8), group='SAME', source_name='Part')
+    assert doc.count == 5
+    assert doc.definitions_created == 3
+    assert doc.definitions_reused == 2
+
+
+def test_repeated_named_export_hashes_each_native_definition_at_most_once(monkeypatch):
+    from dsac29.step_io import ColoredDocument
+
+    doc = ColoredDocument(group_by_status=True)
+    pack = doc._serialized_brep_signature
+    writes = []
+
+    def tracked(shape):
+        writes.append(shape)
+        return pack(shape)
+
+    monkeypatch.setattr(doc, '_serialized_brep_signature', tracked)
+    shapes = [BRepPrimAPI_MakeBox(i, 2, 3).Shape() for i in range(1, 21)]
+    duplicate = BRepPrimAPI_MakeBox(7, 2, 3).Shape()
+    for i, shape in enumerate([*shapes, duplicate, duplicate, *shapes]):
+        doc.add(shape, str(i), (.3, .7, .8), group='SAME', source_name='Part')
+    assert (doc.count, doc.definitions_created, doc.definitions_reused) == (42, 20, 22)
+    assert len(writes) <= 21
+
+
+def test_full_export_reads_structure_once_and_keeps_color_diagnostics(tmp_path, monkeypatch):
+    from dsac29 import step_structure
+    from dsac29.step_io import ColoredDocument
+
+    monkeypatch.setenv('DSCOMPARE_STEP_VERIFY', 'full')
+    read = step_structure.structure_counts
+    scans = []
+
+    def measure(path):
+        scans.append(path)
+        return read(path)
+
+    monkeypatch.setattr(step_structure, 'structure_counts', measure)
+    doc = ColoredDocument()
+    doc.add(BRepPrimAPI_MakeBox(3, 5, 7).Shape(), 'Part', (.3, .7, .8))
+    output = tmp_path / 'full.step'
+    report = doc.write(output)
+    assert report['bryly_wynikowe'] == 1
+    assert report['rekordy_kolorow_step'] > 0
+    assert report['rekordy_stylow_step'] > 0
+    assert len(scans) == 1
+    assert inspect_step_colors(str(output))['bryly_wynikowe'] == 1
+
+
+def test_compact_export_fails_for_unexpected_pcurve_in_real_mmap(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from dsac29 import step_structure
+    from dsac29.step_io import ColoredDocument
+
+    monkeypatch.setenv('DSCOMPARE_STEP_PCURVES', 'off')
+    read = step_structure.mapped_step
+
+    @contextmanager
+    def simulate_writer_ignoring_setting(path):
+        sample = tmp_path / 'unexpected.stp'
+        sample.write_bytes(Path(path).read_bytes() + b'\n#99999=PCURVE(\'\',#1,#2);\n')
+        with read(sample) as data:
+            yield data
+
+    monkeypatch.setattr(step_structure, 'mapped_step', simulate_writer_ignoring_setting)
+    doc = ColoredDocument()
+    doc.add(BRepPrimAPI_MakeBox(3, 5, 7).Shape(), 'Part', (.3, .7, .8))
+    output = tmp_path / 'compact.step'
+    output.write_bytes(b'previous')
+    with pytest.raises(RuntimeError, match='PCURVE'):
+        doc.write(output)
+    assert output.read_bytes() == b'previous'
+    assert not (tmp_path / 'compact.step.tmp').exists()

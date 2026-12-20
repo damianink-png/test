@@ -144,3 +144,75 @@ def test_metadata_preservation_does_not_require_topods_for_mock_relocation():
     source=object()
     moved=object()
     assert registration._preserve_native_definition_evidence(source,moved) is moved
+
+
+def test_frame_candidates_preserve_bijection_across_samples_full_pass_and_cancel():
+    from dsac29 import registration_gate as gate
+    from dsac29.compare import Cancelled
+
+    parts, _, _, _, _ = case(n=18, rotated=False)
+    other = list(reversed(parts))
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (np.array([p.center for p in parts]),
+                           np.array([p.center for p in other]))
+    expected = [(i, len(parts) - i - 1) for i in range(len(parts))]
+    for size in (4, 8, 12):
+        sample = gate.frame_support(parts, other, .01, proofs=size, proof_cache=cache)
+        assert sample['count'] == len(parts)
+        assert sample['proofs'] == sample['checked'] == size
+        assert set(cache.sample_pairs).issubset(expected)
+    with pytest.raises(Cancelled):
+        gate.frame_support(parts, other, .01, cancelled=lambda: True, proof_cache=cache)
+    full = gate.frame_support(parts, other, .01, verify_all=True, proof_cache=cache)
+    assert full['pairs'] == expected
+
+
+def test_full_frame_can_reassign_ambiguous_descriptor_pair_after_sample(monkeypatch):
+    from dsac29 import registration_gate as gate
+
+    parts, _, _, _, _ = case(n=1, rotated=False)
+    left = [replace(parts[0]), replace(parts[0])]
+    right = [replace(parts[0]), replace(parts[0])]
+    cache = gate.FrameProofCache()
+    sample = gate.frame_support(left, right, .01, proofs=0, proof_cache=cache)
+    assert sample['count'] == 2
+    cache.completed_negative_pairs.add((0, 0))
+    full = gate.frame_support(left, right, .01, verify_all=True, proof_cache=cache)
+    assert full['pairs'] == [(0, 1), (1, 0)]
+
+
+def test_expanded_samples_check_each_spatial_candidate_once(monkeypatch):
+    from dsac29 import registration_gate as gate, step_reexport_tolerance as rt
+
+    items, _, _, _, _ = case(n=12, rotated=False)
+    points = np.asarray([part.center for part in items])
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (points, points.copy())
+    calls = []
+    original = rt.world_candidate
+
+    def track(left, right, tolerance):
+        calls.append((id(left), id(right)))
+        return original(left, right, tolerance)
+
+    monkeypatch.setattr(rt, 'world_candidate', track)
+    for n in (4, 8, 12):
+        sample = gate.frame_support(items, items, .01, proofs=n, proof_cache=cache)
+        assert sample['proofs'] == n
+    assert len(calls) == len(set(calls)) == len(items)
+
+
+def test_lookup_updates_cannot_reuse_stale_spatial_candidates():
+    from dsac29 import registration_gate as gate
+
+    items, _, _, _, _ = case(n=1, rotated=False)
+    other = [replace(items[0], center=items[0].center + [10., 0., 0.])]
+    cache = gate.FrameProofCache()
+    cache.lookup_points = (np.zeros((1, 3)), np.zeros((1, 3)))
+    first = gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)
+    assert first['count'] == 1
+    cache.lookup_points[1][0, 0] = 10.
+    second = gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)
+    assert second['count'] == 0
+    other[0].center[:] = items[0].center
+    assert gate.frame_support(items, other, .01, proofs=0, proof_cache=cache)['count'] == 1

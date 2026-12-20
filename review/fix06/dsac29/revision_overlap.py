@@ -1118,12 +1118,20 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
             float(np.linalg.norm(d)),float(d[0]),float(d[1]),float(d[2]),
             float(b[j].volume-a[i].volume),None,'Zweryfikowano OCC Common i Cut',name_changed=rename)
         accepted[i]=(j,record);regions[i]=bound
-        if common_history is not None and (i,j) not in history_hits:
-            common_history.save(a[i],b[j],tolerance,reg)
         # Cache only complete, source-bound material partitions. An unverified
         # result must NEVER be reused by a later occurrence.
         if reuse is None:
             region_cache.save(a[i],b[j],reg)
+    if common_history is not None:
+        def new_proofs():
+            for i,(j,_) in accepted.items():
+                if cancelled and cancelled():raise InterruptedError('Anulowano porównywanie rewizji')
+                if (i,j) not in history_hits:
+                    yield a[i],b[j],tolerance,regions[i].regions
+        if hasattr(common_history,'save_many'):
+            common_history.save_many(new_proofs())
+        else:
+            for proof in new_proofs():common_history.save(*proof)
     used_a=set(accepted);used_b={v[0] for v in accepted.values()}
     out=[r for r in records if not (
       (r.status=='REMOVED' and r.b_index is None and r.a_index in used_a) or

@@ -9,7 +9,7 @@ import csv,html,json,re
 from pathlib import Path
 
 def analyze_many(paths, folder, density=7850.0, progress=None, max_solids=20000, interactive=False, preview=False):
-    from .single_mass import analyze_single
+    from .single_mass import CSV_HEADERS, analyze_single
     from .report import _csv_value
     if not isinstance(paths,list) or not paths or len(paths)>500:
         raise ValueError('Lista modeli musi zawierać od 1 do 500 plików')
@@ -31,8 +31,6 @@ def analyze_many(paths, folder, density=7850.0, progress=None, max_solids=20000,
         raise ValueError('Brak modeli do analizy')
     rows=[];entries=[];selection_models=[]
     count_solids=0;count_bom=0;total=0.0
-    headers=['Nazwa części','Ilość','Objętość jednej sztuki [mm³]',
-             'Masa jednej sztuki [kg]','Masa łączna [kg]','Ścieżka w złożeniu']
     for index,path in enumerate(files,1):
         safe=re.sub(r'[^a-zA-Z0-9_-]+','_',path.stem)[:48] or 'model'
         item_dir=folder/'MODELE'/f'{index:03d}_{safe}'
@@ -51,20 +49,22 @@ def analyze_many(paths, folder, density=7850.0, progress=None, max_solids=20000,
         total+=float(data['masa_calosci_kg'])
         if count_solids>max_solids:
             raise ValueError(f'Łączna liczba brył przekracza limit {max_solids}; przerwano bez publikacji raportu zbiorczego.')
-        parts=[[_csv_value(v) for v in row] for row in model_rows]
-        for fields in parts:
-            if len(fields)<5:raise ValueError(f'Uszkodzony BOM: {path}')
-            name=f'{path.name} / {fields[0]}'
-            row=[name]+fields[1:]
-            if len(row)<6:row+=['']*(6-len(row))
-            rows.append(row[:6])
+        safe_name=_csv_value(path.name)
+        for item in model_rows:
+            if len(item)<5:raise ValueError(f'Uszkodzony BOM: {path}')
+            fields=[_csv_value(v) for v in item[:6]]
+            fields[0]=f'{safe_name} / {fields[0]}'
+            if len(fields)<6:fields.append('')
+            rows.append(fields)
         entries.append({
             'plik':str(path),'nazwa':path.name,'masa_kg':float(data['masa_calosci_kg']),
             'liczba_bryl':int(data['liczba_bryl']),'liczba_pozycji':int(data['liczba_pozycji']),
             'raport':str((item_dir/'RAPORT_MASY.html').relative_to(folder)).replace('\\','/'),
             'folder':str(item_dir),
-            'analysis_complete':data['analysis_complete'],
-            'invalid_mass_solid_count':data['invalid_mass_solid_count'],
+            # Older producers omitted verification details. Never infer
+            # completeness solely from the presence of a mass total.
+            'analysis_complete':data.get('analysis_complete',False),
+            'invalid_mass_solid_count':data.get('invalid_mass_solid_count',0),
             'pominięte_powierzchnie':int(data.get('import_diagnostics',{}).get('faces_outside_solids',0)),
         })
     skipped=sum(entry['invalid_mass_solid_count'] for entry in entries)
@@ -80,12 +80,12 @@ def analyze_many(paths, folder, density=7850.0, progress=None, max_solids=20000,
     (folder/'PODSUMOWANIE_MASY.json').write_text(
         json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8')
     with (folder/'MASY_CZESCI.csv').open('w',encoding='utf-8-sig',newline='') as fh:
-        writer=csv.writer(fh,delimiter=';',lineterminator='\n');writer.writerow(headers);writer.writerows(rows)
+        writer=csv.writer(fh,delimiter=';',lineterminator='\n');writer.writerow(CSV_HEADERS);writer.writerows(rows)
     with (folder/'MASY_PLIKI.csv').open('w',encoding='utf-8-sig',newline='') as fh:
         writer=csv.writer(fh,delimiter=';',lineterminator='\n')
         writer.writerow(['Model','Ścieżka','Masa [kg]','Bryły','Pozycje BOM'])
         for e in entries:
-            writer.writerow([e['nazwa'],e['plik'],f"{e['masa_kg']:.6f}",e['liczba_bryl'],e['liczba_pozycji']])
+            writer.writerow([_csv_value(e['nazwa']),_csv_value(e['plik']),f"{e['masa_kg']:.6f}",e['liczba_bryl'],e['liczba_pozycji']])
     table=''.join(
        '<tr><td>'+html.escape(str(i))+'</td><td>'+html.escape(e['nazwa'])+'</td>'
        +'<td>'+str(e['liczba_bryl'])+'</td><td>'+str(e['liczba_pozycji'])+'</td>'

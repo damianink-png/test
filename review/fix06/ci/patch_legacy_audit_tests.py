@@ -45,6 +45,24 @@ def patch(root):
     if old in s:s=s.replace(old,new)
     elif new not in s:raise RuntimeError("Unexpected 60-part assignment test source")
     path.write_text(s,encoding='utf-8')
+    # Keep the original changed-shape and corrupt-shell assertions. The
+    # supported coordinator takes stage-one records, not a match count.
+    for name in ('tests/test_r20_regressions.py', 'tests/test_r21_robust_step.py',
+                 'scripts/test_reexport_invalid.py'):
+        path=root/name
+        if not path.exists():
+            continue  # Some packaging profiles only include the release tests.
+        s=path.read_text(encoding='utf-8')
+        s=s.replace('_step_reexport_fallback(a,b,0,', 'propose(a,b,[],')
+        s=s.replace('_step_reexport_fallback(parts(0),parts(1000),0,',
+                    'propose(parts(0),parts(1000),[],')
+        s=s.replace('import propose_from_stage1,_step_reexport_fallback',
+                    'import propose_from_stage1,propose')
+        s=s.replace('import _step_reexport_fallback', 'import propose')
+        if '_step_reexport_fallback' in s:
+            raise RuntimeError(f'Unexpected retired registration call in {name}')
+        compile(s,str(path),'exec')
+        path.write_text(s,encoding='utf-8')
     print("DSCOMPARE_LEGACY_AUDIT_TESTS_MODERNIZED")
 
 

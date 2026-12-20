@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import shutil
 import tempfile
@@ -47,29 +48,27 @@ def _occt_version():
 
 
 def _key(path, progress=None, source_sha256=None, source_stat=None):
+    policy = mode()
+    if policy == 'off':
+        return None
     src = Path(path)
-    if not src.is_file():
-        return None
-    size = src.stat().st_size
-    if mode() == 'off' or (mode() == 'auto' and size < MIN_BYTES):
-        return None
     before = src.stat()
+    if not stat.S_ISREG(before.st_mode) or (policy == 'auto' and before.st_size < MIN_BYTES):
+        return None
     proof=(before.st_size,before.st_mtime_ns)
     if (isinstance(source_sha256,str) and len(source_sha256)==64 and
             all(ch in '0123456789abcdef' for ch in source_sha256.lower()) and
             source_stat is not None and tuple(source_stat)==proof):
         digest=source_sha256.lower()
-        after=src.stat()
-        if (after.st_size,after.st_mtime_ns)!=proof:return None
     else:
         h = hashlib.sha256()
         with src.open('rb') as input_file:
             for block in iter(lambda: input_file.read(4*1024**2), b''):
                 h.update(block)
-        after = src.stat()
-        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-            return None
         digest=h.hexdigest()
+    after = src.stat()
+    if (after.st_size, after.st_mtime_ns) != proof:
+        return None
     key = hashlib.sha256((SCHEMA + '\0' + _occt_version() + '\0' + digest).encode()).hexdigest()
     return key, digest, after.st_size
 
@@ -87,20 +86,21 @@ def try_load(path, max_solids, progress=None, diagnostics=None, precomputed=None
     if not key:
         return None
     folder = root_dir()/key[0][:2]/key[0]
-    if not (folder/'READY.json').is_file():
-        return None
     try:
         saved = json.loads((folder/'READY.json').read_text('utf-8'))
-        if saved.get('schema') != SCHEMA or saved.get('source_sha256') != key[1] or saved.get('size') != key[2]:
+        if (not isinstance(saved, dict) or saved.get('schema') != SCHEMA
+                or saved.get('source_sha256') != key[1] or saved.get('size') != key[2]
+                or type(saved.get('count')) is not int or saved['count'] < 1):
             return None
-        if saved.get('count', 0) > max_solids:
+        if saved['count'] > max_solids:
             raise ValueError(f'Limit bezpieczenstwa: {max_solids} bryl na plik')
         from .parallel_import import read_cache
         solids, cached_diagnostics = read_cache(folder)
         if len(solids) != saved['count']:
             raise ValueError('Inconsistent persisted solid count')
+        source = str(Path(path))
         for solid in solids:
-            solid.source = str(Path(path))
+            solid.source = source
         if diagnostics is not None:
             diagnostics.update(cached_diagnostics)
             diagnostics['persistent_cache'] = 'HIT'
@@ -174,7 +174,7 @@ def _prune(root, limit=MAX_CACHE_BYTES):
 def load_step_persistent(path, max_solids=20000, progress=None, diagnostics=None, precomputed_sha256=None, source_stat=None, *, partial_mass=False):
     """Drop-in serial importer; exact fallback on cache miss or corruption."""
     key = cache_key(path, source_sha256=precomputed_sha256, source_stat=source_stat)
-    shapes = try_load(path, max_solids, progress, diagnostics, precomputed=key)
+    shapes = try_load(path, max_solids, progress, diagnostics, precomputed=key) if key else None
     if shapes is not None:
         return shapes
     from .step_io import load_step

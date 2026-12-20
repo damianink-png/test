@@ -3,7 +3,7 @@ import csv,html,json,re
 from time import perf_counter
 from pathlib import Path
 from collections import defaultdict,Counter
-from .step_io import export_colored_step, export_revision_step, REVISION_COLORS, export_differences_step, inspect_step_colors, COLORS
+from .step_io import export_colored_step, export_revision_step, REVISION_COLORS, export_differences_step, COLORS
 from .compare import Record
 
 STATUS_PL={'SAME':'Bez zmian','RENAMED':'Bez zmian — zmieniona nazwa',
@@ -205,19 +205,24 @@ def partial_verified_bom_groups(groups_a,records,count_a,count_b):
         if ai in mapping or bi in seen or not 0<=ai<count_a or not 0<=bi<count_b:return []
         mapping[ai]=bi;seen.add(bi)
     if sorted(i for group in groups_a for i in group)!=list(range(count_a)):return []
-    return [[mapping[i] for i in group if i in mapping] for group in groups_a if any(i in mapping for i in group)]
+    seeds=([mapping[i] for i in group if i in mapping] for group in groups_a)
+    return [seed for seed in seeds if seed]
+
+
+def _bill_row(parts,density,ids):
+    first=parts[ids[0]]
+    names=(visible_name(parts[i].name,parts[i].path) for i in ids)
+    name=next((n for n in names if n!='Element bez nazwy'),'Element bez nazwy')
+    unit=first.volume*1e-9*density
+    # Similar shapes can have slightly different measured volumes.
+    # Always sum the occurrences instead of multiplying the first one.
+    total=sum(parts[i].volume for i in ids)*1e-9*density
+    return (name,len(ids),round(first.volume,4),round(unit,5),round(total,5),visible_path(first.path))
 
 
 def _bill(parts,density,group_indices=None):
-    rows=[]
-    for ids in (geometry_groups(parts) if group_indices is None else group_indices):
-        items=[parts[i] for i in ids];first=items[0]
-        names=[visible_name(x.name,x.path) for x in items]
-        name=next((n for n in names if n!='Element bez nazwy'),'Element bez nazwy')
-        unit=first.volume*1e-9*density
-        rows.append((name,len(items),round(first.volume,4),round(unit,5),
-                     round(sum(x.volume for x in items)*1e-9*density,5),visible_path(first.path)))
-    return sorted(rows,key=lambda x:(x[0],x[2]))
+    groups=geometry_groups(parts) if group_indices is None else group_indices
+    return sorted((_bill_row(parts,density,ids) for ids in groups),key=lambda row:(row[0],row[2]))
 
 
 def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
@@ -276,25 +281,34 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
     headers=['Rodzaj zmiany','Różnica nazw A/B','Nazwa A','Nazwa B','Ścieżka A','Ścieżka B',
              'Różnica X [mm]','Różnica Y [mm]','Różnica Z [mm]','Przesunięcie środka [mm]',
              'Różnica objętości [mm³]','Uwagi','Obrót dopasowania [°]','Pewność dopasowania','Materiał wspólny [mm³]','Materiał dodany [mm³]','Materiał usunięty [mm³]','Weryfikacja różnic']
-    renamed_rows=[(a[r.a_index].name,b[r.b_index].name,a[r.a_index].path,b[r.b_index].path)
-                  for r in records if r.a_index is not None and r.b_index is not None
-                  and (r.name_changed or r.status=='RENAMED') and r.status in ('SAME','RENAMED')]
-    if renamed_rows:
-        write_csv(out/'NAZWY_TE_SAME_GEOMETRIE.csv',
-                  ['Nazwa A','Nazwa B','Ścieżka A','Ścieżka B'],renamed_rows)
-    renamed_changed=[(a[r.a_index].name,b[r.b_index].name,a[r.a_index].path,b[r.b_index].path)
-                     for r in records if r.status=='CHANGED' and r.name_changed
-                     and r.a_index is not None and r.b_index is not None]
-    if renamed_changed:
-        write_csv(out/'NAZWY_ZMIENIONA_GEOMETRIA.csv',
-                  ['Nazwa A','Nazwa B','Ścieżka A','Ścieżka B'],renamed_changed)
-    diagnostic={'zmienione_rewizje':sum(r.status=='CHANGED' for r in records),
+    renamed_rows=[];renamed_changed=[]
+    unchanged_count=changed_count=changed_names=0
+    for record in records:
+        if record.status in ('SAME','RENAMED'):
+            unchanged_count+=1
+            if not (record.name_changed or record.status=='RENAMED'):continue
+            changed_names+=1
+            target=renamed_rows
+        elif record.status=='CHANGED':
+            changed_count+=1
+            if not record.name_changed:continue
+            target=renamed_changed
+        else:
+            continue
+        if record.a_index is not None and record.b_index is not None:
+            left,right=a[record.a_index],b[record.b_index]
+            target.append((left.name,right.name,left.path,right.path))
+    for filename,name_rows in (('NAZWY_TE_SAME_GEOMETRIE.csv',renamed_rows),
+                          ('NAZWY_ZMIENIONA_GEOMETRIA.csv',renamed_changed)):
+        if name_rows:
+            write_csv(out/filename,['Nazwa A','Nazwa B','Ścieżka A','Ścieżka B'],name_rows)
+    diagnostic={'zmienione_rewizje':changed_count,
                 'zmieniona_geometria_i_nazwa':len(renamed_changed),
-                'dobor_podobnych_rewizji':(report_context or {}).get('revision_overlap'),
-                'bez_zmian_geometrii':len([r for r in records if r.status in ('SAME','RENAMED')]),
+                'dobor_podobnych_rewizji':context_info.get('revision_overlap'),
+                'bez_zmian_geometrii':unchanged_count,
                 'nazwy_rozne_geometria_ta_sama':len(renamed_rows),
                 'statusy_szczegolowe':dict(counts),
-                'wyrównanie':(report_context or {}).get('alignment',{}),
+                'wyrównanie':context_info.get('alignment',{}),
                 'zasada':'SAME = identyczna geometria i położenie po wyrównaniu; nazwa jest informacją niezależną'}
     (out/'DIAGNOSTYKA_DOPASOWANIA.json').write_text(json.dumps(diagnostic,ensure_ascii=False,indent=2),encoding='utf8')
     color_check={}
@@ -376,7 +390,8 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
                 groups_b=safe_groups(b,"B",44,76,known_groups=seeds)
         if progress:progress(f'BOM A+B ukończony po {perf_counter()-bom_start:.1f} s; grup B: {len(groups_b)}.')
         stage.update(reports="zapisywanie_bom",report_percent=78)
-        bom_a=_bill(a,density,groups_a);bom_b=_bill(b,density,groups_b)
+        bom_a=_bill(a,density,groups_a)
+        bom_b=bom_a if b is a else _bill(b,density,groups_b)
         from .material_mass_report import render_mass_report
         (out/'MASA_MATERIALY.html').write_text(render_mass_report(bom_a,bom_b,density,scope_note),encoding='utf-8')
         for role,parts,groups in [('A',a,groups_a),('B',b,groups_b)]:
@@ -391,11 +406,11 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
                 ' kosztownych testów B-Rep. Takie same części o różnych definicjach CAD mogą pozostać w osobnych pozycjach. '+
                 'Aby je połączyć, wybierz w Ustawieniach „BOM dokładny”.')
         bom_seconds=perf_counter()-bom_start
+    if '_timings' in context_info:
+        context_info['_timings']['bom_seconds']=bom_seconds
     total_a=sum(s.volume*density*1e-9 for s in a)
-    total_b=sum(s.volume*density*1e-9 for s in b)
+    total_b=total_a if b is a else sum(s.volume*density*1e-9 for s in b)
     same_geometry=counts.get('SAME',0)+counts.get('RENAMED',0)
-    changed_names=sum(bool(r.name_changed or r.status=='RENAMED')
-                      for r in records if r.status in ('SAME','RENAMED'))
     palette={**COLORS,**(REVISION_COLORS if revision_style else {}),**MATERIAL_COLORS,**(colors or {})}
     if revision_style:
         palette['CHANGED']=palette['CHANGED_NEW']
@@ -473,9 +488,9 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
                        '<th>Pierwszy Common [s]</th><th>Dodatkowe próby [s]</th>'
                        '<th>Łączny czas operacji [s]</th><th>Uwagi</th></tr></thead><tbody>'
                        + ''.join(rows) + '</tbody></table></details>')
-    partial_material=bool((context_info.get('revision_overlap') or {}).get('incomplete') or counts.get('UNCERTAIN') or material_errors)
+    partial_material=bool(overlap.get('incomplete') or counts.get('UNCERTAIN') or material_errors)
     if partial_material:
-        reason=(context_info.get('revision_overlap') or {}).get('reason','Niepotwierdzone pozycje lub niepełne obliczenia materiału.')
+        reason=overlap.get('reason','Niepotwierdzone pozycje lub niepełne obliczenia materiału.')
         message='Raport częściowy: nie potwierdzono wszystkich różnic materiału. Elementy wymagające sprawdzenia oznaczono osobno. Masy pochodzą z importowanych brył; część geometrii wymaga weryfikacji. '+str(reason)
         notices.append('<div class="panel" role="alert"><strong>'+html.escape(message)+'</strong></div>')
         (out/'ANALIZA_NIEKOMPLETNA.txt').write_text(message+'\n',encoding='utf8')

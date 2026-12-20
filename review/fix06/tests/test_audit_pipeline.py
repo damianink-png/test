@@ -193,3 +193,111 @@ def test_broad_bounds_contain_exact_bounds_without_extrema(monkeypatch):
     assert cache.calculations == 0
     assert cache.broad_calculations == 1
     assert cache.broad_hits == 1
+
+
+@pytest.mark.parametrize('worker', [False, True])
+def test_disabled_import_cache_does_not_repeat_key_lookup(tmp_path, monkeypatch, worker):
+    from dsac29 import import_cache, parallel_import, step_io
+
+    model = tmp_path / 'model.step'
+    model.write_bytes(b'validated by stub')
+    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'off')
+    calls = []
+    original = import_cache.cache_key
+
+    def counted(path, **kw):
+        calls.append(path)
+        return original(path, **kw)
+
+    monkeypatch.setattr(import_cache, 'cache_key', counted)
+    monkeypatch.setattr(step_io, 'load_step', lambda *args, **kwargs: copies(1))
+    if worker:
+        parallel_import.import_worker(model, tmp_path / 'worker', 2)
+    else:
+        assert len(import_cache.load_step_persistent(model)) == 1
+    assert len(calls) <= 1
+
+
+def test_malformed_persistent_import_index_falls_back_to_real_source(tmp_path, monkeypatch):
+    from dsac29 import import_cache, step_io
+
+    monkeypatch.setenv('DSCOMPARE_IMPORT_CACHE', 'on')
+    monkeypatch.setenv('DSCOMPARE_CACHE_DIR', str(tmp_path / 'cache'))
+    source = tmp_path / 'p.step'
+    source.write_bytes(b'model')
+    key = import_cache.cache_key(source)[0]
+    folder = import_cache.root_dir() / key[:2] / key
+    folder.mkdir(parents=True)
+    (folder / 'READY.json').write_text('[]')
+    original = copies(2)
+    monkeypatch.setattr(step_io, 'load_step', lambda *args, **kw: original)
+    assert import_cache.load_step_persistent(source) is original
+
+
+def test_parallel_import_keeps_split_utf8_and_final_worker_messages(tmp_path, monkeypatch):
+    from dsac29 import parallel_import as worker
+
+    models = [tmp_path / 'A.step', tmp_path / 'B.step']
+    for model in models:
+        model.write_bytes(b'model')
+    monkeypatch.setattr(worker, '_worker_command', lambda path, folder, count: folder)
+    monkeypatch.setattr(worker.time, 'sleep', lambda delay: None)
+    monkeypatch.setattr(worker, 'read_cache', lambda folder: (copies(1), {}))
+
+    class Process:
+        def __init__(self, path, **kwargs):
+            self.events = path / '_POSTEP_V37.jsonl'
+            (path / 'import_timing.json').write_text('{"import_s":0.1}')
+            self.polls = 0
+            self.returncode = None
+
+        def poll(self):
+            self.polls += 1
+            if self.polls == 1:
+                self.events.write_bytes(b'{"tekst":"Za' + bytes([0xc5]))
+            if self.polls == 2:
+                with self.events.open('ab') as stream:
+                    stream.write(bytes([0x82]) + b'adowano"}\n{bad}\n{"tekst":"Gotowe"}')
+                self.returncode = 0
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 1
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+    monkeypatch.setattr(worker.subprocess, 'Popen', Process)
+    messages = []
+    worker.load_pair(*models, tmp_path / 'out', progress=messages.append)
+    for role in 'AB':
+        assert [m for m in messages if m.startswith(f'Model {role}: ')] == [
+            f'Model {role}: Załadowano', f'Model {role}: Gotowe']
+
+
+def test_cli_passes_bom_timing_without_reloading_summary(tmp_path, monkeypatch):
+    from pathlib import Path
+    from dsac29 import cli
+    from dsac29.step_io import ColoredDocument
+
+    source = tmp_path / 'test.step'
+    output = tmp_path / 'report'
+    doc = ColoredDocument()
+    doc.add(copies(1)[0].shape, 'part', (.2, .5, .7))
+    doc.write(source)
+    read = Path.read_text
+    reads = []
+
+    def spy(path, *args, **kwargs):
+        if path.name == 'PODSUMOWANIE.json':
+            reads.append(path)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'read_text', spy)
+    cli.process(str(source), str(source), str(output), step=False, diff_step=False,
+                revision_style=True, full_bom=True, progress=None)
+    summary = json.loads(read(output / 'PODSUMOWANIE.json', encoding='utf-8'))
+    timings = json.loads(read(output / 'CZASY_ANALIZY.json', encoding='utf-8'))
+    assert summary['statuses'] == {'SAME': 1}
+    assert summary['bom_seconds'] == timings['bom_grouping_s']
+    assert not reads
