@@ -1,5 +1,8 @@
 """Verify the two production preparation commands against the pinned archive."""
 import json
+from importlib.util import find_spec
+import pkgutil
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -43,3 +46,12 @@ def test_assembled_package_contract(tmp_path):
     rust = (desktop / 'src-tauri/src/lib.rs').read_text(encoding='utf8')
     assert rust.count("pub mod progress_tail;") == 1
     assert 'massPreview' in rust and 'DIAGNOSTYKA_SCIAN.txt' in rust
+    builder = (tmp_path / 'BUDUJ_WINDOWS.ps1').read_text(encoding='utf8')
+    assert '--additional-hooks-dir hooks' in builder and '--collect-all OCP' not in builder
+    hook = runpy.run_path(str(tmp_path / 'hooks/hook-OCP.py'))
+    modules = set(hook['hiddenimports'])
+    packages = find_spec('OCP').submodule_search_locations
+    expected = {entry.name for entry in pkgutil.iter_modules(packages, prefix='OCP.')}
+    assert {'OCP.OCP', 'OCP.TopoDS', 'OCP.STEPCAFControl', 'OCP.BOPAlgo'} <= expected
+    assert modules == expected | {'OCP'}
+    assert hook['datas']  # Distribution metadata is still packaged.
