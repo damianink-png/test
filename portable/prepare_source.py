@@ -43,8 +43,9 @@ def prepare_bridge(path):
     mass = ' }else if r.mode=="mass"{let list=out.join("inputs.json");'
     changes = (
         ('"BOM_A.csv","BOM_B.csv"', '"BOM_A.csv","BOM_B.csv","BOM_A.html","BOM_B.html","_POSTEP_V37.jsonl"'),
-        ('fs::read_to_string(job.folder.join("_POSTEP_V37.jsonl")).unwrap_or_default()',
-         'progress_tail::read(&job.folder.join("_POSTEP_V37.jsonl"),100).unwrap_or_default()'),
+        ('let history=fs::read_to_string(job.folder.join("_POSTEP_V37.jsonl")).unwrap_or_default();\n'
+         ' let values=history.lines().rev().filter_map(|line|serde_json::from_str::<Value>(line).ok()).take(100).collect::<Vec<_>>();',
+         'let values=progress_tail::values(&job.folder.join("_POSTEP_V37.jsonl"),100).unwrap_or_default();'),
         ('density>1e9', 'density>25000.'),
         ('1.0..=1000000.0', '1.0..=50000.0'),
         (diagnostic, ' if r.mode=="diagnostic"&&!r.files.is_empty()&&r.files.len()!=2{return Err("Wybierz dwa pliki STEP".into())}\n' + diagnostic),

@@ -1,3 +1,4 @@
+use serde_json::Value;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
@@ -7,31 +8,63 @@ pub fn read(path: &Path, count: usize) -> io::Result<String> {
 }
 
 fn read_counted(path: &Path, count: usize) -> io::Result<(String, u64)> {
-    if count == 0 { return Ok((String::new(), 0)); }
+    let tail = scan(path, count)?;
+    let text = String::from_utf8_lossy(&tail.bytes[tail.first_line..]);
+    Ok((text.into_owned(), tail.bytes.len() as u64))
+}
+
+/// The native job snapshot needs the parsed records, newest first.
+pub(crate) fn values(path: &Path, count: usize) -> io::Result<Vec<Value>> {
+    scan(path, count).map(|tail| tail.events)
+}
+
+#[derive(Default)]
+struct Tail {
+    bytes: Vec<u8>,
+    first_line: usize,
+    events: Vec<Value>,
+}
+
+fn scan(path: &Path, count: usize) -> io::Result<Tail> {
+    let mut tail = Tail::default();
+    if count == 0 {
+        return Ok(tail);
+    }
+
     let mut file = File::open(path)?;
     let mut offset = file.metadata()?.len();
-    let mut bytes = Vec::new();
-    let mut read_bytes = 0;
     let mut block = 8192_u64;
-    loop {
+    while offset > 0 {
         let size = offset.min(block) as usize;
         offset -= size as u64;
         file.seek(SeekFrom::Start(offset))?;
-        let mut chunk = vec![0; size];
+        let mut chunk = Vec::with_capacity(size + tail.bytes.len());
+        chunk.resize(size, 0);
         file.read_exact(&mut chunk)?;
-        read_bytes += size as u64;
-        chunk.extend_from_slice(&bytes);
-        bytes = chunk;
-        // A first partial line may accidentally parse as valid JSON. Ignore
-        // it until its beginning is read, also avoiding partial UTF-8 input.
-        let start = if offset == 0 { 0 } else {
-            bytes.iter().position(|b| *b == b'\n').map(|i| i + 1).unwrap_or(bytes.len())
+
+        // Only a prefix of the previous block is still incomplete. Leave
+        // earlier bytes pending until we find a newline or the start of file.
+        // This is also safe for UTF-8 characters split across two blocks.
+        let end = size + tail.first_line;
+        tail.first_line = if offset == 0 {
+            0
+        } else {
+            chunk.iter().position(|&b| b == b'\n').map_or(end, |i| i + 1)
         };
-        let text = String::from_utf8_lossy(&bytes[start..]);
-        let valid = text.lines().rev().filter(|line| serde_json::from_str::<serde_json::Value>(line).is_ok()).take(count).count();
-        if valid >= count || offset == 0 { return Ok((text.into_owned(), read_bytes)); }
+        chunk.extend_from_slice(&tail.bytes);
+        tail.bytes = chunk;
+        let fresh = String::from_utf8_lossy(&tail.bytes[tail.first_line..end]);
+        for line in fresh.lines().rev() {
+            if let Ok(value) = serde_json::from_str(line) {
+                tail.events.push(value);
+                if tail.events.len() == count {
+                    return Ok(tail);
+                }
+            }
+        }
         block = block.saturating_mul(2);
     }
+    Ok(tail)
 }
 
 #[cfg(test)]
