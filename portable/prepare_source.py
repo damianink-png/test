@@ -53,6 +53,10 @@ print('PORTABLE_NATIVE_COMPLETION_READ_PATCH_PASS', flush=True)
 
 # Extend the existing diagnostic worker to accept a pair of STEP files.
 p=out/'desktop/src-tauri/src/lib.rs';s=p.read_text(encoding='utf8')
+# Reject inputs declined by the Python worker before creating a job folder.
+for old,new in (('density>1e9','density>25000.'),('1.0..=1000000.0','1.0..=50000.0')):
+ if s.count(old)!=1:raise RuntimeError('Unexpected settings validator: '+old)
+ s=s.replace(old,new)
 anchor=' if r.mode=="mass"&&r.files.is_empty()'
 assert s.count(anchor)==1
 s=s.replace(anchor,' if r.mode=="diagnostic"&&!r.files.is_empty()&&r.files.len()!=2{return Err("Wybierz dwa pliki STEP".into())}\n'+anchor)
