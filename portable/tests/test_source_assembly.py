@@ -5,6 +5,7 @@ import pkgutil
 import runpy
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,14 @@ def test_assembled_package_contract(tmp_path):
     assert package['version'] == lock['version'] == lock['packages']['']['version'] == tauri['version'] == version
     assert lock['packages']['']['dependencies'] == package['dependencies']
     assert all(f'node_modules/{name}' in lock['packages'] for name in package['dependencies'])
-    assert json.loads((tmp_path / 'build_info.json').read_text(encoding='utf8'))['portable_version'] == version
+    info = json.loads((tmp_path / 'build_info.json').read_text(encoding='utf8'))
+    assert info['portable_version'] == info['version'] == version
+    assert all(version in info[key] for key in ('build_label', 'revision', 'ui_revision'))
+    for crate in (desktop / 'src-tauri', PORTABLE / 'launcher'):
+        manifest = tomllib.loads((crate / 'Cargo.toml').read_text(encoding='utf8'))['package']
+        locked = tomllib.loads((crate / 'Cargo.lock').read_text(encoding='utf8'))['package']
+        assert manifest['version'] == version
+        assert [p['version'] for p in locked if p['name'] == manifest['name']] == [version]
     native = (tmp_path / 'dsac29/native_session.py').read_text(encoding='utf8')
     assert native.count("read_deadline = min(started + timeout_s, time.monotonic() + 1.0)") == 1
     rust = (desktop / 'src-tauri/src/lib.rs').read_text(encoding='utf8')
