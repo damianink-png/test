@@ -96,7 +96,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Svelte check failed'}
           npm test
           if($LASTEXITCODE -ne 0){throw 'Frontend tests failed'}
-          cargo test --manifest-path src-tauri/Cargo.toml --lib --locked
+          cargo test --manifest-path src-tauri/Cargo.toml --lib --tests --locked
           if($LASTEXITCODE -ne 0){throw 'Core tests failed'}
           npm run tauri -- build --no-bundle
           if($LASTEXITCODE -ne 0){throw 'Desktop build failed'}

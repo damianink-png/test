@@ -1,5 +1,14 @@
 import {it,expect} from 'vitest';
-import {massSummary,stepPaths,hasTranslation,hasPlacement,defaults,paletteKeys,paletteLabels,restorePalette} from '../src/model';
+import {massSummary,stepPaths,hasTranslation,hasPlacement,defaults,paletteKeys,paletteLabels,restorePalette,validate} from '../src/model';
+
+it('matches the native density, solid and opacity limits before launching', () => {
+  expect(validate({...defaults, density:25000, maxSolids:50000, oldAlpha:0})).toBe('');
+  expect(validate({...defaults, oldAlpha:1})).toBe('');
+  for (const invalid of [{density:25001}, {maxSolids:50001}, {maxSolids:1.5},
+    {oldAlpha:NaN}, {oldAlpha:1.01}, {oldAlpha:-0.01}]) {
+    expect(validate({...defaults, ...invalid})).not.toBe('');
+  }
+});
 it('formats the actual mass worker payload and rejects missing totals',()=>{expect(massSummary({masa_calosci_kg:44.931862,liczba_bryl:553,liczba_plikow:1,gestosc_kg_m3:7850})).toEqual({mass:44.931862,solids:553,models:1,density:7850,partial:false});expect(massSummary({masa_calosci_kg:12.3,analysis_complete:false})?.partial).toBe(true);expect(massSummary(null)).toBeNull();expect(massSummary({masa_calosci_kg:Infinity})).toBeNull()});
 it('accepts Windows, Unicode and uppercase STEP drops but rejects folders and other files',()=>{expect(stepPaths(['C:\\Modele\\Osłona.STEP','C:\\Modele\\Osłona.STEP','D:\\B.stp'])).toHaveLength(2);expect(()=>stepPaths(['C:\\folder'])).toThrow();expect(()=>stepPaths(['A.step','B.exe'])).toThrow()});
 it('does not present unresolved placeholders as a measured zero shift',()=>{const q={token:'t',material_unverified:false,reason:'',unverified_A:0,unverified_B:0,translation_mm:[0,0,0]};expect(hasTranslation(q)).toBe(false);expect(hasTranslation({...q,translation_mm:[507.4569,-249.1752,524]})).toBe(true);expect(hasTranslation({...q,unresolved:true,translation_mm:[1,2,3]})).toBe(false);expect(defaults.bomCsv).toBe(false)});

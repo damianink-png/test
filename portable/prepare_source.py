@@ -31,6 +31,9 @@ for name in ('desktop/package.json','desktop/package-lock.json','desktop/src-tau
 p=out/'desktop/src-tauri/Cargo.toml';p.write_text(p.read_text(encoding='utf8').replace('version = "0.5.1"',f'version = "{version}"',1),encoding='utf8')
 p=out/'desktop/src-tauri/Cargo.lock';s,n=re.subn(r'(\[\[package\]\]\nname = "dscompare-desktop"\nversion = )"0\.5\.1"',rf'\g<1>"{version}"',p.read_text(encoding='utf8'));assert n==1;p.write_text(s,encoding="utf8")
 (out/'desktop/tests/usability.test.ts').write_bytes((here/'tests/model.test.ts').read_bytes())
+integration=out/'desktop/src-tauri/tests'
+integration.mkdir(exist_ok=True)
+(integration/'desktop_contracts.rs').write_bytes((here/'tests/desktop_contracts.rs').read_bytes())
 checked=0
 for name,digest in manifest['sha256'].items():
  if name.startswith('dsac29/') or name in ('DSCompareV3.py','requirements.txt','BUDUJ_WINDOWS.ps1'):

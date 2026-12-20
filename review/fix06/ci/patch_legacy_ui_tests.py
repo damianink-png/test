@@ -53,3 +53,22 @@ replace(
     assert (folder/'ZMIANY.csv').exists()""")
 p.write_text(s,encoding="utf-8")
 print("DSCOMPARE_LEGACY_UI_REGRESSIONS_UPDATED_PASS",p,flush=True)
+
+# The picker test changes both output and theme. Exercise the unsaved-settings
+# prompt explicitly so headless CI never waits for a physical button click.
+p=Path(sys.argv[1])/"tests"/"test_r7_improvements.py"
+s=p.read_text(encoding="utf-8")
+replace(
+""" w.a.choose();assert Path(w.a.path.text())==picked
+ w.close()""",
+""" w.a.choose();assert Path(w.a.path.text())==picked
+ from PySide6.QtWidgets import QMessageBox
+ prompts=[]
+ def discard(parent,title,message,buttons,default):
+  assert parent is w and default==QMessageBox.Cancel and buttons & QMessageBox.Discard
+  prompts.append(title)
+  return QMessageBox.Discard
+ monkeypatch.setattr(QMessageBox,'question',discard)
+ assert w.close()
+ assert prompts==['Niezapisane ustawienia']""")
+p.write_text(s,encoding="utf-8")

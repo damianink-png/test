@@ -89,11 +89,22 @@ with sync_playwright() as p:
  work.locator('.scene.maximized').wait_for()
  work.get_by_role('button',name='Zakończ pełny ekran',exact=True).click()
  assert not copies.first.is_checked() and work.locator('header strong').inner_text()=='4,931862 kg'
+ frame.locator('body').evaluate("""() => {
+    window.massCommands = [];
+    window.addEventListener('message', e => {
+      if (e.data?.action === 'massSelection') window.massCommands.push(e.data.excluded);
+    });
+ }""")
  work.get_by_role('button',name='Pokaż całe złożenie').click()
  assert not copies.first.is_checked()
  frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached')
  work.get_by_role('button',name='Tylko wliczane').click()
  frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
+ selection_messages=frame.locator('body').evaluate('()=>window.massCommands')
+ copies.first.check()
+ frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached',timeout=4000)
+ copies.first.uncheck()
+ frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached',timeout=4000)
  branch.click()
  frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
  assert inspected_parts()==[0,2]
@@ -213,6 +224,23 @@ with sync_playwright() as p:
  assert page.get_by_label('Wyniki porównania').count()==1
  page.get_by_role('button',name='Nowe porównanie',exact=True).click();page.wait_for_timeout(200)
  assert page.get_by_label('Wyniki porównania').count()==0
+ idle_count=page.evaluate("window.__calls.filter(c=>c.cmd==='poll_job').length")
+ page.wait_for_timeout(1650)
+ idle_delta=page.evaluate("window.__calls.filter(c=>c.cmd==='poll_job').length")-idle_count
+ # A small job can already be finished when start_job returns its first snapshot.
+ page.evaluate("""() => {
+   const api=window.__TAURI_INTERNALS__, invoke=api.invoke;
+   api.invoke=async (cmd,args) => {
+     const value=await invoke(cmd,args);
+     if(cmd!=='start_job')return value;
+     return window.__job={...value,running:false,summary:window.__fixture};
+   };
+ }""")
+ drop(['old.step','new.step'],'a')
+ page.get_by_role('button',name='Porównaj rewizje',exact=True).click()
+ page.get_by_role('heading',name='Wyniki porównania',exact=True).wait_for(timeout=4000)
+ assert idle_delta==0, f'Unnecessary idle poll_job calls: {idle_delta}'
+ assert selection_messages==[[],[0]], selection_messages
  assert not errors,errors
  print('USABILITY_BROWSER_PASS: native SDK drop events at 125% DPI, A/B and batch drops, dedup/rejection, formatted mass, HTML BOM routing, inline results/external HTML 3D, fresh comparison/stale job reset, 480–1920px layouts, unresolved alignment, automatic partial report, correct new-comparison placement, active-job guard',flush=True)
  # Exercise the shipped WebGL template with the existing paired scene fixture.
