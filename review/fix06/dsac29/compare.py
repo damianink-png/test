@@ -7,12 +7,12 @@ from dataclasses import dataclass
 from typing import Optional
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from itertools import product
+from itertools import chain, product
 from math import floor
 from time import perf_counter
 import numpy as np
 from .names import canonical,genuine_rename
-from .geometry import SolidInfo, candidate, equivalent_world, equivalent_rigid, dist,close
+from .geometry import SolidInfo, candidate, equivalent_world, equivalent_rigid, dist
 from . import trace_r22 as trace
 from .native_guard import NativeGeometryFailure,guarded_world_reexport,guarded_registered_world,guarded_world_equivalent
 
@@ -82,15 +82,6 @@ def _nearby(cells, part, size):
         yield from cells.get((ix + dx, iy + dy, iz + dz), ())
 
 
-def _topology_id(s: SolidInfo):
-    """TShape identity ignores occurrence placement, but not geometry.
-
-    It is only a memoization key. A positive cached B-Rep check must exist
-    between two different TShape identities before recycling its result.
-    """
-    return hash(s.shape.TShape())
-
-
 def _location_matrix(s: SolidInfo):
     t = s.shape.Location().Transformation()
     matrix=np.array([[t.Value(i,j) for j in range(1,5)]
@@ -142,7 +133,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         # exact proof, not a probabilistic fingerprint of a CAD shape.
         if progress:progress(f'R11: {len(a)} identycznych wystąpień; bez testów B-Rep.')
         return [Record(i,i,'SAME','Ten sam źródłowy STEP (SHA-256); niezmieniona geometria, nazwy i położenia',confidence='Identyczna zawartość STEP') for i in range(len(a))]
-    from .step_reexport_tolerance import coarse_candidate,reexport_equivalent_world,search_radius,world_candidate
+    from .step_reexport_tolerance import coarse_candidate,search_radius,world_candidate
     free_a=set(range(len(a))); free_b=set(range(len(b)))
     norm_a=[_normalized_name(p.name) for p in a]
     norm_b=[_normalized_name(p.name) for p in b]
@@ -231,8 +222,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
     started = perf_counter()
     # Exporter-dependent mass integration drift also affects small assemblies.
     # A wider candidate lookup never widens the subsequent geometry tolerance.
-    broad_world_lookup=True
-    lookup_radius=search_radius(tolerance) if broad_world_lookup else tolerance
+    lookup_radius=search_radius(tolerance)
     lookup_a,lookup_b=a,b
     if registered_lookup:
         # Integrated mass centroids are not geometric placement evidence.
@@ -243,6 +233,19 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         lookup_b=[SimpleNamespace(center=p) for p in cad_b]
     cells = _spatial_index(lookup_b, free_b, lookup_radius)
     mass_cells=_spatial_index(b,free_b,lookup_radius) if registered_lookup else None
+
+    def world_neighbours(i):
+        """Query each index in its own coordinate system, including retries."""
+        primary = _nearby(cells, lookup_a[i], lookup_radius)
+        if mass_cells is None:
+            return list(primary)
+        fallback = _nearby(mass_cells, a[i], lookup_radius)
+        return dict.fromkeys(chain(primary, fallback))
+
+    def within_lookup(i,j,mass_distance):
+        return mass_distance <= lookup_radius or (
+            registered_lookup and np.linalg.norm(cad_a[i]-cad_b[j]) <= lookup_radius)
+
     # Only near-equidistant candidates use the existing CAD inertia/area
     # invariants as a SOFT priority. Do not change any native proof or filter.
     from .fingerprint_priority import FingerprintPriority
@@ -255,18 +258,17 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         for i,s in enumerate(a):
             if cancelled and cancelled():raise Cancelled('Przerwano analizę')
             if i in free_a and i not in empty_neighborhoods:
-                nearby=list(_nearby(cells,lookup_a[i],lookup_radius))
-                if registered_lookup:nearby.extend(_nearby(mass_cells,s,lookup_radius))
+                nearby=world_neighbours(i)
                 if not nearby:empty_neighborhoods.add(i)
             else:
                 nearby=()
-            js = [j for j in dict.fromkeys(nearby)
+            js = [j for j in nearby
                   if j in free_b
                   and (norm_a[i] == norm_b[j]) == names_equal
-                  and (np.linalg.norm(lookup_a[i].center-lookup_b[j].center)<=lookup_radius or (registered_lookup and dist(s,b[j])<=lookup_radius)) and
+                  and within_lookup(i,j,dist(s,b[j])) and
                   (candidate(s,b[j],tolerance) or
                    coarse_candidate(s,b[j],tolerance) or
-                   (broad_world_lookup and world_candidate(s,b[j],tolerance)))]
+                   world_candidate(s,b[j],tolerance))]
             js.sort(key=lambda j:(dist(s,b[j]),abs(s.volume-b[j].volume),j))
             if len(js)>1:
                 js=fingerprint_rank.world_ties(s,js,b,tolerance)
@@ -341,7 +343,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                             if not same:
                                 same=trace.brep_call('equivalent_world_isolated' if isolated else 'equivalent_world',
                                     i,j,bounded_world if isolated else equivalent_world,s,b[j],tolerance)
-                            if not same and (coarse_candidate(s,b[j],tolerance) or (broad_world_lookup and world_candidate(s,b[j],tolerance))):
+                            if not same and (coarse_candidate(s,b[j],tolerance) or world_candidate(s,b[j],tolerance)):
                                 same=trace.brep_call('reexport_world_fallback',i,j,bounded_reexport,s,b[j],tolerance)
                     except NativeGeometryFailure as exc:
                         recovered=repeated_world_recovery.recover(i,j,exc,progress)
@@ -398,17 +400,19 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         proof_edges={}
         for i in sorted(free_a):
             s=a[i]
-            for j in _nearby(cells,s,lookup_radius):
-                if j not in free_b or dist(s,b[j])>lookup_radius:
+            for j in world_neighbours(i):
+                if j not in free_b:
                     continue
                 key=(group_a[i],group_b[j])
                 anchor=world_anchors.get(key)
                 if anchor is None:
                     continue
+                distance=dist(s,b[j])
+                if not within_lookup(i,j,distance):
+                    continue
                 ai,bj=anchor
                 if not _relative_location_is_same(s,a[ai],b[j],b[bj],tolerance):
                     continue
-                distance=dist(s,b[j])
                 proof_edges[i,j]=(distance/max(lookup_radius,1e-8)
                                   +.04*int(norm_a[i]!=norm_b[j]))
         rescued=0
