@@ -272,7 +272,10 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
             elif rec:
                 baseline=sum(r.status in ('SAME','RENAMED') for r in rec)
                 population=min(len(a),len(b))
-                if baseline<max(2,ceil(.20*population)):
+                # One independently verified pair covers both single-part
+                # files. A lone match in a larger assembly is still weak.
+                required=1 if len(a)==len(b)==1 else max(2,ceil(.20*population))
+                if baseline<required:
                     alignment.update(status='unresolved_no_hypothesis',
                         reason='Nie potwierdzono globalnego przesunięcia; oryginalne współrzędne zachowane. '
                                'Przy mocno zmienionych rewizjach istnieje możliwość niewykrytego przesunięcia.')
