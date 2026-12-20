@@ -200,7 +200,11 @@ def assemble(target):
         raise RuntimeError('CAD source syntax failed')
     info_path=target/'build_info.json'
     info=json.loads(info_path.read_text(encoding='utf-8-sig'))
-    info.update(revision=f'Portable {version} — podgląd podzłożeń w analizie masy i kolory zmian materiału',
+    info.update(version=version, build_label=f'DS Compare Portable {version}',
+                revision=f'Portable {version} — porównanie wystąpień, analiza masy i podgląd 3D',
+                ui_revision=f'Svelte 5 / Tauri 2 Desktop {version}',
+                base_validation_status=info.get('validation_status'),
+                validation_status='See desktop-portable.yml for the build and test results of source_commit.',
                 portable_version=version,
                 source_commit=os.environ.get('GITHUB_SHA','local_uncommitted'),
                 source_assembly='portable/prepare_source.py + portable/assemble_engine.py')
