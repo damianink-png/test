@@ -20,6 +20,29 @@ def test_topology_and_analytic_surface_details():
     assert not cylinder['errors']
 
 
+def test_inspection_isolates_one_failed_surface_and_keeps_native_indices(monkeypatch):
+    from OCP import BRepAdaptor
+    shape = BRepPrimAPI_MakeBox(10., 20., 30.).Shape()
+    expected = diagnostic._shape_details(shape)
+    original = BRepAdaptor.BRepAdaptor_Surface
+    visited = []
+
+    def fail_on_second(face, restriction):
+        visited.append(face)
+        if len(visited) == 2:
+            raise RuntimeError("unavailable face")
+        return original(face, restriction)
+
+    monkeypatch.setattr(BRepAdaptor, "BRepAdaptor_Surface", fail_on_second)
+    details = diagnostic._shape_details(shape)
+    assert len(visited) == 6
+    assert details["errors"] == [{"operation": "face_1", "error": "RuntimeError: unavailable face"}]
+    assert details["faces"][1] == {"index": 1, "unavailable": True}
+    assert details["faces"][2:] == expected["faces"][2:]
+    assert details["edges"] == expected["edges"]
+    assert details["vertex_bounds_mm"] == expected["vertex_bounds_mm"]
+
+
 def test_one_inspection_per_definition_with_every_placement(tmp_path, monkeypatch):
     from dsac29 import step_io
     base=describe(BRepPrimAPI_MakeBox(1.,2.,3.).Shape(),'part','assembly/part')
