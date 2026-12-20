@@ -246,3 +246,40 @@ def test_repeated_policy_does_not_hide_stationary_native_failure(monkeypatch):
     monkeypatch.setattr(engine,'equivalent_world',fail)
     rows=compare(old,new,revision_only=True,exact_serialization=False,step_reexport_tolerance=True)
     assert Counter(r.status for r in rows)=={'UNCERTAIN':2,'REMOVED':1,'ADDED':1}
+
+
+@pytest.mark.parametrize("name", ["part", "X14920_AF2_PRT"])
+def test_shared_label_does_not_suppress_unique_geometry_movement(name):
+    # Many exporters put the same product name on unrelated shapes. Only
+    # the small bolts repeat. The large plate has one distinct occurrence.
+    bolts = [replace(p, name=name) for p in parts(count=4)]
+    plate = describe(BRepPrimAPI_MakeBox(97., 33., 8.).Shape(), name, "plate")
+    moved = _relocate(plate, np.eye(3), np.array([0., 500., 0.]))
+    moved_bolt = _relocate(bolts[3], np.eye(3), np.array([0., 600., 0.]))
+    old = [*bolts, plate]
+    new = [*bolts[:3], moved_bolt, moved]
+    rows = compare(old, new, revision_only=True)
+    assert Counter(row.status for row in rows) == {'SAME':3, 'ADDED':1, 'REMOVED':1, 'MOVED':1}
+    movement, = [row for row in rows if row.status == 'MOVED']
+    assert (movement.a_index, movement.b_index) == (4, 4)
+    assert movement.distance_mm == pytest.approx(500.)
+    assert sorted(row.a_index for row in rows if row.a_index is not None)==list(range(5))
+    assert sorted(row.b_index for row in rows if row.b_index is not None)==list(range(5))
+
+
+def test_registered_crash_retains_stationary_proofs_and_marks_only_failed_pair(monkeypatch):
+    from dsac29 import native_guard
+    old = parts(count=600)
+    new = list(old)
+    old.append(describe(BRepPrimAPI_MakeBox(100.,40.,9.).Shape(), "plate", "A"))
+    other = describe(BRepPrimAPI_MakeBox(100.,40.,9.).Shape(), "plate", "B")
+    new.append(_relocate(other, np.eye(3), np.array([0., 500., 0.])))
+    calls = []
+    def crash(*args, **kwargs):
+        calls.append(True)
+        raise native_guard.NativeGeometryFailure("simulated rigid crash")
+    monkeypatch.setattr(native_guard, "guarded_rigid", crash)
+    rows = compare(old, new, certified_pairs=[(i,i) for i in range(600)], revision_only=True)
+    assert calls == [True]
+    assert Counter(row.status for row in rows)=={"SAME":600,"UNCERTAIN":2}
+    assert {(row.a_index,row.b_index) for row in rows if row.status=="UNCERTAIN"}=={(600,None),(None,600)}
