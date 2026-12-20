@@ -19,6 +19,10 @@ assert public is ModernWindow
 assert issubclass(ModernWindow, LegacyWindow)
 from dsac29.gui46 import *
 assert Window is ModernWindow
+from PySide6 import QtWidgets
+assert QMenu is QtWidgets.QMenu
+assert QAbstractItemView is QtWidgets.QAbstractItemView
+assert QStackedWidget is QtWidgets.QStackedWidget
 """
     for first in ('gui_modern', 'gui46'):
         subprocess.run([sys.executable, '-c', f'import dsac29.{first}\n' + check],

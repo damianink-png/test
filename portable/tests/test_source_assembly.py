@@ -63,3 +63,8 @@ def test_assembled_package_contract(tmp_path):
     assert {'OCP.OCP', 'OCP.TopoDS', 'OCP.STEPCAFControl', 'OCP.BOPAlgo'} <= expected
     assert modules == expected | {'OCP'}
     assert hook['datas']  # Distribution metadata is still packaged.
+    # VTK installs factories when these modules are imported. Keep both even
+    # though the legacy viewer doesn't refer to any symbols by name.
+    viewer = (tmp_path / 'dsac29/gui_qt37.py').read_text(encoding='utf8')
+    for plugin in ('vtkInteractionStyle', 'vtkRenderingOpenGL2'):
+        assert f'import vtkmodules.{plugin}' in viewer
