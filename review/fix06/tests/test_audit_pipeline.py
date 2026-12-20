@@ -13,6 +13,31 @@ from dsac29.world_bounds import WorldBoundsCache
 from dsac29.geometry_registry import GeometryRegistry
 
 
+def test_memory_counters_for_native_diagnostic_journal():
+    import sys
+    from pathlib import Path
+    from dsac29 import trace_r22
+
+    rss, peak = trace_r22.memory_mib()
+    if sys.platform == 'win32' or Path('/proc/self/status').exists():
+        assert rss > 0 and peak >= rss
+
+
+@pytest.mark.parametrize('status, expected', [
+    ('VmHWM:\t3072 kB\nVmRSS:\t2048 kB\n', (2., 3.)),
+    ('VmHWM:\tbad\nVmRSS:\t2048 kB\n', (2., None)),
+    ('VmRSS:\n', (None, None)),
+])
+def test_unavailable_memory_counter_does_not_interrupt_geometry(monkeypatch, status, expected):
+    from io import StringIO
+    from types import SimpleNamespace
+    from dsac29 import trace_r22
+
+    monkeypatch.setattr(trace_r22, 'sys', SimpleNamespace(platform='linux'))
+    monkeypatch.setattr(trace_r22, 'open', lambda *args, **kwargs: StringIO(status), raising=False)
+    assert trace_r22.memory_mib() == expected
+
+
 def copies(count=12):
     shape = BRepPrimAPI_MakeBox(7., 11., 13.).Shape()
     rows = []
