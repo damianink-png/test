@@ -182,6 +182,8 @@ jobs:
           $env:PYTHONPATH=(Resolve-Path portable-src).Path
           python portable/tests/engine_revision_smoke.py $engine evidence/revision-policy
           if($LASTEXITCODE -ne 0){throw 'Packaged CAD repeated revision / alignment test failed'}
+          python portable/tests/verify_mixed_exports.py $engine evidence/mixed-exports
+          if($LASTEXITCODE -ne 0){throw 'Mixed AP214/AP242 repeated occurrence regression'}
           python portable/package.py payload delivery/portable/app work
           if($LASTEXITCODE -ne 0){throw 'Payload creation failed'}
           Copy-Item work/manifest.json evidence/manifest.json
