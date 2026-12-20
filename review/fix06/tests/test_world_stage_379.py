@@ -369,3 +369,35 @@ def test_six_broken_native_families_do_not_skip_seventh_independent_proof(monkey
                r.status in ('SAME','RENAMED') for r in result),result
     assert not any(r.a_index in range(6) and
                    r.status in ('SAME','RENAMED') for r in result)
+
+
+def test_coincident_search_reuses_distances_and_exact_placements(monkeypatch):
+    """Every candidate retains its position in a dense, tied neighbourhood."""
+    from collections import Counter
+    from dsac29.fingerprint_priority import FingerprintPriority
+
+    part=_part(0,'fixture')
+    calls=Counter()
+    def observe(name):
+        original=getattr(comparator,name)
+        def counted(*args,**kw):
+            calls[name]+=1
+            return original(*args,**kw)
+        monkeypatch.setattr(comparator,name,counted)
+    for operation in ('_location_matrix','candidate','dist'):
+        observe(operation)
+    rank=FingerprintPriority.world_ties
+    def tied(self,source,ordered,targets,tolerance,distances=None):
+        assert distances is not None
+        assert set(distances)==set(ordered)
+        assert all(distances[j]==0 for j in ordered)
+        calls['rank']+=1
+        return rank(self,source,ordered,targets,tolerance,distances)
+    monkeypatch.setattr(FingerprintPriority,'world_ties',tied)
+    count=20
+    rows=comparator.compare([part]*count,[part]*count,revision_only=True,exact_serialization=True)
+    assert [(r.a_index,r.b_index,r.status) for r in rows]==[(i,i,'SAME') for i in range(count)]
+    assert calls['rank']==count-1
+    assert calls['dist']==count*(count+1)//2
+    assert calls['_location_matrix']<=1
+    assert calls['candidate']==0
