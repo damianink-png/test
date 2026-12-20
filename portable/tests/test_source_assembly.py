@@ -1,0 +1,45 @@
+"""Verify the two production preparation commands against the pinned archive."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+PORTABLE = Path(__file__).resolve().parents[1]
+BASE = PORTABLE.parent / 'DSCompare_RC9_KOMPLET_ZRODLA.zip'
+
+
+@pytest.mark.parametrize("flags", [[], ["-O"]])
+def test_modified_archive_rejected_before_writing_files(tmp_path, flags):
+    source = tmp_path / 'changed.zip'
+    # Still a readable zip, with a different digest.
+    source.write_bytes(BASE.read_bytes() + b'changed')
+    destination = tmp_path / 'output'
+    result = subprocess.run(
+        [sys.executable, *flags, PORTABLE / 'prepare_source.py', source, destination],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert 'Unverified source baseline' in result.stderr
+    assert not destination.exists()
+
+
+def test_assembled_package_contract(tmp_path):
+    desktop = tmp_path / 'desktop'
+    subprocess.run([sys.executable, PORTABLE / 'prepare_source.py', BASE, tmp_path], check=True)
+    subprocess.run([sys.executable, PORTABLE / 'assemble_engine.py', tmp_path], check=True)
+    version = (PORTABLE / 'VERSION').read_text(encoding='utf8').strip()
+    package, lock, tauri = (
+        json.loads((desktop / name).read_text(encoding='utf8'))
+        for name in ('package.json', 'package-lock.json', 'src-tauri/tauri.conf.json')
+    )
+    assert package['version'] == lock['version'] == lock['packages']['']['version'] == tauri['version'] == version
+    assert lock['packages']['']['dependencies'] == package['dependencies']
+    assert all(f'node_modules/{name}' in lock['packages'] for name in package['dependencies'])
+    assert json.loads((tmp_path / 'build_info.json').read_text(encoding='utf8'))['portable_version'] == version
+    native = (tmp_path / 'dsac29/native_session.py').read_text(encoding='utf8')
+    assert native.count("read_deadline = min(started + timeout_s, time.monotonic() + 1.0)") == 1
+    rust = (desktop / 'src-tauri/src/lib.rs').read_text(encoding='utf8')
+    assert rust.count("pub mod progress_tail;") == 1
+    assert 'massPreview' in rust and 'DIAGNOSTYKA_SCIAN.txt' in rust
