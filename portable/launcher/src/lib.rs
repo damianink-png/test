@@ -50,8 +50,10 @@ impl Manifest {
         if m.files.is_empty() || m.files.len() > 30000 {
             return Err("Nieprawidłowy manifest pakietu".into());
         }
+        let mut total = 0u64;
         for f in &m.files {
             relative(&f.path)?;
+            total = total.checked_add(f.size).ok_or("Za duży rozmiar pakietu")?;
             if !seen.insert(f.path.to_lowercase())
                 || f.sha256.len() != 64
                 || !f.sha256.bytes().all(|c| c.is_ascii_hexdigit())
@@ -73,11 +75,10 @@ fn cancelled(stop: &AtomicBool) -> Result<()> {
     }
 }
 fn percentage(done: u64, total: u64) -> Option<u32> {
-    Some(if total == 0 {
-        100
-    } else {
-        (done.saturating_mul(100) / total).min(100) as u32
-    })
+    let value = (u128::from(done) * 100)
+        .checked_div(u128::from(total))
+        .unwrap_or(100);
+    Some(value.min(100) as u32)
 }
 fn hash_file(path: &Path, stop: &AtomicBool, buf: &mut [u8]) -> Result<(String, u64)> {
     let mut file = File::open(path).map_err(error)?;
