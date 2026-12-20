@@ -1,6 +1,8 @@
 """Exchange OCCT shapes without decimal conversion."""
 from pathlib import Path
 import hashlib
+import os
+import tempfile
 from OCP.BinTools import BinTools
 from OCP.TopoDS import TopoDS_Shape
 from OCP.BRep import BRep_Builder
@@ -24,6 +26,27 @@ def read_brep(path):
     return shape
 
 
-def brep_digest(path):
+def file_signature(path, *, max_bytes=None):
+    """Hash the bytes actually written, without loading a complete B-Rep."""
     with Path(path).open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+        size = os.fstat(stream.fileno()).st_size
+        if not size:
+            raise ValueError('Pusty plik B-Rep')
+        if max_bytes is not None and size > max_bytes:
+            return None
+        return size, hashlib.file_digest(stream, 'sha256').digest()
+
+
+def serialized_brep_signature(shape, *, max_bytes=None):
+    """Release scratch storage immediately, including when OCCT fails."""
+    fd, filename = tempfile.mkstemp(prefix='dscompare_exact_', suffix='.brep')
+    try:
+        os.close(fd)  # OCCT reopens the path itself on Windows.
+        write_brep(shape, filename)
+        return file_signature(filename, max_bytes=max_bytes)
+    finally:
+        Path(filename).unlink(missing_ok=True)
+
+
+def brep_digest(path):
+    return file_signature(path)[1].hex()

@@ -6,7 +6,6 @@ certificate. Arbitrary baked rotations and topology rewrites remain for native
 CAD checks. No persistent state, UI options, or changed comparison tolerance.
 """
 from collections import Counter
-from hashlib import sha256
 from math import isfinite, log
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,7 +25,7 @@ def _canonical(part,directory):
     from OCP.Bnd import Bnd_Box
     from OCP.BRepBndLib import BRepBndLib
     from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
-    from .brep_transport import write_brep
+    from .brep_transport import file_signature, write_brep
     from OCP.TopLoc import TopLoc_Location
     from OCP.gp import gp_Trsf,gp_Vec
     local=part.shape.Located(TopLoc_Location())
@@ -43,11 +42,7 @@ def _canonical(part,directory):
     path=directory/'normalized.brep'
     try:
         write_brep(normalized,path)
-        digest=sha256()
-        with path.open('rb') as f:
-            for chunk in iter(lambda:f.read(1024*1024),b''):
-                digest.update(chunk)
-        return digest.digest(),tuple(float(x) for x in origin)
+        return file_signature(path)[1],tuple(float(x) for x in origin)
     finally:
         path.unlink(missing_ok=True)
 

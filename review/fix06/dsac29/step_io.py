@@ -344,29 +344,11 @@ class ColoredDocument:
     @staticmethod
     def _serialized_brep_signature(shape):
         """Exact serialized BRep fingerprint, never an approximate geometry test."""
-        import hashlib
-        import os
-        import tempfile
-        from .brep_transport import write_brep
-        fd,filename=tempfile.mkstemp(prefix='dscompare_exact_',suffix='.brep')
-        os.close(fd)
+        from .brep_transport import serialized_brep_signature
         try:
-            write_brep(shape,filename)
-            size=os.path.getsize(filename)
-            # Four MiB discarded exact grouping for larger repeated parts.
-            # Hash incrementally and support up to 32 MiB per definition.
-            # The fingerprint is evidence of equality, never an approximation.
-            if not 0<size<=32*1024*1024:return None
-            digest=hashlib.sha256()
-            with open(filename,'rb') as handle:
-                for chunk in iter(lambda:handle.read(1024*1024),b''):
-                    digest.update(chunk)
-            return size,digest.digest()
+            return serialized_brep_signature(shape, max_bytes=32*1024*1024)
         except (OSError,RuntimeError,TypeError,ValueError):
             return None
-        finally:
-            try:os.unlink(filename)
-            except OSError:pass
 
     def _assembly(self,name,parent=None):
         from OCP.TopoDS import TopoDS_Compound

@@ -7,8 +7,6 @@ Nothing persists between processes or analyses.
 """
 from __future__ import annotations
 
-import hashlib
-import tempfile
 from collections import defaultdict
 
 
@@ -21,7 +19,6 @@ class GeometryRegistry:
         self._trusted_occurrence_definitions = {}
 
         self._digests = {}
-        self._digest_directory = None
         self._rigid_checks = {}
         self.stats = defaultdict(int)
         self.bom_errors = []
@@ -51,7 +48,8 @@ class GeometryRegistry:
                 self.stats['trusted_occurrence_hits']+=1
                 return proven
         handle = part.shape.TShape()
-        for index in self._by_hash[hash(handle)]:
+        bucket = self._by_hash[hash(handle)]
+        for index in bucket:
             if part.shape.IsPartner(self._definitions[index].shape):
                 self._part_ids[identifier] = (index, part)
                 self.stats['native_definition_hits'] += 1
@@ -59,7 +57,7 @@ class GeometryRegistry:
         index = len(self._definitions)
         self._definitions.append(part)
         self._native_handles.append(handle)  # prevent OCP wrapper identity recycling
-        self._by_hash[hash(handle)].append(index)
+        bucket.append(index)
         self._part_ids[identifier] = (index, part)
         if proof_key is not None:
             self._trusted_occurrence_definitions.setdefault(proof_key,index)
@@ -74,20 +72,9 @@ class GeometryRegistry:
         if key not in self._digests:
             from OCP.TopLoc import TopLoc_Location
             try:
-                if self._digest_directory is None:
-                    self._digest_directory=tempfile.TemporaryDirectory(prefix='dscompare_definition_digest_')
-                from pathlib import Path
-                from .brep_transport import write_brep
-                path=Path(self._digest_directory.name)/f'{key}.brep'
-                try:
-                    write_brep(self._definitions[key].shape.Located(TopLoc_Location()),path)
-                    digest=hashlib.sha256()
-                    with path.open('rb') as source:
-                        for chunk in iter(lambda:source.read(1024*1024),b''):
-                            digest.update(chunk)
-                    self._digests[key]=digest.digest()
-                finally:
-                    path.unlink(missing_ok=True)
+                from .brep_transport import serialized_brep_signature
+                local = self._definitions[key].shape.Located(TopLoc_Location())
+                self._digests[key] = serialized_brep_signature(local)[1]
                 self.stats['serializations'] += 1
             except Exception:
                 self._digests[key] = None
@@ -115,10 +102,7 @@ class GeometryRegistry:
 
     def has_rigid_proof(self, left, right, tolerance=0.01):
         """Only an existing positive proof or native shared definition; no new test."""
-        l,r=self.definition(left),self.definition(right)
-        if l==r:return True
-        key=(min(l,r),max(l,r),float(tolerance))
-        return self._rigid_checks.get(key) is True
+        return self.rigid_result(left, right, tolerance) is True
 
     def rigid_equivalent(self, left, right, tolerance=0.01):
         """Proof of rigid congruence, memoized only within this invocation.
