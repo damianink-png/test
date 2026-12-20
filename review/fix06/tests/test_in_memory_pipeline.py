@@ -118,6 +118,30 @@ def test_automatic_unresolved_alignment_continues_in_original_coordinates(tmp_pa
     assert alignment['applied'] is False and 'Brak dowodu B-Rep' in alignment['warning']
 
 
+@pytest.mark.parametrize("offset,expected",[(0,"original_coordinates"),(5,"unresolved_no_hypothesis")])
+def test_single_solid_alignment_needs_one_proof(tmp_path,monkeypatch,offset,expected):
+    import json
+    from dsac29 import cli,deferred_alignment
+
+    left,right=tmp_path/'a.step',tmp_path/'b.step'
+    _write(parts()[:1],left)
+    _write(parts(offset)[:1],right)
+    # Make the files byte-distinct even when their B-Reps are identical.
+    with right.open("ab") as stream:
+        stream.write(b"\n")
+    monkeypatch.setattr(deferred_alignment,'propose_from_stage1',lambda *args,**kw:None)
+    events=[]
+    folder,records,error=cli.process(left,right,tmp_path/'results',auto_align=True,
+        automatic_alignment=True,revision_style=True,step=False,diff_step=False,
+        full_bom=False,progress=events.append)
+    assert error is None
+    assert [r.status for r in records]==(['SAME'] if not offset else ['MOVED'])
+    alignment=json.loads((folder/'PODSUMOWANIE.json').read_text(encoding='utf-8'))['alignment']
+    assert alignment['status']==expected
+    assert not alignment.get('applied')
+    assert any('Nie potwierdzono globalnego przesunięcia' in e for e in events)==bool(offset)
+
+
 def test_world_matching_counters_do_not_restart_inside_same_frame(tmp_path):
     import json
     from dsac29.compare import compare
