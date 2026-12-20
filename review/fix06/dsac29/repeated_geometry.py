@@ -4,13 +4,49 @@ Names, positions and descriptor equality do not prove a repeated definition.
 Only native identity, exact local B-Rep or a completed rigid proof can group
 occurrences. Unknown geometry is never silently declared equal.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
+from itertools import pairwise
 from time import perf_counter
 from .compare import _VolumeIndex, Cancelled
 from .geometry import candidate
 from .geometry_registry import GeometryRegistry
 from dataclasses import replace
 from OCP.TopLoc import TopLoc_Location
+
+
+def motion_candidates(parts, definitions, unmatched, tolerance):
+    """Keep distinct geometry when the exporter gives many parts the same name.
+
+    Repeated native definitions never enter individual motion search. For
+    separate definitions, exclude a shared label only if another occurrence
+    is geometrically plausible too. This filter never establishes a match.
+    """
+    from .material_names import material_name_key
+    from .step_reexport_tolerance import world_candidate
+
+    if not unmatched:
+        return []
+    counts = Counter(definitions)
+    remaining = {i for i in unmatched if counts[definitions[i]] == 1}
+    if not remaining:
+        return []
+    # Include stationary occurrences when checking for ambiguous siblings.
+    by_name = defaultdict(list)
+    for i, part in enumerate(parts):
+        key = material_name_key(part.name)
+        if key:
+            by_name[key].append(i)
+    for ids in by_name.values():
+        if len(ids) < 2 or remaining.isdisjoint(ids):
+            continue
+        # world_candidate uses an absolute/relative area window. With positive
+        # areas any compatible neighbour must include an adjacent sorted one.
+        ids.sort(key=lambda i: parts[i].area)
+        for i, j in pairwise(ids):
+            if world_candidate(parts[i], parts[j], tolerance):
+                remaining.discard(i)
+                remaining.discard(j)
+    return sorted(remaining)
 
 
 def geometry_populations(parts, tolerance=.01, geometry_context=None, cancelled=None, *, relevant_ids=None, progress=None):
@@ -101,7 +137,6 @@ Every admitted pair still requires the unchanged spatial and native Common/
 Cut checks. Equal names or quantities never prove that geometry is unchanged.
 """
     def __init__(self,a,b,tolerance=.01,geometry_context=None,cancelled=None,*,old_ids=None,new_ids=None,progress=None,survivor_old_ids=(),proven_name_pairs=()):
-        from collections import Counter
         from .material_names import material_name_keys
         self.keys_a,self.keys_b=material_name_keys(a,b,proven_name_pairs)
         totals_a=Counter(self.keys_a)
