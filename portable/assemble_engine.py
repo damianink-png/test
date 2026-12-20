@@ -165,6 +165,70 @@ PATCHES = [
 ]
 
 
+def finish_baseline(target):
+    """Apply audited edits to the pinned modules that have no full overlay.
+
+    Run after the CAD patches, which replace some consumers of these imports.
+    Keep the archived source and its manifest intact for older releases.
+    """
+    edits = {
+        'alignment': [('from collections import Counter,defaultdict', 'from collections import defaultdict')],
+        'compare_legacy': [('equivalent_rigid, dist,close', 'equivalent_rigid, dist')],
+        'geometry': [('\nimport math\n', '\n')],
+        'gui45': [
+            ('from .names import display_csv_label\n', ''),
+            ('QUrl, QStandardPaths', 'QUrl'),
+            ('(QApplication, QMainWindow', '(QMainWindow'),
+        ],
+        'gui46': [
+            # gui46.__all__ is dynamic. These three names are public re-exports.
+            ('QGridLayout,QStackedWidget,', 'QGridLayout,QStackedWidget as QStackedWidget,'),
+            ('QAbstractItemView,QMenu,', 'QAbstractItemView as QAbstractItemView,QMenu as QMenu,'),
+            (";key={'SAME':'green','RENAMED':'green','ADDED':'blue','CHANGED':'blue','REMOVED':'orange','UNCERTAIN':'orange'}.get(status,'purple')", ''),
+        ],
+        'gui_modern': [
+            ('os, sys, math, time', 'os, sys, time'),
+            ('QSizePolicy,QTableWidget,QTableWidgetItem', 'QSizePolicy,QTableWidgetItem'),
+            ('  from PySide6.QtCore import QSize\n  tile.', '  tile.'),
+            ('  from PySide6.QtCore import QSize\n  self.mass_input_list.clear()', '  self.mass_input_list.clear()'),
+            ("  stage=Path(self.current_folder)/'_ETAPY.json'\n  data=self._stage_data()", '  data=self._stage_data()'),
+        ],
+        'gui_qt37': [
+            ('from collections import Counter\n', ''),
+            ('QUrl,QSettings,QSize', 'QUrl,QSize'),
+            ('QDesktopServices,QFont,QPixmap', 'QDesktopServices,QPixmap'),
+            ('QMessageBox,QScrollArea,QAbstractItemView', 'QMessageBox,QAbstractItemView'),
+            ('QSizePolicy,QButtonGroup)', 'QSizePolicy)'),
+            ("except ValueError:raise ValueError(f'{label}: podaj liczbę')",
+             "except ValueError as exc:raise ValueError(f'{label}: podaj liczbę') from exc"),
+        ],
+        'mass_drop': [('from PySide6.QtCore import Qt\n', '')],
+        'material_deltas': [
+            ('from .palette import MATERIAL_COLORS as COLORS', 'from . import palette\nCOLORS = palette.MATERIAL_COLORS'),
+            ('        from OCP.GProp import GProp_GProps\n', ''),
+            ('from .brep_safety import validated_copy,is_valid', 'from .brep_safety import validated_copy'),
+        ],
+        'material_guard': [('import json, os, subprocess, sys, tempfile, time, hashlib',
+                            'import json, subprocess, sys, tempfile')],
+        'mesh_v37': [('\nimport json\n', '\n'), ('_label_name, COLORS', '_label_name, COLORS as COLORS')],
+        'native_session': [('\nimport os\n', '\n')],
+        'robust_translation': [('Hashable, Iterable, Sequence', 'Hashable, Sequence')],
+        'safe_boolean_worker': [('\nimport json\n', '\n')],
+        'step_reexport_tolerance': [
+            ('    from .material_deltas import volume\n    if not np.isfinite(tolerance)',
+             '    if not np.isfinite(tolerance)'),
+        ],
+    }
+    for module, changes in edits.items():
+        path = target / 'dsac29' / (module + '.py')
+        source = path.read_text(encoding='utf-8')
+        for old, new in changes:
+            if source.count(old) != 1:
+                raise ValueError(f'Unexpected source in {module}: {old!r}')
+            source = source.replace(old, new)
+        path.write_text(source, encoding='utf-8')
+
+
 def assemble(target):
     repo=Path(__file__).resolve().parent.parent
     version=(repo/'portable/VERSION').read_text(encoding='utf8').strip()
@@ -184,6 +248,7 @@ def assemble(target):
             shutil.copyfile(overlays/directory/name,target/directory/name)
     for name,relative in PATCHES:
         subprocess.run([sys.executable,str(overlays/'ci'/name),str(target/relative)],check=True)
+    finish_baseline(target)
     # The runnable CAD engine must receive the same AP203/AP214/AP242
     # diagnostic implementation as the unit-tested review sources. A
     # baseline copy lacks schema_header and caused 31 false-negative CI
