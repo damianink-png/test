@@ -15,9 +15,8 @@ import numpy as np
 from .compare import Record
 from .names import canonical
 from .geometry import _precise_world_bounds,signature
-from .material_deltas import operate,volume,bind_common,bind_regions,RegionEvidence
+from .material_deltas import volume,bind_common,bind_regions,RegionEvidence
 from .material_guard import calculate_isolated as calculate
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from . import trace_r22 as trace
 
 SAME_NAME_MIN=0.68
@@ -300,7 +299,7 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
             seconds=perf_counter()-started
             elapsed[phase]=round(elapsed.get(phase,0.)+seconds,4)
             pair['total_s']+=seconds
-            if phase in ('revision_common','revision_common_isolated'):
+            if phase=='revision_common_isolated':
                 pair['first_common_s']+=seconds
             elif phase not in ('revision_material_regions','revision_direct_material_regions'):
                 pair['retry_s']+=seconds
@@ -331,98 +330,65 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
             if not old_ids or not new_ids:return list(records),{},stat
     original_old_ids=set(old_ids)
     original_new_ids=set(new_ids)
-    # A removed occurrence of a repeated, still-present definition is not
-    # automatically a material revision. Only exclude it when the existing
-    # assembly match independently proves the SAME rigid geometry and name.
-    # A genuinely revised definition with no surviving identical match remains
-    # eligible for the normal Common/Cut revision search.
-    # Do not treat occurrence deltas of an already proven surviving STEP
-    # definition as changes in material. Historically only equal part NAMES
-    # were searched; renamed STEP occurrences then entered Common/Cut and
-    # could become UNCERTAIN after an unrelated Boolean failure.
-    #
-    # Names and numeric signatures only choose candidates. Exclusion still
-    # requires two positive geometry proofs, one to each side of the
-    # surviving SAME/RENAMED/MOVED match. Never infer from a shared name,
-    # volume, bounding box, signature, or count alone.
+    # The pair proves continuity across revisions. An extra occurrence
+    # needs exact identity only to a survivor on its own side. Name and
+    # signature are search hints, never evidence of geometry.
     preparation_started=perf_counter()
-    excluded_occurrences=set()
-    excluded_added=set()
     stat['repeated_signature_fallback_checks']=0
     stat['repeated_signature_fallback_proofs']=0
-    if geometry_context is not None:
+    survivors=[r for r in records
+               if r.a_index is not None and r.b_index is not None
+               and r.status in ('SAME','RENAMED','UNCHANGED','MOVED')]
+    if geometry_context is not None and survivors:
         same_definition=getattr(geometry_context,'same_definition',None)
-        def known_same_definition(left,right):
-            return (geometry_context.has_rigid_proof(left,right,tolerance) or
-                    (same_definition is not None and same_definition(left,right)))
 
-        survivor_pairs=[r for r in records
-                        if r.a_index is not None and r.b_index is not None
-                        and r.status in ('SAME','RENAMED','UNCHANGED','MOVED')]
-
-        def exclude_occurrences(indices,own,opposite,own_field,other_field):
-            # Try name-indexed matches first (cheap common case). Only
-            # unresolved names trigger a lazily built signature hint index.
+        def exclude_occurrences(indices,own,field):
+            survivor_ids=[getattr(r,field) for r in survivors]
             by_name=defaultdict(list)
-            for record in survivor_pairs:
-                p=own[getattr(record,own_field)]
-                by_name[canonical(p.name)].append(record)
+            for k in survivor_ids:
+                by_name[canonical(own[k].name)].append(k)
             signature_index=None
+
+            def proven(part,candidates,tested,fallback=False):
+                for k in candidates:
+                    if k in tested:
+                        continue
+                    tested.add(k)
+                    if fallback:
+                        stat['repeated_signature_fallback_checks']+=1
+                    source=own[k]
+                    if (geometry_context.has_rigid_proof(part,source,tolerance) or
+                            (same_definition is not None and same_definition(part,source))):
+                        if fallback:
+                            stat['repeated_signature_fallback_proofs']+=1
+                        return True
+                return False
+
             excluded=set()
             for ordinal,i in enumerate(sorted(indices)):
                 if cancelled and cancelled():raise InterruptedError('Anulowano porównywanie rewizji')
                 if progress and ordinal and ordinal%50==0:progress(f'Zmiany materiału: kontrola istniejących odpowiedników {ordinal}/{len(indices)}.')
                 part=own[i]
                 tested=set()
-                def prove_matching(records_to_check,fallback=False):
-                    for record in records_to_check:
-                        record_id=getattr(record,own_field)
-                        if record_id in tested:continue
-                        tested.add(record_id)
-                        if fallback:stat['repeated_signature_fallback_checks']+=1
-                        source=own[record_id]
-                        # The existing SAME/RENAMED/MOVED record is an
-                        # independently confirmed A↔B geometry proof. A
-                        # repeat needs exact identity only to that survivor
-                        # ON ITS OWN revision side. Requiring byte-identical
-                        # B-Rep across two separately exported STEP revisions
-                        # wrongly rejects genuine occurrences.
-                        if known_same_definition(part,source):
-                            if fallback:stat['repeated_signature_fallback_proofs']+=1
-                            return True
-                    return False
-                if prove_matching(by_name.get(canonical(part.name),())):
+                if proven(part,by_name.get(canonical(part.name),()),tested):
                     excluded.add(i)
                     continue
                 if signature_index is None:
                     signature_index=defaultdict(list)
-                    for record in survivor_pairs:
-                        signature_index[signature(own[getattr(record,own_field)])].append(record)
-                if prove_matching(signature_index.get(signature(part),()),fallback=True):
+                    for k in survivor_ids:
+                        signature_index[signature(own[k])].append(k)
+                if proven(part,signature_index.get(signature(part),()),tested,fallback=True):
                     excluded.add(i)
             return excluded
 
-        excluded_occurrences=exclude_occurrences(old_ids,a,b,'a_index','b_index')
-        excluded_added=exclude_occurrences(new_ids,b,a,'b_index','a_index')
-        old_ids-=excluded_occurrences
-        new_ids-=excluded_added
-    # Repeated details may enter Common ONLY with equal full-model counts
-    # and the same engineering name after a separated revision suffix.
+        old_ids-=exclude_occurrences(old_ids,a,'a_index')
+        new_ids-=exclude_occurrences(new_ids,b,'b_index')
+
     from .repeated_geometry import RepeatedMaterialPolicy
-    # Only a real, independently verified stationary/ridgid survivor proves
-    # that a modified copy belongs to an old repeated family. Shape names
-    # generated by STEP exporters are not authoritative for this exception.
-    proven_old_survivors={
-        r.a_index for r in records
-        if r.a_index is not None and r.b_index is not None
-        and r.status in ('SAME','RENAMED','UNCHANGED','MOVED')
-    }
     repeat_policy=RepeatedMaterialPolicy(a,b,tolerance,geometry_context,cancelled,
         old_ids=original_old_ids,new_ids=original_new_ids,progress=progress,
-        survivor_old_ids=proven_old_survivors,
-        proven_name_pairs=[(r.a_index,r.b_index) for r in records
-            if r.status in ('SAME','RENAMED','UNCHANGED')
-            and r.a_index is not None and r.b_index is not None])
+        survivor_old_ids={r.a_index for r in survivors},
+        proven_name_pairs=[(r.a_index,r.b_index) for r in survivors if r.status!='MOVED'])
     stat['population_scope_old']=len(original_old_ids)
     stat['population_scope_new']=len(original_new_ids)
     stat['population_statistics_scope']='families_touching_common_operands'
@@ -436,22 +402,23 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
     admitted_old,admitted_new=repeat_policy.eligible(original_old_ids,original_new_ids)
     old_ids.update(admitted_old & repeat_policy.repeated_a)
     new_ids.update(admitted_new & repeat_policy.repeated_b)
-    eligible_old,eligible_new=repeat_policy.eligible(old_ids,new_ids)
-    excluded_occurrences.update(old_ids-eligible_old)
-    excluded_added.update(new_ids-eligible_new)
-    excluded_occurrences-=eligible_old
-    excluded_added-=eligible_new
-    old_ids,new_ids=eligible_old,eligible_new
+    # A different operand set can change the uniqueness of residual
+    # overlaps. Only recompute it if exclusions actually changed the set.
+    if old_ids==original_old_ids and new_ids==original_new_ids:
+        old_ids,new_ids=admitted_old,admitted_new
+    else:
+        old_ids,new_ids=repeat_policy.eligible(old_ids,new_ids)
     stat['repeated_old_admitted']=len(old_ids & repeat_policy.repeated_a)
     stat['repeated_new_admitted']=len(new_ids & repeat_policy.repeated_b)
     stat['generated_name_survivor_pairs_admitted']=repeat_policy._unnamed_survivor_pairs_admitted
     stat['generated_name_survivor_candidates_scanned']=repeat_policy._unnamed_survivor_candidates_scanned
     stat['repeated_candidate_pairs_skipped']=0
-    stat['removed_repeated_occurrences_excluded']=len(excluded_occurrences)
-    stat['added_repeated_occurrences_excluded']=len(excluded_added)
+    stat['removed_repeated_occurrences_excluded']=len(original_old_ids)-len(old_ids)
+    stat['added_repeated_occurrences_excluded']=len(original_new_ids)-len(new_ids)
     stat['eligibility_seconds']=round(perf_counter()-eligibility_started,6)
-    stat['world_bounds']=repeat_policy.world_bounds.statistics()
-    if not old_ids or not new_ids:return list(records),{},stat
+    if not old_ids or not new_ids:
+        stat['world_bounds']=repeat_policy.world_bounds.statistics()
+        return list(records),{},stat
     if progress:progress(f'Zmiany materiału: {len(old_ids)} starych i {len(new_ids)} nowych elementów; sprawdzanie geometrii…')
     ba={i:repeat_policy.world_bounds.bounds(a[i]) for i in old_ids}
     bb={j:repeat_policy.world_bounds.bounds(b[j]) for j in new_ids}
@@ -503,15 +470,13 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
     stat['recentered_material_failed']=0
     stat['excluded_after_common_failure']=0
     stat['exclusion_witnesses']=[]
-    guarded_large = True  # every unresolved Common is isolated, including small assemblies
     guarded_started=perf_counter()
     # Native calls have independent per-pair deadlines. An assembly-wide
     # wall-clock cutoff discards valid later candidates on large CAD models.
     # Keep the separate native-call count cap as a safety fallback.
-    guarded_budget_s=None
     stat['guarded_budget_seconds']=None
     stat['guarded_budget_mode']='per_pair'
-    trace.mark('revision_overlap_guard','BEGIN',guarded=guarded_large,unresolved=len(old_ids)+len(new_ids),budget_seconds=guarded_budget_s)
+    trace.mark('revision_overlap_guard','BEGIN',guarded=True,unresolved=len(old_ids)+len(new_ids),budget_seconds=None)
     for idx,i in enumerate(sorted(old_ids)):
         if cancelled and cancelled():raise InterruptedError('Anulowano porównywanie rewizji')
         ref=a[i];bounds=ba[i]
@@ -606,12 +571,9 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
                     cached=(ref,b[j],common)
                     common_cache.save(ref,b[j],common)
             try:
-                if cached is None and guarded_large:
+                if cached is None:
                     from .native_guard import guarded_common
                     shape=measured_brep('revision_common_isolated',i,j,guarded_common,ref.shape,b[j].shape,tolerance)
-                elif cached is None:
-                    shape=measured_brep('revision_common',i,j,operate,BRepAlgoAPI_Common,ref.shape,b[j].shape,tolerance)
-                if cached is None:
                     try:
                         evidence=bind_common(shape,ref.shape,b[j].shape,tolerance)
                     except (RuntimeError,ValueError) as exc:
@@ -1201,6 +1163,6 @@ def _merge_material_revisions_strict(a,b,records,tolerance=0.01,progress=None,ca
                     failed_pairs=failures[:100],failed_pairs_total=len(failures),
                     unverified_A=len(failed_old-used_a),unverified_B=len(failed_new-used_b),
                     recovered_verified=len(accepted))
-    trace.mark('revision_overlap_guard','END',guarded=guarded_large,checks=stat['boolean_checks'],seconds=round(perf_counter()-guarded_started,2),incomplete=stat['incomplete'])
+    trace.mark('revision_overlap_guard','END',guarded=True,checks=stat['boolean_checks'],seconds=round(perf_counter()-guarded_started,2),incomplete=stat['incomplete'])
     if progress:progress(f'R17: zmienione rewizje {len(accepted)}; nierozstrzygnięte {stat["ambiguous"]}.')
     return out,precalc,stat
