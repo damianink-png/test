@@ -267,10 +267,24 @@ with sync_playwright() as p:
  if(rgb[0]===1&&rgb[1]===.86&&rgb[2]===.20)window.yellowDraws++;
  return original.call(this,loc,rgb,...args);};}""")
  leaf.evaluate("row=>{for(let node=row.parentElement;node;node=node.parentElement){if(node.tagName==='DETAILS')node.open=true;}}")
+ # Count actual DOM writes, including attempts to set the same value again.
+ view.evaluate("""() => {
+    window.treeWrites=0; window.treePasses=0;
+    const sync=window.syncTree;
+    window.syncTree=(...args)=>{window.treePasses++;return sync(...args);};
+    new MutationObserver(changes=>window.treeWrites+=changes.length)
+      .observe(document.querySelector('#tree'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+ }""")
  leaf.click()
  view.wait_for_function('window.yellowDraws>0')
+ assert leaf.get_attribute('aria-selected')=='true'
+ assert view.evaluate('window.treeWrites')==1
+ view.evaluate('window.treePasses=0')
  view.get_by_role('button',name='Pokaż parę A/B').click()
+ assert view.evaluate('window.treePasses')==1
+ assert view.evaluate('window.treeWrites')==1
  assert view.locator('#treeCount').inner_text()!=baseline
+ assert view.locator('.tree-leaf input:checked').count()==int(view.locator('#treeCount').inner_text().split('/')[0])
  draws=view.evaluate('window.yellowDraws')
  view.get_by_role('button',name='Góra',exact=True).click()
  view.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -281,7 +295,11 @@ with sync_playwright() as p:
  back=view.get_by_role('button',name='Wróć do złożenia')
  bounds=back.bounding_box()
  assert bounds and bounds['y']+bounds['height']<=720
+ view.evaluate('window.treePasses=0')
  back.click()
+ assert view.evaluate('window.treePasses')==1
+ assert view.evaluate('window.treeWrites')==2
+ assert not view.locator('.tree-leaf input:not(:checked)').count()
  assert search.input_value()==''
  assert view.locator('#treeCount').inner_text()==baseline
  assert not view.locator('.tree-leaf.selected').count()
