@@ -79,7 +79,8 @@ def test_sparse_shift_requires_explicit_confirmation_even_with_all_brep_proofs()
     assert not proposal["full_pair_map"]
 
 
-def test_logging_automatic_alignment_does_not_crash(tmp_path,monkeypatch):
+@pytest.mark.parametrize("automatic", [False, True])
+def test_logging_automatic_alignment_does_not_crash(tmp_path,monkeypatch,automatic):
     from dsac29 import cli
     from test_r14_stage1_shift import parts
     a,b=parts(n=40,stable=40,offset=1000)
@@ -89,8 +90,8 @@ def test_logging_automatic_alignment_does_not_crash(tmp_path,monkeypatch):
     out=tmp_path/"results";out.mkdir()
     messages=[]
     cli.process(pa,pb,out,step=False,diff_step=False,full_bom=False,
-                revision_style=True,auto_align=True,progress=messages.append)
-    assert any("Wyrównuję automatycznie" in m for m in messages)
+                revision_style=True,auto_align=True,automatic_alignment=automatic,progress=messages.append)
+    assert sum("Wyrównuję automatycznie" in m or "stosuję automatycznie" in m for m in messages)==1
     assert (out/"PODSUMOWANIE.json").exists()
 
 
@@ -114,8 +115,20 @@ def test_recycled_world_session_preserves_independent_pair_verdicts(monkeypatch)
     assert len(starts) == 1
 
 
-def test_large_registered_final_comparison_uses_native_session():
-    from dsac29 import cli
-    import inspect
-    source = inspect.getsource(cli.process)
-    assert 'with world_session(max(len(a),len(b))>=80 or registered_frame)' in source
+def test_large_registered_final_comparison_uses_native_session(monkeypatch):
+    import numpy as np
+    from dsac29 import compare, native_session
+    from dsac29.alignment import _relocate
+    from test_translation_refinement import assembly
+    left, right, _ = assembly(count=80)
+    right = [_relocate(p, np.eye(3), np.array([-1000., -200., 50.])) for p in right]
+    sessions = []
+    def verify(*args, **kwargs):
+        sessions.append(native_session.current())
+        return True
+    monkeypatch.setattr(compare, 'guarded_registered_world', verify)
+    rows = compare.compare(left, right, certified_pairs=[(i,i) for i in range(75)], revision_only=True)
+    assert len(rows)==80 and all(row.status=="SAME" for row in rows)
+    assert len(sessions)==5 and sessions[0] is not None
+    assert all(session is sessions[0] for session in sessions)
+    assert native_session.current() is None

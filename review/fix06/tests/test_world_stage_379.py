@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
 from OCP.gp import gp_Pnt
-from dsac29 import compare as comparator, native_guard, cli
+from dsac29 import compare as comparator, native_guard, native_session
 from dsac29.geometry import describe
 from dsac29.brep_transport import write_brep
 
@@ -83,9 +83,19 @@ def test_original_equivalent_world_dispatched_in_native_worker(tmp_path):
     assert data['ok'] and data['match'] is True
 
 
-def test_same_position_medium_assembly_uses_shared_guarded_process():
-    src=inspect.getsource(cli.process)
-    assert 'with world_session(max(len(a),len(b))>=80 or registered_frame):' in src
+def test_same_position_medium_assembly_uses_shared_guarded_process(monkeypatch):
+    sessions=[]
+    def verify(*args, **kwargs):
+        sessions.append(native_session.current())
+        return True
+    monkeypatch.setattr(comparator,'guarded_world_equivalent',verify)
+    left=[_part(i*40.,str(i)) for i in range(80)]
+    right=[_part(i*40.,str(i)) for i in range(80)]
+    rows=comparator.compare(left,right,revision_only=True)
+    assert len(rows)==80 and all(row.status=="SAME" for row in rows)
+    assert len(sessions)==80 and sessions[0] is not None
+    assert all(session is sessions[0] for session in sessions)
+    assert native_session.current() is None
 
 
 def test_per_part_native_progress_reports_last_active_pair():
