@@ -26,6 +26,7 @@ MODULES = [
     'export_representation.py',
     'fingerprint_priority.py',
     'fixed_pose_partition.py',
+    'geometry_registry.py',
     'import_cache.py',
     'import_validation.py',
     'local_tests.py',
@@ -137,7 +138,6 @@ TESTS = [
 
 # Apply dependent patches in order. The comparator ships as a complete module.
 PATCHES = [
-    ('patch_geometry_registry_streaming.py', 'dsac29/geometry_registry.py'),
     ('patch_native_completion_read.py', 'dsac29/native_session.py'),
     ('patch_alignment_stage2.py', 'dsac29/alignment.py'),
     ('patch_common_exclusion_dispatch.py', 'dsac29/native_guard.py'),
@@ -151,7 +151,6 @@ PATCHES = [
     ('patch_surface_registration_worker.py', 'dsac29/native_guard.py'),
     ('patch_invalid_material_volume.py', ''),
     ('patch_world_stage_379.py', ''),
-    ('patch_occurrence_identity.py', ''),
     ('patch_nurbs_orientation.py', ''),
     ('patch_boundary_descriptor.py', ''),
     ('patch_original_boundary.py', ''),
