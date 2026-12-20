@@ -96,12 +96,12 @@ def _location_matrix(s: SolidInfo):
     return matrix
 
 
-def _relative_location_is_same(s, ref_a, t, ref_b, tolerance):
+def _relative_location_is_same(s, ref_a, t, ref_b, tolerance, *, placement=_location_matrix):
     """After proven world equality of two anchors, prove equality of moved
     instances of their respective identical TopoDS TShapes via placement.
     """
-    ma=_location_matrix(s); ar=_location_matrix(ref_a)
-    mb=_location_matrix(t); br=_location_matrix(ref_b)
+    ma=placement(s); ar=placement(ref_a)
+    mb=placement(t); br=placement(ref_b)
     # Relative affine rigid transforms in world coordinates.
     ra=ma[:,:3] @ ar[:,:3].T
     rb=mb[:,:3] @ br[:,:3].T
@@ -179,9 +179,17 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
     # the original Boolean verification; a numerical signature is never proof.
     def exact_same_definition(s,t,ga,gb):
         return ga == gb or geometry_context.same_definition(s,t)
+    # All occurrences are kept alive by a and b. Create the cache only
+    # after normalizing any local origins baked into STEP coordinates.
+    placements={}
+    def placement(part):
+        key=id(part)
+        if key not in placements:
+            placements[key]=_location_matrix(part)
+        return placements[key]
     def same_original_pose(s,t):
-        pa=_location_matrix(s)
-        pb=_location_matrix(t)
+        pa=placement(s)
+        pb=placement(t)
         return bool(np.allclose(pa[:,:3],pb[:,:3],rtol=0,atol=1e-10)
                     and np.linalg.norm(pa[:,3]-pb[:,3])
                     <=max(1e-8,min(float(tolerance),.01)))
@@ -250,6 +258,28 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
     # invariants as a SOFT priority. Do not change any native proof or filter.
     from .fingerprint_priority import FingerprintPriority
     fingerprint_rank=FingerprintPriority.shared(geometry_context)
+
+    def world_candidates(i,nearby,names_equal):
+        if not nearby:
+            return ()
+        s=a[i]
+        distances={}
+        for j in nearby:
+            if j not in free_b or (norm_a[i]==norm_b[j])!=names_equal:
+                continue
+            distance=dist(s,b[j])
+            if not within_lookup(i,j,distance):
+                continue
+            # Run the cheapest permissive filter first. The same three
+            # alternatives still only admit a pair to geometry verification.
+            if (world_candidate(s,b[j],tolerance) or
+                coarse_candidate(s,b[j],tolerance) or candidate(s,b[j],tolerance)):
+                distances[j]=distance
+        if len(distances)<2:
+            return distances
+        ordered=sorted(distances,key=lambda j:(distances[j],abs(s.volume-b[j].volume),j))
+        return fingerprint_rank.world_ties(s,ordered,b,tolerance,distances)
+
     # Match exact names first GLOBALLY: repeated and overlapping occurrences
     # must not consume a counterpart that has an exact-name match elsewhere.
     empty_neighborhoods=set()
@@ -262,21 +292,11 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                 if not nearby:empty_neighborhoods.add(i)
             else:
                 nearby=()
-            js = [j for j in nearby
-                  if j in free_b
-                  and (norm_a[i] == norm_b[j]) == names_equal
-                  and within_lookup(i,j,dist(s,b[j])) and
-                  (candidate(s,b[j],tolerance) or
-                   coarse_candidate(s,b[j],tolerance) or
-                   world_candidate(s,b[j],tolerance))]
-            js.sort(key=lambda j:(dist(s,b[j]),abs(s.volume-b[j].volume),j))
-            if len(js)>1:
-                js=fingerprint_rank.world_ties(s,js,b,tolerance)
-            for j in js:
+            for j in world_candidates(i,nearby,names_equal):
                 gs, gt = group_a[i], group_b[j]
                 retry_pair = None
                 anchor = world_anchors.get((gs,gt))
-                if anchor and _relative_location_is_same(s,a[anchor[0]],b[j],b[anchor[1]],tolerance):
+                if anchor and _relative_location_is_same(s,a[anchor[0]],b[j],b[anchor[1]],tolerance,placement=placement):
                     same = True
                     memo_hits += 1
                 elif s.shape.IsSame(b[j].shape):
@@ -287,7 +307,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                     same = True
                     memo_hits += 1
                 elif ((gs,gt) in world_exhausted and
-                      any(_relative_location_is_same(s,a[aa],b[j],b[bb],tolerance)
+                      any(_relative_location_is_same(s,a[aa],b[j],b[bb],tolerance,placement=placement)
                           for aa,bb in world_probe_pairs.get((gs,gt),()))
                       and not (retry_pair := repeated_world_recovery.alternative(
                           i,j,world_probe_pairs[(gs,gt)]))):
@@ -343,7 +363,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                             if not same:
                                 same=trace.brep_call('equivalent_world_isolated' if isolated else 'equivalent_world',
                                     i,j,bounded_world if isolated else equivalent_world,s,b[j],tolerance)
-                            if not same and (coarse_candidate(s,b[j],tolerance) or world_candidate(s,b[j],tolerance)):
+                            if not same and (world_candidate(s,b[j],tolerance) or coarse_candidate(s,b[j],tolerance)):
                                 same=trace.brep_call('reexport_world_fallback',i,j,bounded_reexport,s,b[j],tolerance)
                     except NativeGeometryFailure as exc:
                         recovered=repeated_world_recovery.recover(i,j,exc,progress)
@@ -411,7 +431,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                 if not within_lookup(i,j,distance):
                     continue
                 ai,bj=anchor
-                if not _relative_location_is_same(s,a[ai],b[j],b[bj],tolerance):
+                if not _relative_location_is_same(s,a[ai],b[j],b[bj],tolerance,placement=placement):
                     continue
                 proof_edges[i,j]=(distance/max(lookup_radius,1e-8)
                                   +.04*int(norm_a[i]!=norm_b[j]))
@@ -456,11 +476,6 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         hi=bisect_right(volume_index.values,float(volume)+margin)
         return (volume_index.sorted[k][1] for k in range(lo,hi))
     rigid_edges={}
-    placements={}
-    def placement(part):
-        key=id(part)
-        if key not in placements:placements[key]=_location_matrix(part)
-        return placements[key]
     def matched_rotation(i,j):
         s,t=a[i],b[j];pair=(group_a[i],group_b[j])
         if pair in rigid_anchors:
