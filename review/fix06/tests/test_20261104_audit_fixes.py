@@ -35,6 +35,43 @@ def test_registry_streams_brep_digest_without_read_bytes(monkeypatch):
     assert registry.stats['digest_cache_hits']==1
 
 
+def test_registry_and_export_release_all_scratch_paths_immediately(monkeypatch, tmp_path):
+    import tempfile
+    from dsac29 import brep_transport
+    from OCP.TopLoc import TopLoc_Location
+
+    monkeypatch.setattr(tempfile, 'tempdir', str(tmp_path))
+    shape = BRepPrimAPI_MakeBox(4., 6., 8.).Shape().Located(TopLoc_Location())
+    part = describe(shape, 'part', 'part')
+    registry = GeometryRegistry()
+    digest = registry.exact_digest(part)
+    size, exported = ColoredDocument._serialized_brep_signature(shape)
+    assert size > 0 and digest == exported
+    assert not list(tmp_path.iterdir())
+    assert registry.exact_digest(part) == digest
+
+    def fail(_shape, path):
+        Path(path).write_bytes(b'incomplete')
+        raise OSError('disk full')
+
+    monkeypatch.setattr(brep_transport, 'write_brep', fail)
+    failed = GeometryRegistry()
+    assert failed.exact_digest(part) is None
+    assert failed.stats['serialization_errors'] == 1
+    assert ColoredDocument._serialized_brep_signature(shape) is None
+    assert not list(tmp_path.iterdir())
+
+
+def test_empty_transport_file_cannot_certify_definition_equality(monkeypatch):
+    from dsac29 import brep_transport
+    monkeypatch.setattr(brep_transport, 'write_brep', lambda shape, path: Path(path).touch())
+    a, b = [describe(BRepPrimAPI_MakeBox(x, 6., 8.).Shape(), 'part', 'part') for x in (4., 5.)]
+    registry = GeometryRegistry()
+    assert not registry.same_definition(a, b)
+    assert registry.exact_digest(a) is None
+    assert ColoredDocument._serialized_brep_signature(b.shape) is None
+
+
 def mock_brep_size(monkeypatch, size_mib):
     from dsac29 import brep_transport
     writes=[]
