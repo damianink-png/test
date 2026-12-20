@@ -30,7 +30,22 @@
  const controls=[{id:'step',label:'Kolorowy model STEP'},{id:'preview',label:'Interaktywny podgląd 3D'},{id:'bom',label:'Grupowane zestawienie BOM'},{id:'bomCsv',label:'BOM także jako CSV'},{id:'align',label:'Sprawdzaj przesunięcie całego złożenia'}] as const;
  function focusDialog(node:HTMLElement){const previous=document.activeElement as HTMLElement|null;queueMicrotask(()=>node.querySelector<HTMLButtonElement>('button')?.focus());const onKey=(e:KeyboardEvent)=>{if(e.key==='Tab'){const buttons=Array.from(node.querySelectorAll<HTMLElement>('button,summary,[tabindex]')).filter(x=>!(x as HTMLButtonElement).disabled);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};node.addEventListener('keydown',onKey);return{destroy(){node.removeEventListener('keydown',onKey);previous?.focus()}}}
  function fail(e:unknown){error=String(e);}
- async function choose(role:'a'|'b'|'mass'|'output'){try{const p=await pick(role==='output',role==='mass');if(!p.length)return;if(role==='a')a=p[0];else if(role==='b')b=p[0];else if(role==='mass')massFiles=[...new Set([...massFiles,...p])];else settings.output=p[0];}catch(e){fail(e)}}
+ function addMassFiles(paths:string[]){
+   const updated=[...new Set([...massFiles,...paths])];
+   if(updated.length>500)throw Error('Do obliczenia masy możesz wybrać maksymalnie 500 modeli.');
+   massFiles=updated;
+   error='';
+ }
+ async function choose(role:'a'|'b'|'mass'|'output'){
+   try{
+     const paths=await pick(role==='output',role==='mass');
+     if(!paths.length)return;
+     if(role==='a')a=paths[0];
+     else if(role==='b')b=paths[0];
+     else if(role==='mass')addMassFiles(stepPaths(paths));
+     else settings.output=paths[0];
+   }catch(e){fail(e)}
+ }
  // A single startup query can reattach to an active worker after a reload.
  // Replies from an earlier request cannot replace a newly started analysis.
  let generation=0;
@@ -132,7 +147,7 @@
  function theme(){settings.theme=settings.theme==='dark'?'light':'dark';}
  function newComparison(){if(running||busy)return;autoReviewTokens.clear();generation++;job=null;a='';b='';summary=null;resultFolder='';error='';notice='';elapsed=0;tab='compare';}
  function dropTarget(position?:{x:number;y:number}){if(!position)return '';return document.elementFromPoint(position.x/window.devicePixelRatio,position.y/window.devicePixelRatio)?.closest<HTMLElement>('[data-drop-role]')?.dataset.dropRole||'';}
- function dropped(paths:string[],role:string){if(running||busy)return;try{const valid=stepPaths(paths);if(role==='mass'||tab==='mass'){massFiles=[...new Set([...massFiles,...valid])];return;}if(tab!=='compare')return;if(valid.length>2)throw Error('Do porównania wybierz jeden lub dwa pliki STEP.');if(valid.length===2){[a,b]=valid;}else if(role==='b'||(!role&&a)){b=valid[0];}else a=valid[0];error='';}catch(e){fail(e)}}
+ function dropped(paths:string[],role:string){if(running||busy)return;try{const valid=stepPaths(paths);if(role==='mass'||tab==='mass'){addMassFiles(valid);return;}if(tab!=='compare')return;if(valid.length>2)throw Error('Do porównania wybierz jeden lub dwa pliki STEP.');if(valid.length===2){[a,b]=valid;}else if(role==='b'||(!role&&a)){b=valid[0];}else a=valid[0];error='';}catch(e){fail(e)}}
  onMount(()=>{let alive=true;let unlisten:(()=>void)|undefined;(async()=>{if(!native)return;try{const [s,env]=await Promise.all([call<Settings|null>('load_settings'),call<{engine_ready:boolean}>('environment')]);if(alive){if(s){settings={...structuredClone(defaults),...s,paletteVersion:defaults.paletteVersion,palette:restorePalette(s.palette,s.paletteVersion)};saved=structuredClone($state.snapshot(settings));}engineReady=env.engine_ready;}}catch(e){fail(e)}let dragReady=false;try{const stop=await watchDrops(e=>{if(!alive)return;if(e.type==='leave'){dropRole='';return;}const target=dropTarget(e.position);if(e.type==='drop'){dropped(e.paths||[],target);dropRole='';}else dropRole=target;});dragReady=true;if(alive)unlisten=stop;else stop();}catch(e){fail(e)}try{await call('startup_ready',{dragDropReady:dragReady})}catch(e){fail(e)}})();void poll(true);return()=>{alive=false;generation++;unlisten?.()}});
 </script>
 <svelte:head><title>DS Compare · Porównanie rewizji CAD</title></svelte:head>

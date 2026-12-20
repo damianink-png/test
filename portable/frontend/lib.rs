@@ -69,7 +69,11 @@ pub fn validate_settings(s: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
+const MAX_MASS_FILES: usize = 500;
+
+// No output directories, process launches or writes until the entire request
+// has been checked, including the comparison-specific palette and schema.
+fn checked_options(r: &Request) -> Result<Vec<String>, String> {
     validate_settings(&r.settings)?;
     if !["compare", "mass", "diagnostic"].contains(&r.mode.as_str()) {
         return Err("Nieznany rodzaj analizy".into());
@@ -80,8 +84,10 @@ pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
     if r.mode == "diagnostic" && !r.files.is_empty() && r.files.len() != 2 {
         return Err("Wybierz dwa pliki STEP".into());
     }
-    if r.mode == "mass" && r.files.is_empty() {
-        return Err("Wybierz modele do obliczenia masy".into());
+    if r.mode == "mass" && !(1..=MAX_MASS_FILES).contains(&r.files.len()) {
+        return Err(format!(
+            "Do obliczenia masy wybierz od 1 do {MAX_MASS_FILES} modeli"
+        ));
     }
     for file in &r.files {
         let path = Path::new(file);
@@ -90,16 +96,12 @@ pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
             .and_then(|x| x.to_str())
             .unwrap_or("")
             .to_lowercase();
-        if !path.is_file() || !["step", "stp"].contains(&ext.as_str()) {
+        if !["step", "stp"].contains(&ext.as_str()) || !path.is_file() {
             return Err(format!("Nieprawidłowy plik STEP: {file}"));
         }
     }
     let s = &r.settings;
     let mut a = vec![
-        "--worker".into(),
-        r.mode.clone(),
-        "--output".into(),
-        out.to_string_lossy().into_owned(),
         "--tolerance".into(),
         number(s, "tolerance", 0.01).to_string(),
         "--density".into(),
@@ -175,10 +177,22 @@ pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
             "--b".into(),
             r.files[1].clone(),
         ]);
-    } else if r.mode == "mass" {
-        if !flag(s, "massPreview", true) {
-            a.push("--no-preview".into());
-        }
+    } else if r.mode == "mass" && !flag(s, "massPreview", true) {
+        a.push("--no-preview".into());
+    }
+    Ok(a)
+}
+
+fn output_args(r: &Request, out: &Path, options: Vec<String>) -> Result<Vec<String>, String> {
+    let mut a = Vec::with_capacity(options.len() + 6);
+    a.extend([
+        "--worker".into(),
+        r.mode.clone(),
+        "--output".into(),
+        out.to_string_lossy().into_owned(),
+    ]);
+    a.extend(options);
+    if r.mode == "mass" {
         let list = out.join("inputs.json");
         fs::write(
             &list,
@@ -189,6 +203,11 @@ pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
     }
     Ok(a)
 }
+
+pub fn worker_args(r: &Request, out: &Path) -> Result<Vec<String>, String> {
+    output_args(r, out, checked_options(r)?)
+}
+
 pub fn unique_folder(root: &Path) -> Result<PathBuf, String> {
     fs::create_dir_all(root).map_err(|e| e.to_string())?;
     let stamp = SystemTime::now()
@@ -211,14 +230,15 @@ pub fn start(
             return Err("Analiza już trwa".into());
         }
     }
+    let first = engine.first().ok_or("Brak silnika CAD")?;
+    let options = checked_options(&r)?;
     let root = r.settings["output"]
         .as_str()
         .filter(|x| !x.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| default_out.into());
     let folder = unique_folder(&root)?;
-    let args = worker_args(&r, &folder)?;
-    let first = engine.first().ok_or("Brak silnika CAD")?;
+    let args = output_args(&r, &folder, options)?;
     let mut cmd = Command::new(first);
     cmd.args(&engine[1..])
         .args(args)
@@ -391,8 +411,8 @@ pub fn artifact(runtime: &Runtime, folder: &Path, name: &str) -> Result<PathBuf,
     let mass_preview = name
         .strip_prefix("MASA_3D_")
         .and_then(|tail| tail.strip_suffix(".html"))
-        .and_then(|index| index.parse::<u16>().ok())
-        .is_some_and(|index| (1..=500).contains(&index));
+        .and_then(|index| index.parse::<usize>().ok())
+        .is_some_and(|index| (1..=MAX_MASS_FILES).contains(&index));
     if !mass_preview && !valid.contains(&name) {
         return Err("Nieobsługiwany plik wyniku".into());
     }
