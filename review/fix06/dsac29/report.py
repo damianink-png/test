@@ -139,20 +139,22 @@ def geometry_groups(parts, progress=None, report_progress=None, context=None, to
                     try:
                         if context.rigid_equivalent(first, part, tolerance):
                             matched = group_index
-                            break
                     except Exception as exc:
                         context.bom_errors.append({'part':part.name,'candidate':first.name,'error':str(exc)})
                         if progress:
                             progress(f'BOM: porównanie B-Rep niepowodzenie {index}/{groups[group_index][0]}: {exc}')
                         # A failure must never turn into an assumed match.
-                    finally:
-                        if perf_counter()-before_check>3.0 or perf_counter()>deadline:
-                            if not budget_exceeded:
-                                budget_exceeded=True
-                                context.stats['bom_budget_exhausted']+=1
-                                if progress:progress(
-                                  'BOM: wolne sprawdzanie B-Rep — pominięto dalsze niepotwierdzone grupowanie.')
-                            break
+                    # Never break from a finally block: it can swallow a
+                    # cancellation, including an interrupt raised by progress.
+                    finished = perf_counter()
+                    if finished-before_check > 3.0 or finished > deadline:
+                        budget_exceeded = True
+                        context.stats['bom_budget_exhausted'] += 1
+                        if progress:
+                            progress('BOM: wolne sprawdzanie B-Rep — pominięto dalsze niepotwierdzone grupowanie.')
+                        break
+                    if matched is not None:
+                        break
         if matched is None:
             matched = len(groups)
             groups.append([])
@@ -171,42 +173,61 @@ def geometry_groups(parts, progress=None, report_progress=None, context=None, to
     return groups
 
 
-def reuse_verified_bom_groups(groups_a, records, count_a, count_b):
-    """Transfer proven A grouping through a complete one-to-one SAME mapping.
+def _verified_bom_transfer(groups_a, records, count_a, count_b):
+    """Build both full and partial transfers in one pass over the pair evidence.
 
-    This is deliberately conservative: moved, changed, added, removed and
-    uncertain records force independent grouping of revision B.
+    Each proven match can seed one occurrence. Only a complete unchanged
+    bijection permits skipping the independent grouping of B altogether.
     """
-    if count_a != count_b:
-        return None
-    a_to_b = {}
-    seen_b = set()
+    complete = count_a == count_b
+    mapping = [None] * count_a
+    used_b = bytearray(count_b)
     for record in records:
         ai, bi = record.a_index, record.b_index
-        if (record.status not in ('SAME', 'RENAMED') or ai is None or bi is None
-                or ai in a_to_b or bi in seen_b or not 0 <= ai < count_a
-                or not 0 <= bi < count_b):
-            return None
-        a_to_b[ai] = bi
-        seen_b.add(bi)
-    if len(a_to_b) != count_a or len(seen_b) != count_b:
-        return None
-    if sorted(i for group in groups_a for i in group) != list(range(count_a)):
-        return None
-    return [[a_to_b[i] for i in group] for group in groups_a]
+        if record.status not in ('SAME', 'RENAMED'):
+            complete = False
+            if record.status != 'MOVED':
+                continue
+        if ai is None or bi is None:
+            complete = False
+            continue
+        if (not 0 <= ai < count_a or not 0 <= bi < count_b
+                or mapping[ai] is not None or used_b[bi]):
+            return False, []
+        mapping[ai] = bi
+        used_b[bi] = 1
+
+    # Validate that the source groups partition A exactly once, retaining
+    # their original order. This avoids flattening and sorting all indices.
+    seen_a = bytearray(count_a)
+    seeds = []
+    for group in groups_a:
+        seed = []
+        for ai in group:
+            if not 0 <= ai < count_a or seen_a[ai]:
+                return False, []
+            seen_a[ai] = 1
+            bi = mapping[ai]
+            if bi is None:
+                complete = False
+            else:
+                seed.append(bi)
+        if seed:
+            seeds.append(seed)
+    if 0 in seen_a:
+        return False, []
+    return complete, seeds
 
 
-def partial_verified_bom_groups(groups_a,records,count_a,count_b):
-    """Reuse only established geometry correspondences, never guessed pairs."""
-    mapping={};seen=set()
-    for record in records:
-        ai,bi=record.a_index,record.b_index
-        if record.status not in ('SAME','RENAMED','MOVED') or ai is None or bi is None:continue
-        if ai in mapping or bi in seen or not 0<=ai<count_a or not 0<=bi<count_b:return []
-        mapping[ai]=bi;seen.add(bi)
-    if sorted(i for group in groups_a for i in group)!=list(range(count_a)):return []
-    seeds=([mapping[i] for i in group if i in mapping] for group in groups_a)
-    return [seed for seed in seeds if seed]
+def reuse_verified_bom_groups(groups_a, records, count_a, count_b):
+    """Return full groups only for a complete SAME/RENAMED bijection."""
+    complete, groups = _verified_bom_transfer(groups_a, records, count_a, count_b)
+    return groups if complete else None
+
+
+def partial_verified_bom_groups(groups_a, records, count_a, count_b):
+    """Seed B with established geometry correspondences, including MOVED."""
+    return _verified_bom_transfer(groups_a, records, count_a, count_b)[1]
 
 
 def _bill_row(parts,density,ids):
@@ -380,13 +401,12 @@ def produce(folder,a,b,records,density=7850.,generate_step=True,colors=None,
             # Matching already proved each SAME/RENAMED pair. Equality is
             # transitive, so A's verified BOM groups transfer through a complete
             # bijection; no second geometry pass is needed in this safe case.
-            transferred = None if bom_warnings else reuse_verified_bom_groups(groups_a,records,len(a),len(b))
-            if transferred is not None:
-                groups_b = transferred
+            complete, seeds = (False, []) if bom_warnings else _verified_bom_transfer(groups_a, records, len(a), len(b))
+            if complete:
+                groups_b = seeds
                 stage.update(reports='bom_b',report_percent=76)
                 if progress:progress('BOM B: ponowne użycie zweryfikowanych grup A i dopasowań rewizji.')
             else:
-                seeds=[] if bom_warnings else partial_verified_bom_groups(groups_a,records,len(a),len(b))
                 groups_b=safe_groups(b,"B",44,76,known_groups=seeds)
         if progress:progress(f'BOM A+B ukończony po {perf_counter()-bom_start:.1f} s; grup B: {len(groups_b)}.')
         stage.update(reports="zapisywanie_bom",report_percent=78)
