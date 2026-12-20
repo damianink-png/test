@@ -270,8 +270,8 @@ with sync_playwright() as p:
  # Count actual DOM writes, including attempts to set the same value again.
  view.evaluate("""() => {
     window.treeWrites=0; window.treePasses=0;
-    const sync=window.syncTree;
-    window.syncTree=(...args)=>{window.treePasses++;return sync(...args);};
+    new MutationObserver(changes=>window.treePasses+=changes.length)
+      .observe(document.querySelector('#treeCount'),{childList:true});
     new MutationObserver(changes=>window.treeWrites+=changes.length)
       .observe(document.querySelector('#tree'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
  }""")
