@@ -48,6 +48,8 @@ def prepare_bridge(path):
         ('let history=fs::read_to_string(job.folder.join("_POSTEP_V37.jsonl")).unwrap_or_default();\n'
          ' let values=history.lines().rev().filter_map(|line|serde_json::from_str::<Value>(line).ok()).take(100).collect::<Vec<_>>();',
          'let values=progress_tail::values(&job.folder.join("_POSTEP_V37.jsonl"),100).unwrap_or_default();'),
+        ('tol>10.', 'tol>1.'),
+        ('(0, 10] mm', '(0, 1] mm'),
         ('density>1e9', 'density>25000.'),
         ('1.0..=1000000.0', '1.0..=50000.0'),
         (diagnostic, ' if r.mode=="diagnostic"&&!r.files.is_empty()&&r.files.len()!=2{return Err("Wybierz dwa pliki STEP".into())}\n' + diagnostic),

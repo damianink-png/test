@@ -81,8 +81,8 @@ def _reused_world_pairs(existing,stage1_records,proposal):
 def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress=print,cancelled=None,colors=None,diff_step=True,preview3d=False,align=False,direct_scene=False,manual_review=None,revision_style=False,old_alpha=0.4,thumbnails=False,max_solids=20000,full_bom=True,bom_fast=False,bom_csv=True,auto_align=False,alignment_approval=None,force_unrelated=False,material_approval=None,automatic_alignment=False):
     # Both the desktop UI and CLI use this entrypoint. Reject NaN/Inf and
     # impossible settings before importing any CAD or touching output files.
-    if not isfinite(float(tolerance)) or float(tolerance)<=0:
-        raise ValueError('Tolerancja STEP musi być dodatnia i skończona')
+    if not isfinite(float(tolerance)) or not 0 < float(tolerance) <= 1:
+        raise ValueError('Tolerancja STEP musi mieścić się w zakresie (0, 1] mm')
     if not isfinite(float(density)) or not 0<float(density)<=25000:
         raise ValueError('Gęstość musi mieścić się w zakresie (0, 25000] kg/m³')
     if not isfinite(float(old_alpha)) or not 0<=float(old_alpha)<=1:

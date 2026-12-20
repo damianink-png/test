@@ -42,7 +42,7 @@ export function needsReview(r:Row){return r.status==='UNCERTAIN'||r.verification
 export function indexedRows(summary:Summary):Array<Row & {record_index:number}>{return (summary.records||[]).map((r,i)=>({...r,record_index:typeof r.record_index==='number'&&Number.isSafeInteger(r.record_index)&&r.record_index>=0?r.record_index:i}));}
 export function visibleRows(rows:Row[],query:string,status:string){const q=query.trim().toLocaleLowerCase('pl');return rows.filter(r=>(!status||r.status===status||(status==='SAME'&&r.status==='RENAMED')||(status==='CHANGES'&&!['SAME','RENAMED'].includes(r.status))||(status==='DIAGNOSTIC'&&needsReview(r)))&&(!q||JSON.stringify(r).toLocaleLowerCase('pl').includes(q)));}
 export function validate(s:Settings){
- if(!Number.isFinite(s.tolerance)||s.tolerance<=0||s.tolerance>10)return 'Tolerancja musi być większa od 0 i nie większa niż 10 mm.';
+ if(!Number.isFinite(s.tolerance)||s.tolerance<=0||s.tolerance>1)return 'Tolerancja musi być większa od 0 i nie większa niż 1 mm.';
  if(!Number.isFinite(s.density)||s.density<=0||s.density>25000)return 'Podaj dodatnią gęstość do 25 000 kg/m³.';
  if(!Number.isInteger(s.maxSolids)||s.maxSolids<1||s.maxSolids>50000)return 'Limit brył musi być liczbą całkowitą od 1 do 50 000.';
  if(!Number.isFinite(s.oldAlpha)||s.oldAlpha<0||s.oldAlpha>1)return 'Przezroczystość musi mieścić się w zakresie od 0 do 1.';
