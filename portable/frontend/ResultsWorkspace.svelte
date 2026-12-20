@@ -1,6 +1,6 @@
 <script lang="ts">
  import {tick} from 'svelte';
- import {Box, FolderOpen} from 'lucide-svelte';
+ import {Box, FolderOpen} from '@lucide/svelte';
  import {asset,call} from './api';
  import {fileName,indexedRows,needsReview,statuses,type Summary} from './model';
  let {summary,folder,onerror}:{summary:Summary;folder:string;onerror:(e:unknown)=>void}=$props();

@@ -1,6 +1,6 @@
 <script lang="ts">
   import {tick} from 'svelte';
-  import {Box, ChevronRight, Eye, Layers, Maximize, Pencil} from 'lucide-svelte';
+  import {Box, ChevronRight, Eye, Layers, Maximize, Pencil} from '@lucide/svelte';
   import {asset, call} from './api';
   import {indexModel, selectionTotals, selectedCsv, massKg, newMassView, type Material, type TreeRow, type MassModel} from './massSelection';
   let {models,folder,onreport,base,materials,view=$bindable(),adjustedMass=$bindable(),partial=false,excluded=$bindable()}:

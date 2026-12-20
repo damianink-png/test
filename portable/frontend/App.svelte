@@ -1,6 +1,6 @@
 <script lang="ts">
  import {onMount,tick} from 'svelte';
- import {GitCompareArrows,Layers3,Box,Scale,Settings2,FolderOpen,ArrowRightLeft,Play,Plus,Check,AlertTriangle,Sun,Moon,ChevronRight,RotateCcw,FileBox,X,Info} from 'lucide-svelte';
+ import {GitCompareArrows,Layers3,Box,Scale,Settings2,FolderOpen,ArrowRightLeft,Play,Plus,Check,AlertTriangle,Sun,Moon,ChevronRight,RotateCcw,FileBox,X,Info} from '@lucide/svelte';
  import Numeric from './Numeric.svelte';
  import About from './About.svelte';
  import ResultsWorkspace from './ResultsWorkspace.svelte';

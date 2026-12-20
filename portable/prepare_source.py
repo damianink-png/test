@@ -11,6 +11,8 @@ from pathlib import Path
 
 BASE_SHA = '3a21c5e7f917e5b64223e2e11a32991ebc677262a4683e9e92d34af234eaeb3f'
 HERE = Path(__file__).resolve().parent
+ICON_VERSION = '0.545.0'
+ICON_PACKAGE = '@lucide/svelte'
 
 
 def replace_once(text, old, new):
@@ -61,14 +63,40 @@ def prepare_bridge(path):
     path.write_text(source + '\npub mod startup;\npub mod reports;\n\npub mod progress_tail;\n', encoding='utf8')
 
 
+def update_icons(package):
+    dependencies = package['dependencies']
+    if dependencies.pop('lucide-svelte') != '^0.468.0':
+        raise ValueError('Unexpected icon dependency in baseline')
+    dependencies[ICON_PACKAGE] = ICON_VERSION
+
+
 def configure_desktop(desktop, version):
+    about = desktop / 'src/About.svelte'
+    about.write_text(replace_once(about.read_text(encoding='utf8'), "'lucide-svelte'", f"'{ICON_PACKAGE}'"), encoding='utf8')
+    (desktop / 'svelte.config.js').write_text('export default {};\n', encoding='utf8')
     for name in ('package.json', 'package-lock.json', 'src-tauri/tauri.conf.json'):
         path = desktop / name
         config = json.loads(path.read_text(encoding='utf8'))
         config['version'] = version
-        if name == 'package-lock.json':
-            config['packages']['']['version'] = version
-        if name == 'src-tauri/tauri.conf.json':
+        if name == 'package.json':
+            update_icons(config)
+            # Only the locked esbuild binary installer needs an install script.
+            config['allowScripts'] = {'esbuild@0.28.2': True}
+        elif name == 'package-lock.json':
+            packages = config['packages']
+            packages['']['version'] = version
+            update_icons(packages[''])
+            if packages['node_modules/esbuild']['version'] != '0.28.2':
+                raise ValueError('Review the new esbuild installer before enabling it')
+            del packages['node_modules/lucide-svelte']
+            packages[f'node_modules/{ICON_PACKAGE}'] = {
+                'version': ICON_VERSION,
+                'resolved': f'https://registry.npmjs.org/@lucide/svelte/-/svelte-{ICON_VERSION}.tgz',
+                'integrity': 'sha512-RlAtWefx9MdpXaOMbx3Qv3/NqpeZKOIPxN2D0RBN2+op0opKly8VgYEEWZTT6Ow/zf7UwyTg6/0ExJlsVLK+8g==',
+                'license': 'ISC',
+                'peerDependencies': {'svelte': '^5'},
+            }
+        else:
             config['app']['windows'][0].update(
                 title='DS Compare', width=1280, height=820, minWidth=480, minHeight=360,
                 dragDropEnabled=True,
