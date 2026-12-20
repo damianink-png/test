@@ -23,6 +23,27 @@ def test_memory_counters_for_native_diagnostic_journal():
         assert rss > 0 and peak >= rss
 
 
+def test_replacing_diagnostic_journal_closes_previous_handle(tmp_path):
+    import subprocess
+    import sys
+    script = """
+import sys
+from pathlib import Path
+from dsac29 import trace_r22 as trace
+base = Path(sys.argv[1])
+trace.setup(base / 'first')
+previous = trace._fault_log
+assert previous and not previous.closed
+trace.setup(base / 'second')
+assert previous.closed
+assert trace._fault_log and not trace._fault_log.closed
+trace.mark('geometry', 'END')
+"""
+    subprocess.run([sys.executable, '-c', script, str(tmp_path)], check=True, timeout=30)
+    journal = tmp_path / 'second' / '_ETAPY_DIAGNOSTYKA.jsonl'
+    assert json.loads(journal.read_text(encoding='utf-8').splitlines()[-1])['event'] == 'END'
+
+
 @pytest.mark.parametrize('status, expected', [
     ('VmHWM:\t3072 kB\nVmRSS:\t2048 kB\n', (2., 3.)),
     ('VmHWM:\tbad\nVmRSS:\t2048 kB\n', (2., None)),

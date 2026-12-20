@@ -74,6 +74,32 @@ def test_surface_native_failure_never_becomes_whole_body_equality(monkeypatch):
     assert result['status']=='unresolved' and not result.get('certified_pairs')
 
 
+def test_surface_workspace_survives_retry_and_is_released_with_the_search(monkeypatch):
+    import gc
+    import warnings
+    from dsac29.native_guard import NativeGeometryFailure
+
+    def failure(*args, **kwargs):
+        raise NativeGeometryFailure('synthetic native timeout')
+
+    monkeypatch.setattr(surface_registration, '_features', failure)
+    a, b, _, _, _ = changed_assembly()
+    state = RegistrationSearch()
+    state.bind(a, b, .01)
+    state.features = (cad_pose_search.landmarks(a), cad_pose_search.landmarks(b))
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter('always', ResourceWarning)
+        surface_registration.propose(a, b, .01, state)
+        path = Path(state.surface_workspace.name)
+        assert path.is_dir()
+        surface_registration.propose(a, b, .01, state, extended=True)
+        assert path == Path(state.surface_workspace.name)
+        del state
+        gc.collect()
+    assert not path.exists()
+    assert not [item for item in seen if item.category is ResourceWarning and str(path) in str(item.message)]
+
+
 def test_whole_revision_still_compares_material_after_surface_frame_approval(tmp_path,monkeypatch):
     a,b,_,_,_=changed_assembly();pa=tmp_path/'a.step';pb=tmp_path/'b.step'
     pa.write_text('old');pb.write_text('new')
