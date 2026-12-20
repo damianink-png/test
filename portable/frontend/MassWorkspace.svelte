@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {tick} from 'svelte';
   import {Box, ChevronRight, Eye, Layers, Maximize, Pencil} from 'lucide-svelte';
   import {asset, call} from './api';
   import {indexModel, selectionTotals, selectedCsv, massKg, newMassView, type Material, type TreeRow, type MassModel} from './massSelection';
@@ -49,7 +50,7 @@
     if(event.data?.type==='dscompare:ready'){ready=true;canInspect=event.data.massInspect===true;canInspectBranch=event.data.massInspectBranch===true;compact=event.data.massCamera===true;}
     if(event.data?.type==='dscompare:selected'){
       const id=event.data.record_index;
-      picked=Number.isInteger(id) && id>=0 && id<current.leaves.length ? id : null;
+      picked=Number.isInteger(id) && current.names.has(id) ? id : null;
     }
   }
   $effect(()=>{
@@ -69,11 +70,12 @@
     inspectedBranch={id:row.id,name:row.name,count:parts.length,bundle:!!row.bundle};
     target.postMessage({type:'dscompare:command',action:'massInspect',parts},'*');
   }
-  function assembly(all:boolean){
+  async function assembly(all:boolean){
     whole=all; inspected=null; inspectedBranch=null; picked=null;
     const target=viewer?.contentWindow;
-    target?.postMessage({type:'dscompare:command',action:'massSelection',compactCamera:compact,
-      excluded:all?[]:current.leaves.filter(p=>excluded.has(p.key)).map(p=>p.part)},'*');
+    // Let the selection effect update the hidden parts before fitting the camera.
+    await tick();
+    if(!target || target!==viewer?.contentWindow || inspected!==null || inspectedBranch)return;
     if(canInspect)target?.postMessage({type:'dscompare:command',action:'massInspect',part:null},'*');
     else target?.postMessage({type:'dscompare:command',action:'all'},'*');
   }

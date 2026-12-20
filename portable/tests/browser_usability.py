@@ -101,6 +101,7 @@ with sync_playwright() as p:
  work.get_by_role('button',name='Tylko wliczane').click()
  frame.locator('#treeCount').get_by_text('2/3',exact=True).wait_for(state='attached')
  selection_messages=frame.locator('body').evaluate('()=>window.massCommands')
+ assert selection_messages==[[],[0]], selection_messages
  copies.first.check()
  frame.locator('#treeCount').get_by_text('3/3',exact=True).wait_for(state='attached',timeout=4000)
  copies.first.uncheck()
@@ -145,11 +146,19 @@ with sync_playwright() as p:
  pair.get_by_text('Widok pary A/B · Do kontroli B',exact=True).wait_for()
  assert pair.locator('#treeCount').inner_text()=='2/13'
  canvas=pair.locator('#cad')
- canvas.evaluate("el=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
- opening=canvas.screenshot()
+ def pair_view():
+  # Compare the real camera matrix and pixels at the same mouse position.
+  page.mouse.move(1,1)
+  matrix=canvas.evaluate("""async el => {
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const gl=el.getContext('webgl'), program=gl.getParameter(gl.CURRENT_PROGRAM);
+    return Array.from(gl.getUniform(program,gl.getUniformLocation(program,'mat')));
+  }""")
+  assert len(matrix)==16 and any(matrix)
+  return matrix,canvas.screenshot(animations="disabled")
+ opening=pair_view()
  pair.get_by_role('button',name='Dopasuj widoczne').click()
- canvas.evaluate("el=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
- assert canvas.screenshot()==opening, 'Opening a pair must already fit its visible geometry'
+ assert pair_view()==opening, 'Opening a pair must already fit its visible geometry'
  pair.get_by_role('button',name='Pokaż wszystko',exact=True).click()
  assert pair.locator('#treeCount').inner_text()!='2/13'
  pair.locator('#cad').evaluate("el=>el.dataset.loadedOnce='yes'")
@@ -238,9 +247,8 @@ with sync_playwright() as p:
  }""")
  drop(['old.step','new.step'],'a')
  page.get_by_role('button',name='Porównaj rewizje',exact=True).click()
- page.get_by_role('heading',name='Wyniki porównania',exact=True).wait_for(timeout=4000)
+ page.get_by_label('Wyniki porównania',exact=True).wait_for(timeout=4000)
  assert idle_delta==0, f'Unnecessary idle poll_job calls: {idle_delta}'
- assert selection_messages==[[],[0]], selection_messages
  assert not errors,errors
  print('USABILITY_BROWSER_PASS: native SDK drop events at 125% DPI, A/B and batch drops, dedup/rejection, formatted mass, HTML BOM routing, inline results/external HTML 3D, fresh comparison/stale job reset, 480–1920px layouts, unresolved alignment, automatic partial report, correct new-comparison placement, active-job guard',flush=True)
  # Exercise the shipped WebGL template with the existing paired scene fixture.

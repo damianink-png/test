@@ -367,6 +367,7 @@ window.addEventListener('message',event=>{
   document.body.dataset.compactCamera=String(d.compactCamera===true);
   massExcluded=new Set(d.excluded);
   if(selectedId>=0 && massExcluded.has(chunks[selectedId].part_index))setSelected(-1,false);
+  else syncTree();
   schedule();
  }else if(d.action==='configure'&&d.embedded===true){
   if(document.body.dataset.embedded!=='true'){document.body.dataset.embedded='true';document.querySelector('#sidebar>details').open=false;document.getElementById('viewOptions').open=false;}
