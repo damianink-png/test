@@ -36,6 +36,16 @@ def native_worker(request,result_path):
     result_path=Path(result_path)
     def phase(name):result_path.with_suffix('.phase').write_text(name,encoding='utf-8')
     if request['operation']=='registration_face_features':
+        from OCP.BRep import BRep_Tool
+
+        def count_items(shape, kind):
+            explorer = TopExp_Explorer(shape, kind)
+            count = 0
+            while explorer.More():
+                count += 1
+                explorer.Next()
+            return count
+
         output=Path(request['output']);output.mkdir(parents=True,exist_ok=True)
         prototypes={};features=[]
         for part in request['parts']:
@@ -52,7 +62,6 @@ def native_worker(request,result_path):
                     props=GProp_GProps();BRepGProp.SurfaceProperties_s(face,props)
                     area=abs(float(props.Mass()))
                     if not np.isfinite(area) or area<=1e-8:continue
-                    from OCP.BRep import BRep_Tool
                     points={}
                     for vertex in search_items(face,TopAbs_VERTEX):
                         xyz=BRep_Tool.Pnt_s(TopoDS.Vertex_s(vertex)).Coord()
@@ -61,7 +70,6 @@ def native_worker(request,result_path):
                     box=Bnd_Box();BRepBndLib.AddOptimal_s(face,box,False,False)
                     if box.IsVoid() or box.IsOpen():continue
                     bounds=np.asarray(box.Get());surface=BRepAdaptor_Surface(face);kind=str(surface.GetType())
-                    count=lambda typ:len(search_items(face,typ))
                     direction=None
                     if 'Plane' in kind:direction=np.asarray(surface.Plane().Axis().Direction().Coord())
                     elif 'Cylinder' in kind:direction=np.asarray(surface.Cylinder().Axis().Direction().Coord())
@@ -70,7 +78,7 @@ def native_worker(request,result_path):
                     eig,axes=np.linalg.eigh(inertia)
                     descriptions.append(dict(face=face,index=index,area=area,center=center,axes=axes,
                         inertia=inertia,bbox=bounds[3:]-bounds[:3],direction=direction,
-                        kind=(kind,count(TopAbs_WIRE),count(TopAbs_EDGE))))
+                        kind=(kind,count_items(face,TopAbs_WIRE),count_items(face,TopAbs_EDGE))))
                 # Large and differently oriented original faces, max 8/body.
                 descriptions.sort(key=lambda f:-f['area']);selected=[];directions=[]
                 for f in descriptions:

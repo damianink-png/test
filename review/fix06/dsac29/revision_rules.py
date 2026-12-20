@@ -10,7 +10,7 @@ from time import perf_counter
 import numpy as np
 from .compare import Record
 from .names import canonical, genuine_rename
-from .geometry import candidate, equivalent_rigid
+from .geometry import candidate, equivalent_rigid as equivalent_rigid  # Public compatibility hook.
 
 
 def classify_revisions(old, new, records, tolerance=0.01, progress=None, geometry_context=None, geometry_first=False):

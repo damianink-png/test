@@ -207,7 +207,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
             elif alignment_approval is not None:
                 choice=alignment_approval({'status':'unrelated','unrelated':True,'reason':str(exc)})
                 if choice!='original':
-                    raise InterruptedError('Anulowano porównanie prawdopodobnie niezwiązanych modeli.')
+                    raise InterruptedError('Anulowano porównanie prawdopodobnie niezwiązanych modeli.') from exc
                 if progress:progress('Kontynuuję porównanie mimo ostrzeżenia o różnej geometrii.')
             else:
                 raise

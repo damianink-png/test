@@ -6,7 +6,7 @@ flags rather than part names, user paths, or source geometry. No network.
 from pathlib import Path
 from time import perf_counter
 from datetime import datetime
-import json,traceback
+import traceback
 import re
 
 NAME="TESTY_DS_COMPARE_R1125.txt"

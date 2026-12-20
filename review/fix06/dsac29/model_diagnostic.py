@@ -36,13 +36,13 @@ def _shape_details(shape):
     local = shape.Located(TopLoc_Location())
     out = {'coordinate_frame': 'native_shape_without_top_level_location',
            'errors': [], 'faces': [], 'edges': []}
-    def attempt(label, fn):
+    def attempt(label, fn, *args):
         try:
-            return fn()
+            return fn(*args)
         except Exception as exc:
             out['errors'].append({'operation': label, 'error': type(exc).__name__+': '+str(exc)})
             return None
-    checker = attempt('topology_check', lambda: BRepCheck_Analyzer(local, False))
+    checker = attempt('topology_check', BRepCheck_Analyzer, local, False)
     out['topology_valid_without_geometric_checks'] = bool(checker.IsValid()) if checker is not None else None
     out['full_geometric_validation'] = 'not_run; isolated comparison diagnostics carry native failures'
     faces = _items(local, TopAbs_FACE)
@@ -53,67 +53,73 @@ def _shape_details(shape):
     for edge in edges: edge_map.Add(edge)
     out['counts'] = dict(faces=len(faces), edges=len(edges), vertices=len(vertices),
                          solids=len(_items(local, TopAbs_SOLID)), shells=len(_items(local, TopAbs_SHELL)))
+
+    def face_info(i, raw):
+        face = TopoDS.Face_s(raw)
+        surface = BRepAdaptor_Surface(face, True)
+        info = {'index': i, 'type': str(surface.GetType()), 'orientation': str(face.Orientation()),
+                'tolerance_mm': float(BRep_Tool.Tolerance_s(face)),
+                'uv_bounds': [surface.FirstUParameter(), surface.LastUParameter(),
+                              surface.FirstVParameter(), surface.LastVParameter()]}
+        info['topology_status'] = [str(v) for v in checker.Result(face).Status()] if checker is not None else None
+        info['boundary_edges'] = [dict(edge_index=edge_map.FindIndex(e)-1,
+            orientation=str(e.Orientation()), seam=bool(BRep_Tool.IsClosed_s(TopoDS.Edge_s(e), face)))
+            for e in _items(face, TopAbs_EDGE)]
+        props = GProp_GProps(); BRepGProp.SurfaceProperties_s(face, props)
+        info.update(area_mm2=float(props.Mass()), center_mm=_xyz(props.CentreOfMass()))
+        typ = info['type']
+        if typ.endswith('Plane'):
+            plane = surface.Plane()
+            info['analytic'] = dict(origin_mm=_xyz(plane.Location()), normal=_xyz(plane.Axis().Direction()))
+        elif typ.endswith('Cylinder') or typ.endswith('Cone'):
+            obj = surface.Cylinder() if typ.endswith('Cylinder') else surface.Cone()
+            info['analytic'] = dict(origin_mm=_xyz(obj.Location()), axis=_xyz(obj.Axis().Direction()))
+            if typ.endswith('Cylinder'): info['analytic']['radius_mm'] = obj.Radius()
+            else: info['analytic'].update(reference_radius_mm=obj.RefRadius(), semi_angle_rad=obj.SemiAngle())
+        elif typ.endswith('Sphere'):
+            obj = surface.Sphere()
+            info['analytic'] = dict(center_mm=_xyz(obj.Location()), radius_mm=obj.Radius())
+        elif typ.endswith('Torus'):
+            obj = surface.Torus()
+            info['analytic'] = dict(center_mm=_xyz(obj.Location()), axis=_xyz(obj.Axis().Direction()),
+                                    major_radius_mm=obj.MajorRadius(), minor_radius_mm=obj.MinorRadius())
+        elif typ.endswith('BSplineSurface') or typ.endswith('BezierSurface'):
+            obj = surface.BSpline() if typ.endswith('BSplineSurface') else surface.Bezier()
+            info['spline'] = dict(u_degree=obj.UDegree(), v_degree=obj.VDegree(),
+                u_poles=obj.NbUPoles(), v_poles=obj.NbVPoles(),
+                u_rational=obj.IsURational(), v_rational=obj.IsVRational())
+            if typ.endswith('BSplineSurface'):
+                info['spline'].update(u_knots=obj.NbUKnots(), v_knots=obj.NbVKnots(),
+                                      u_periodic=obj.IsUPeriodic(), v_periodic=obj.IsVPeriodic())
+        return info
+
     for i, raw in enumerate(faces):
-        def face_info():
-            face = TopoDS.Face_s(raw)
-            surface = BRepAdaptor_Surface(face, True)
-            info = {'index': i, 'type': str(surface.GetType()), 'orientation': str(face.Orientation()),
-                    'tolerance_mm': float(BRep_Tool.Tolerance_s(face)),
-                    'uv_bounds': [surface.FirstUParameter(), surface.LastUParameter(),
-                                  surface.FirstVParameter(), surface.LastVParameter()]}
-            info['topology_status'] = [str(v) for v in checker.Result(face).Status()] if checker is not None else None
-            info['boundary_edges'] = [dict(edge_index=edge_map.FindIndex(e)-1,
-                orientation=str(e.Orientation()), seam=bool(BRep_Tool.IsClosed_s(TopoDS.Edge_s(e), face)))
-                for e in _items(face, TopAbs_EDGE)]
-            props = GProp_GProps(); BRepGProp.SurfaceProperties_s(face, props)
-            info.update(area_mm2=float(props.Mass()), center_mm=_xyz(props.CentreOfMass()))
-            typ = info['type']
-            if typ.endswith('Plane'):
-                plane = surface.Plane()
-                info['analytic'] = dict(origin_mm=_xyz(plane.Location()), normal=_xyz(plane.Axis().Direction()))
-            elif typ.endswith('Cylinder') or typ.endswith('Cone'):
-                obj = surface.Cylinder() if typ.endswith('Cylinder') else surface.Cone()
-                info['analytic'] = dict(origin_mm=_xyz(obj.Location()), axis=_xyz(obj.Axis().Direction()))
-                if typ.endswith('Cylinder'): info['analytic']['radius_mm'] = obj.Radius()
-                else: info['analytic'].update(reference_radius_mm=obj.RefRadius(), semi_angle_rad=obj.SemiAngle())
-            elif typ.endswith('Sphere'):
-                obj = surface.Sphere()
-                info['analytic'] = dict(center_mm=_xyz(obj.Location()), radius_mm=obj.Radius())
-            elif typ.endswith('Torus'):
-                obj = surface.Torus()
-                info['analytic'] = dict(center_mm=_xyz(obj.Location()), axis=_xyz(obj.Axis().Direction()),
-                                        major_radius_mm=obj.MajorRadius(), minor_radius_mm=obj.MinorRadius())
-            elif typ.endswith('BSplineSurface') or typ.endswith('BezierSurface'):
-                obj = surface.BSpline() if typ.endswith('BSplineSurface') else surface.Bezier()
-                info['spline'] = dict(u_degree=obj.UDegree(), v_degree=obj.VDegree(),
-                    u_poles=obj.NbUPoles(), v_poles=obj.NbVPoles(),
-                    u_rational=obj.IsURational(), v_rational=obj.IsVRational())
-                if typ.endswith('BSplineSurface'):
-                    info['spline'].update(u_knots=obj.NbUKnots(), v_knots=obj.NbVKnots(),
-                                          u_periodic=obj.IsUPeriodic(), v_periodic=obj.IsVPeriodic())
-            return info
-        info = attempt('face_'+str(i), face_info)
+        info = attempt('face_'+str(i), face_info, i, raw)
         out['faces'].append(info if info is not None else {'index': i, 'unavailable': True})
+
+    def edge_info(i, raw):
+        edge = TopoDS.Edge_s(raw)
+        info = dict(index=i, tolerance_mm=float(BRep_Tool.Tolerance_s(edge)),
+                    degenerated=bool(BRep_Tool.Degenerated_s(edge)),
+                    same_parameter=bool(BRep_Tool.SameParameter_s(edge)),
+                    same_range=bool(BRep_Tool.SameRange_s(edge)))
+        info['topology_status'] = [str(v) for v in checker.Result(edge).Status()] if checker is not None else None
+        if not info['degenerated']:
+            curve = BRepAdaptor_Curve(edge)
+            info.update(type=str(curve.GetType()), parameter_range=[curve.FirstParameter(), curve.LastParameter()])
+        return info
+
     for i, raw in enumerate(edges):
-        def edge_info():
-            edge = TopoDS.Edge_s(raw)
-            info = dict(index=i, tolerance_mm=float(BRep_Tool.Tolerance_s(edge)),
-                        degenerated=bool(BRep_Tool.Degenerated_s(edge)),
-                        same_parameter=bool(BRep_Tool.SameParameter_s(edge)),
-                        same_range=bool(BRep_Tool.SameRange_s(edge)))
-            info['topology_status'] = [str(v) for v in checker.Result(edge).Status()] if checker is not None else None
-            if not info['degenerated']:
-                curve = BRepAdaptor_Curve(edge)
-                info.update(type=str(curve.GetType()), parameter_range=[curve.FirstParameter(), curve.LastParameter()])
-            return info
-        info = attempt('edge_'+str(i), edge_info)
+        info = attempt('edge_'+str(i), edge_info, i, raw)
         out['edges'].append(info if info is not None else {'index': i, 'unavailable': True})
+
+    def vertex_info(raw):
+        vertex=TopoDS.Vertex_s(raw)
+        return _xyz(BRep_Tool.Pnt_s(vertex)), float(BRep_Tool.Tolerance_s(vertex))
+
     points=[]; tolerances=[]
     for i, raw in enumerate(vertices):
-        def vertex_info():
-            vertex=TopoDS.Vertex_s(raw)
-            return _xyz(BRep_Tool.Pnt_s(vertex)), float(BRep_Tool.Tolerance_s(vertex))
-        info=attempt('vertex_'+str(i), vertex_info)
+        info=attempt('vertex_'+str(i), vertex_info, raw)
         if info is not None:
             points.append(info[0]); tolerances.append(info[1])
     out['vertex_tolerances_mm']=tolerances

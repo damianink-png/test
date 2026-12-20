@@ -7,7 +7,7 @@ from math import ceil
 from time import monotonic
 import numpy as np
 from . import cad_pose_search as search
-from .alignment import _relocate
+from .alignment import _relocate as _relocate  # Compatibility hook for registration instrumentation.
 from .registration_gate import FrameProofCache
 
 
