@@ -171,6 +171,13 @@ def assemble(target):
     workflow=Path('.github/workflows/desktop-portable.yml')
     (target/workflow).parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(repo/workflow,target/workflow)
+    (target/'hooks').mkdir(exist_ok=True)
+    shutil.copyfile(repo/'portable/hooks/hook-OCP.py',target/'hooks/hook-OCP.py')
+    builder=target/'BUDUJ_WINDOWS.ps1'
+    script=builder.read_text(encoding='utf-8')
+    if script.count('--collect-all OCP')!=1:
+        raise ValueError('Unexpected OCP packaging command in the source snapshot')
+    builder.write_text(script.replace('--collect-all OCP','--additional-hooks-dir hooks'),encoding='utf-8')
     for directory,names in [('dsac29',MODULES),('tests',TESTS)]:
         for name in names:
             shutil.copyfile(overlays/directory/name,target/directory/name)
