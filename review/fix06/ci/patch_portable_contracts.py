@@ -227,3 +227,68 @@ update('v30_contract', (
     assert '--features onefile --locked' in wf
     for kind in ('portable','onefile'):
         assert f'verify_delivery.ps1 -Launcher (Resolve-Path delivery/{kind}/DSCompare.exe)' in wf"""))
+
+# The Qt compatibility shell uses a scrollable page with two mutually
+# exclusive views. Check both at each size instead of looking for a removed
+# results toolbar that used to share space with the file pickers.
+update('r1111_workspace_layout',
+    ("'width,height,expected_columns',[(1366,850,6),(1120,735,6),(940,720,3)]",
+     "'width,height,stacked',[(1366,850,False),(1120,735,True),(940,720,True)]"),
+    ("monkeypatch,width,height,expected_columns", "monkeypatch,width,height,stacked"),
+    ("""        assert not w.centralWidget().findChildren(QScrollArea)
+        assert w._metric_columns==expected_columns
+        assert w.compare_table.isVisible()
+        assert w.compare_table.width()>=w.export_box.width()-6, 'result table must occupy full width'
+        assert w.export_box.height()<=66, 'file actions must be a compact toolbar'
+        assert len([b for b in w.compare_open.values() if b.isVisible()])==3""",
+    """        assert isinstance(w.pages['compare'],QScrollArea)
+        assert w._source_stacked is stacked
+        assert not w._actions.isVisible() and not w.compare_table.isVisible()
+        page=w.pages['compare'].widget()
+        from PySide6.QtCore import QRect
+        inputs=[]
+        for item in (w.a,w.b,w.run_compare,w.cancel_compare,w.reset_button):
+            area=QRect(item.mapTo(page,QPoint()),item.size())
+            assert item.isVisible() and area.isValid() and page.rect().contains(area)
+            assert all(not area.intersects(other) for other in inputs)
+            inputs.append(area)
+        assert (inputs[0].y()<inputs[1].y()) is stacked
+        w._set_compare_result_state(True);app.processEvents()
+        assert not w.a.isVisible() and not w.b.isVisible()
+        assert not w.compare_table.isVisible()
+        assert len([b for b in w.compare_open.values() if b.isVisible()])==7"""),
+    ('for obj in (w.a,w.b,w.run_compare,w.cancel_compare,w.compare_table,w.export_box,w.progress,w.report_progress,w.reset_button):',
+     'for obj in (w._success,w._actions,w.reset_button,*w.compare_open.values()):'),
+    ("""        page=w.pages['compare']
+        rects=[]
+        for item in (w.a,w.b,w.compare_table,w.export_box):""",
+    """        rects=[]
+        for item in (w.reset_button,w._success,w._actions):
+            assert item.isVisible()"""))
+update('r116_ui_clip_regression',
+    ("        assert win.compare_open['POROWNANIE_KOLORY.step'].isVisible()",
+    """        assert not win._actions.isVisible()
+        win._set_compare_result_state(True);app.processEvents()
+        assert len(win.compare_open)==7 and all(button.isVisible() for button in win.compare_open.values())"""),
+    ("widgets=[item for item in (win.export_name,*win.compare_open.values()) if item.isVisible()]",
+     "widgets=list(win.compare_open.values())"),
+    ('obj.mapTo(win.export_box,', 'obj.mapTo(win._actions,'),
+    ('assert win.export_box.rect()', 'assert win._actions.rect()'))
+for file,win in [('r116_large_models_ui_names','win'),('r116_ui_clip_regression','win'),('r119_safe_step_bom_z3','w')]:
+    update(file, (f"assert {win}.safe_export.isVisible() and {win}.full_bom.isVisible()",
+                  f"assert {win}.safe_export.isHidden() and {win}.safe_export.isChecked() and {win}.full_bom.isVisible()"))
+update('r117_z3d_body_color_and_ui',
+    ('assert len(EXPORT_COLOR_CHOICES)==9',
+    """assert len(EXPORT_COLOR_CHOICES)==10
+        assert len({key for key,_,_ in EXPORT_COLOR_CHOICES})==10
+        assert len({rgb for _,_,rgb in EXPORT_COLOR_CHOICES})==10"""),
+    ('w.mass_table.horizontalScrollBarPolicy()==Qt.ScrollBarAlwaysOff',
+     'w.mass_table.horizontalScrollBarPolicy()==Qt.ScrollBarAsNeeded'))
+update('r10_reliability',
+    ('    w.close();w=gui46.Window()', """    assert w.verify_mode.currentData()=='full'
+    w._save_settings_explicit()
+    w.close();w=gui46.Window()"""),
+    ("""    assert w.verify_mode.currentData()=='full'
+    assert w.compare_table.verticalScrollBarPolicy""",
+    """    assert w.verify_mode.currentData()=='auto' and w.schema.currentText()=='AP214IS'
+    assert w.compare_table.verticalScrollBarPolicy"""))
