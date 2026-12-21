@@ -1,6 +1,5 @@
 """Durability regression for progress markers used during native OCCT crash triage."""
 import json
-from pathlib import Path
 from unittest.mock import patch
 
 from dsac29.progress_events import ProgressEvents

@@ -274,7 +274,6 @@ def test_added_occurrences_of_surviving_geometry_dont_enter_material_common(monk
 
 def test_similar_signature_and_name_cannot_replace_exact_geometry_proof():
     """Never reclassify real changes merely because volume/signature resemble."""
-    from dsac29 import native_guard
     a=[part(0,10,'A'),part(25,10,'B')]
     b=[part(25,10,'C'),part(0,11,'D')]
     class NoProof:

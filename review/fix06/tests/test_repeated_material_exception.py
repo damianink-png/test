@@ -155,7 +155,6 @@ def test_renamed_survivor_does_not_block_equal_named_revision_population():
 
 
 def test_unequal_populations_with_many_unmatched_ambiguous_repetitions_remain_blocked():
-    from dataclasses import replace
     old=[named(10,1,'DRAWING_123_REV_A')[0]]*8
     new=[named(11,1,'DRAWING_123_REV_B')[0]]*7
     policy=RepeatedMaterialPolicy(old,new,old_ids=set(range(8)),new_ids=set(range(7)))

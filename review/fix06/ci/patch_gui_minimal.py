@@ -79,7 +79,11 @@ change("gui46.py",
 from .gui_modern import ModernWindow as Window
 
 def main(a='',b=''):""",
-       """def __getattr__(name):
+       """from typing import TYPE_CHECKING as _TYPE_CHECKING
+if _TYPE_CHECKING:
+    from .gui_modern import ModernWindow as Window
+
+def __getattr__(name):
     if name == 'Window':
         from .gui_modern import ModernWindow
         globals()['Window'] = ModernWindow

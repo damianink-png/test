@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 
 def test_two_anchor_fallback_does_not_call_full_brep_when_other_parts_disagree(monkeypatch):
-    from dsac29 import alignment,registration_gate,compare,step_reexport_tolerance
+    from dsac29 import alignment,registration_gate,compare
     a=[SimpleNamespace(center=np.array([float(i)*10,0.,0.])) for i in range(40)]
     b=[SimpleNamespace(center=np.array([float(i)*10+130.,280.,410.])) for i in range(40)]
     calls=[]

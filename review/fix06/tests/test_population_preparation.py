@@ -1,6 +1,4 @@
 import json
-from dataclasses import replace
-import numpy as np
 import pytest
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
 from OCP.gp import gp_Pnt

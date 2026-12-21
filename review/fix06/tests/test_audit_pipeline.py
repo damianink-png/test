@@ -8,7 +8,7 @@ from OCP.gp import gp_Trsf, gp_Vec, gp_Ax1, gp_Pnt, gp_Dir
 from OCP.TopLoc import TopLoc_Location
 from dsac29.geometry import describe, _precise_world_bounds
 from dsac29.parallel_import import write_cache, read_cache
-from dsac29 import occurrence_identity, cad_registration, deferred_alignment
+from dsac29 import occurrence_identity, deferred_alignment
 from dsac29.world_bounds import WorldBoundsCache
 from dsac29.geometry_registry import GeometryRegistry
 

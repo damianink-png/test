@@ -1,6 +1,5 @@
 """Regression: shape fingerprint only ranks native proof candidates."""
 from types import SimpleNamespace
-import math
 import numpy as np
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse

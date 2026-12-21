@@ -87,4 +87,6 @@ def test_existing_reset_button_is_below_compare_and_results_table_is_hidden():
         assert w._details_toggle.isHidden()
         assert w._details.isHidden()
     finally:
+        w.close()
         w.deleteLater()
+        app.processEvents()

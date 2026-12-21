@@ -96,7 +96,6 @@ def test_zw3d_like_unshifted_face_repartition_does_not_hide_real_revision():
     a=describe(old,'BRACKET','old/bracket')
     b=describe(new,'BRACKET','new/bracket')
     modified=describe(BRepPrimAPI_MakeBox(20,30,6).Shape(),'BRACKET','changed')
-    from dsac29.geometry_registry import GeometryRegistry
     with world_session(True):
         exact=compare([a],[b],.01,revision_only=True,exact_serialization=True)
         changed=compare([a],[modified],.01,revision_only=True,exact_serialization=True)

@@ -269,7 +269,6 @@ def test_one_native_timeout_cannot_poison_150_repeated_occurrences(monkeypatch):
 
 
 def test_completed_native_nonmatches_cannot_certify_repeated_occurrences(monkeypatch):
-    from collections import Counter
     from dsac29.geometry_registry import GeometryRegistry
     a,b=_repeated_150()
     monkeypatch.setattr(GeometryRegistry,'same_definition',lambda *args:False)
@@ -313,7 +312,6 @@ def test_four_native_failures_leave_unknowns_without_aborting(monkeypatch):
 
 def test_failed_local_positions_cannot_poison_147_true_matches(monkeypatch):
     from collections import Counter
-    from dataclasses import replace
     from dsac29.alignment import _relocate
     from dsac29.geometry_registry import GeometryRegistry
     a,b=_repeated_150()

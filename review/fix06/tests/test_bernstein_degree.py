@@ -1,6 +1,5 @@
 import numpy as np
 from dsac29.parametric_identity import pole_bound
-from dsac29.bernstein_degree import compatible_nets
 
 def test_same_rational_curve_different_degrees():
     p=np.array([[0.,0,0],[3,7,2],[9,0,1]]);w=np.array([1.,.7,1.])

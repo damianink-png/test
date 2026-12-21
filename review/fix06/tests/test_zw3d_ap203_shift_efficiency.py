@@ -3,11 +3,9 @@
 All SAME decisions still need independent native B-Rep evidence. The
 original-frame certified stage-1 pairs are reused only when NOT relocated.
 """
-from dataclasses import replace
 import numpy as np
 import pytest
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
-from OCP.gp import gp_Pnt
 from dsac29 import cad_registration,cli,step_diagnostics
 from dsac29.compare import Record
 from dsac29.geometry import describe, equivalent_world

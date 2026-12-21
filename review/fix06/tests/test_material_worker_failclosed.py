@@ -39,7 +39,7 @@ def test_isolated_material_invalid_input_never_passes_as_success(monkeypatch, tm
 
 
 def test_isolated_child_exits_70_without_traceback(tmp_path):
-    import subprocess,sys,os
+    import subprocess,sys
     request=tmp_path/'request.json';response=tmp_path/'reply.json'
     request.write_text(json.dumps({'operation':'material_regions','root':str(tmp_path)}))
     script="""from dsac29 import native_guard,material_guard

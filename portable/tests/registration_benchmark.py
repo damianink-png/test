@@ -12,7 +12,6 @@ import numpy as np
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
 from dsac29.geometry import describe
 from dsac29.alignment import _relocate
-from dsac29.compare import Record
 from dsac29.deferred_alignment import propose_from_stage1
 
 

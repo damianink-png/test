@@ -142,7 +142,7 @@ def test_failed_topological_conversion_uses_original_boundary(monkeypatch):
 def test_local_move_and_changed_hole_are_not_hidden():
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
     from OCP.TopLoc import TopLoc_Location
-    from OCP.gp import gp_Trsf,gp_Vec,gp_Pnt
+    from OCP.gp import gp_Trsf,gp_Vec
     a=BRepPrimAPI_MakeBox(20,20,10).Shape()
     tr=gp_Trsf();tr.SetTranslation(gp_Vec(0,0,1))
     b=BRepBuilderAPI_NurbsConvert(a,True).Shape().Moved(TopLoc_Location(tr))

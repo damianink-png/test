@@ -3,7 +3,7 @@ from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakeBox
 from OCP.BRepTools import BRepTools
 from OCP.TopAbs import TopAbs_FACE
-from OCP.gp import gp_Pnt, gp_Trsf, gp_Vec
+from OCP.gp import gp_Trsf, gp_Vec
 from OCP.TopLoc import TopLoc_Location
 from dsac29.same_domain import equivalent, normalize, _count
 from test_registered_solid_sets import shapes

@@ -1,7 +1,7 @@
 from dataclasses import replace
 import numpy as np
 import pytest
-from dsac29 import cad_registration as registration,alignment,cad_pose_search
+from dsac29 import cad_registration as registration,alignment
 from dsac29.registration_search import RegistrationSearch,continue_registration
 from test_cad_pose_search import case,rotation
 

@@ -106,7 +106,6 @@ def test_failed_search_confirmation_preserves_diagnostic_details():
 @pytest.mark.parametrize('recovers',[True,False])
 def test_unknown_rival_is_retried_and_only_completed_evidence_removes_veto(monkeypatch,recovers):
     a,b,rows,state=scene(monkeypatch);native=deferred_alignment.frame_support
-    points=(cad_pose_search.landmarks(a),cad_pose_search.landmarks(b))
     pairs=[(i,i) for i in range(8)];volume=sum(p.volume for p in a)
     rival=cad_pose_search.Pose(np.eye(3),np.array([-999.96,0.,0.]),pairs,volume,'rival_fixture')
     correct=cad_pose_search.Pose(np.eye(3),np.array([-1000.,0.,0.]),pairs,volume,'correct_fixture')

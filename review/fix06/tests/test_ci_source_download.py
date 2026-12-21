@@ -7,7 +7,6 @@ import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
-from types import SimpleNamespace
 import urllib.error
 import urllib.request
 import hashlib

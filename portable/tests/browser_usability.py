@@ -1,5 +1,5 @@
 """Browser interaction tests with actual Tauri JS listeners and explicit native IPC simulation."""
-import json,os,sys
+import json,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
