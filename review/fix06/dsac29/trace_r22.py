@@ -1,7 +1,8 @@
 """Crash-resistant DS Compare diagnostic journal.
 
-Records durable BEFORE/AFTER markers; positive geometry matches are NEVER
-inferred from diagnostics. Intentionally stdlib-only for frozen Windows EXE.
+Writes BEFORE/AFTER markers directly to the OS. Stage changes and errors
+always force a disk sync. DSCOMPARE_TRACE_BREP=1 also syncs every pair.
+Diagnostics never decide a geometry match.
 """
 from __future__ import annotations
 from contextlib import contextmanager
@@ -14,6 +15,8 @@ import faulthandler,json,os,sys,time,threading,tempfile
 _path=None
 _enabled=False
 _pair_enabled=False
+_sync_every_pair=False
+_next_pair_sync=0.
 _lock=threading.RLock()
 _start=time.perf_counter()
 _brep_count=0
@@ -106,11 +109,15 @@ def _close_fault_log():
 def setup(output):
     """Open a separate faulthandler file; never rely on Python try/except for native crashes."""
     global _path,_enabled,_pair_enabled,_fault_log,_start,_brep_count,_heartbeat_started
+    global _sync_every_pair,_next_pair_sync
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     _path=output/'_ETAPY_DIAGNOSTYKA.jsonl'
     _start=time.perf_counter();_brep_count=0
     _enabled=True
-    _pair_enabled=os.getenv('DSCOMPARE_TRACE_BREP','1')=='1'
+    pair_mode=os.getenv('DSCOMPARE_TRACE_BREP')
+    _pair_enabled=pair_mode in (None,'1')
+    _sync_every_pair=pair_mode=='1'
+    _next_pair_sync=0.
     try:
         # Keep the live Windows handle outside disposable output/test folders.
         # A running worker may outlive the session and lock TemporaryDirectory.
@@ -141,13 +148,16 @@ def setup(output):
 
 def mark(stage,event,**metadata):
     if not _enabled or _path is None:return
-    global _last_stage,_last_event
+    global _last_stage,_last_event,_next_pair_sync
     with _lock:
+        now=time.perf_counter()
+        sync=(_sync_every_pair or event not in ('PAIR_BEGIN','PAIR_END')
+              or stage!=_last_stage or now>=_next_pair_sync)
         if stage!='heartbeat':
             _last_stage=str(stage);_last_event=str(event)
         rss,peak=memory_mib()
         record={'utc':datetime.now(timezone.utc).isoformat(timespec='milliseconds'),
-                'elapsed_s':round(time.perf_counter()-_start,3),'pid':os.getpid(),
+                'elapsed_s':round(now-_start,3),'pid':os.getpid(),
                 'stage':str(stage),'event':str(event),
                 'rss_mib':rss,'peak_rss_mib':peak,'brep_calls':_brep_count}
         record.update(metadata)
@@ -155,8 +165,12 @@ def mark(stage,event,**metadata):
         try:
             fd=os.open(str(_path),os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o644)
             try:
+                # No Python buffer can hide the active pair after an OCCT
+                # crash. Coalesce only disk barriers in bursts of fast calls.
                 os.write(fd,data)
-                os.fsync(fd)
+                if sync:
+                    os.fsync(fd)
+                    _next_pair_sync=now+.25
             finally:os.close(fd)
         except OSError:
             # A logging failure must never change matching semantics.
