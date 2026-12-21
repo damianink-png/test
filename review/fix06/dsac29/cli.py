@@ -427,6 +427,7 @@ def process(a_path,b_path,output,tolerance=0.01,density=7850.,step=True,progress
         trace.mark('alignment','END',applied=bool(alignment.get('applied')),certified_pairs=len(certified_pairs))
         deferred_s=perf_counter()-shift_start
         alignment_s+=max(0.0,deferred_s-final_comparison_s)
+    registration_search.release_surfaces()
     if manual_review:
         from .manual_pairs import apply_pairs
         rec=apply_pairs(a,b,rec,manual_review['pairs'],tolerance)

@@ -26,6 +26,24 @@ class RegistrationSearch:
     def bind(self,a,b,tolerance):
         self.binding.bind(a,b,tolerance)
 
+    def surface_directory(self):
+        """One workspace for both passes, only when surface evidence is needed."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from weakref import finalize
+        if not hasattr(self, 'surface_workspace'):
+            self.surface_workspace = TemporaryDirectory(prefix='dscompare_surfaces_', ignore_cleanup_errors=True)
+            self._release_surfaces = finalize(self, self.surface_workspace.cleanup)
+            self.surface_features = None
+            self.surface_done = []
+            self.surface_winners = []
+        return Path(self.surface_workspace.name)
+
+    def release_surfaces(self):
+        if hasattr(self, 'surface_workspace'):
+            self._release_surfaces()
+            del self.surface_workspace, self.surface_features, self.surface_done, self.surface_winners
+
     def seen(self,offset,tolerance):
         return any(np.linalg.norm(offset-old)<=tolerance for old in self.completed)
 

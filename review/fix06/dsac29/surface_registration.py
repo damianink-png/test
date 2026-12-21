@@ -8,7 +8,6 @@ from pathlib import Path
 from time import monotonic
 from types import SimpleNamespace
 import json
-import tempfile
 import numpy as np
 from . import cad_pose_search as search
 
@@ -194,10 +193,7 @@ def propose(a,b,tolerance,state,*,extended=False,progress=None,cancelled=None,de
     own_deadline=monotonic()+(90 if extended else 40)
     deadline=own_deadline if deadline is None else min(deadline,own_deadline)
     if monotonic()>=deadline:return None
-    if not hasattr(state,'surface_workspace'):
-        state.surface_workspace=tempfile.TemporaryDirectory(prefix='dscompare_surfaces_',ignore_cleanup_errors=True)
-        state.surface_features=None;state.surface_done=[];state.surface_winners=[]
-    root=Path(state.surface_workspace.name)
+    root=state.surface_directory()
     with world_session(True):
         try:
             if state.surface_features is None or not all(state.surface_features):

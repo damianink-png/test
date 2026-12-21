@@ -19,8 +19,11 @@ def update(file, *changes):
 
 
 # A successful isolated reply now includes the proof stages and two negative
-# flags. Validate those fields and the original worker lifecycle assertions.
-update('native_session_lifecycle', (
+# flags. Let pytest capture the fake child's stderr directly. An unread pipe
+# would keep a descriptor open after the test session drops the child.
+update('native_session_lifecycle',
+    ('stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)', 'stdout=subprocess.DEVNULL)'),
+    (
     "assert json.loads(reply.read_text())=={'ok':True,'match':True}",
     """payload=json.loads(reply.read_text())
                 assert payload['ok'] is True and payload['match'] is True

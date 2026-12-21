@@ -6,6 +6,7 @@ inferred from diagnostics. Intentionally stdlib-only for frozen Windows EXE.
 from __future__ import annotations
 from contextlib import contextmanager
 from functools import cache
+import atexit
 from datetime import datetime,timezone
 from pathlib import Path
 import faulthandler,json,os,sys,time,threading,tempfile
@@ -89,6 +90,19 @@ def memory_mib():
     return values.get('VmRSS'), values.get('VmHWM')
 
 
+@atexit.register
+def _close_fault_log():
+    global _fault_log
+    with _lock:
+        if _fault_log is None:
+            return
+        # Both hooks keep the descriptor until retargeted or cancelled.
+        faulthandler.cancel_dump_traceback_later()
+        faulthandler.disable()
+        _fault_log.close()
+        _fault_log = None
+
+
 def setup(output):
     """Open a separate faulthandler file; never rely on Python try/except for native crashes."""
     global _path,_enabled,_pair_enabled,_fault_log,_start,_brep_count,_heartbeat_started
@@ -107,11 +121,14 @@ def setup(output):
                                            (os.getpid(), datetime.now().strftime('%Y%m%d_%H%M%S_%f')))
         else:
             fault_path = output / 'AWARIA_PYTHON_FAULTHANDLER.txt'
-        _fault_log=open(fault_path,'a',encoding='utf-8',buffering=1)
-        faulthandler.enable(file=_fault_log,all_threads=True)
-        # A native hang may never raise Python exception; dump current stacks every 180s.
-        faulthandler.dump_traceback_later(180,repeat=True,file=_fault_log)
-    except (OSError,RuntimeError,ValueError):pass
+        with _lock:
+            _close_fault_log()
+            _fault_log=open(fault_path,'a',encoding='utf-8',buffering=1)
+            faulthandler.enable(file=_fault_log,all_threads=True)
+            # A native hang may never raise Python exception; dump current stacks every 180s.
+            faulthandler.dump_traceback_later(180,repeat=True,file=_fault_log)
+    except (OSError,RuntimeError,ValueError):
+        _close_fault_log()
     mark('worker','BEGIN',trace_brep=_pair_enabled)
     if not _heartbeat_started:
         _heartbeat_started=True
