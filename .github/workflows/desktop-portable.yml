@@ -67,10 +67,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          python -m pytest -q portable/tests/test_packaging.py portable/tests/test_source_assembly.py
+          python -m pytest -W error -q --junitxml=evidence/packaging.xml portable/tests/test_packaging.py portable/tests/test_source_assembly.py
           if($LASTEXITCODE -ne 0){throw 'Source assembly or packaging regression'}
           $env:PYTHONPATH=(Resolve-Path portable-src).Path + ';' + (Resolve-Path portable-src/tests).Path
-          python -m pytest -q review/fix06/tests/test_ci_source_download.py review/fix06/tests/test_material_deterministic_retry_guard.py review/fix06/tests/test_rc9_retry_after_assembly_failure.py review/fix06/tests/test_step_compact.py
+          python -m pytest -W error -q --junitxml=evidence/integration.xml review/fix06/tests/test_ci_source_download.py review/fix06/tests/test_material_deterministic_retry_guard.py review/fix06/tests/test_rc9_retry_after_assembly_failure.py review/fix06/tests/test_step_compact.py
           if($LASTEXITCODE -ne 0){throw 'Additional CAD integration tests failed'}
       - name: Run the entire assembled CAD and desktop compatibility suite
         shell: pwsh
@@ -78,7 +78,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          python -X faulthandler -m pytest -v --tb=short -r fEs --durations=20 tests
+          python -X faulthandler -m pytest -W error -v --tb=short -r fEs --durations=20 --junitxml=../evidence/cad.xml tests
           if($LASTEXITCODE -ne 0){throw 'CAD regression tests failed'}
       - name: Compile the tested engine included in both launchers
         shell: pwsh
@@ -114,7 +114,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Svelte check failed'}
           npm test
           if($LASTEXITCODE -ne 0){throw 'Frontend tests failed'}
-          cargo test --manifest-path src-tauri/Cargo.toml --lib --tests --locked
+          cargo test --manifest-path src-tauri/Cargo.toml --lib --tests --locked | Tee-Object -FilePath ../../evidence/desktop-tests.txt
           if($LASTEXITCODE -ne 0){throw 'Core tests failed'}
           npm run tauri -- build --no-bundle
           if($LASTEXITCODE -ne 0){throw 'Desktop build failed'}

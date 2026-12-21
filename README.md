@@ -1,4 +1,4 @@
-# DS Compare Portable 0.6.80
+# DS Compare Portable 0.6.81
 
 DS Compare porównuje rewizje STEP, pokazuje różnice w 3D i oblicza masę części oraz podzłożeń. Interfejs Svelte 5 i Tauri 2 uruchamia silnik Python z Open CASCADE w osobnym procesie.
 
