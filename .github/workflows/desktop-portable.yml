@@ -79,7 +79,12 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           python -X faulthandler -m pytest -W error -v --tb=short -r fEs --durations=20 --junitxml=../evidence/cad.xml tests
-          if($LASTEXITCODE -ne 0){throw 'CAD regression tests failed'}
+          $exitCode = $LASTEXITCODE
+          if ($exitCode -ne 0) {
+            $failure = 'CAD regression tests failed. Python exit {0} (0x{0:X8})' -f $exitCode
+            $failure | Set-Content ../evidence/cad-exit.txt
+            throw $failure
+          }
       - name: Compile the tested engine included in both launchers
         shell: pwsh
         working-directory: portable-src
@@ -225,12 +230,16 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
-      - name: Collect native startup logs
+      - name: Collect native startup and fault logs
         if: always()
         shell: pwsh
         run: |
           New-Item evidence/startup-logs -ItemType Directory -Force | Out-Null
           Get-ChildItem "$env:LOCALAPPDATA/DSCompare/portable-webview" -Recurse -Filter startup.log -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path evidence/startup-logs ($_.Directory.Name+'.log')) }
+          Get-ChildItem "$env:LOCALAPPDATA/DSCompare/logs" -Filter 'AWARIA_PYTHON_FAULTHANDLER_*.txt' -File -ErrorAction SilentlyContinue | Where-Object Length -gt 0 | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination evidence/startup-logs/
+            if ('${{ job.status }}' -eq 'failure') { Get-Content -LiteralPath $_.FullName -Tail 40 }
+          }
       - uses: actions/upload-artifact@v6
         if: always()
         with:
