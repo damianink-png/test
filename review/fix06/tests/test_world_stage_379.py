@@ -399,3 +399,34 @@ def test_coincident_search_reuses_distances_and_exact_placements(monkeypatch):
     assert calls['dist']==count*(count+1)//2
     assert calls['_location_matrix']<=1
     assert calls['candidate']==0
+
+
+def test_revision_motion_checks_numeric_descriptors_once_per_pair(monkeypatch):
+    """A loose area hit with changed moments must still use the isolated path."""
+    from dataclasses import replace
+
+    left = _part(0, 'old')
+    right = [_part(1000 + i * 30, f'pin{i:03}') for i in range(80)]
+    right[61] = replace(right[61], eigenvalues=right[61].eigenvalues * 1.1)
+    calls, direct, isolated = [], [], []
+    numeric = comparator.candidate
+
+    def checked(a, b, tol):
+        calls.append(b.name)
+        return numeric(a, b, tol)
+
+    def guarded(a, b, tol, **options):
+        assert options['registered_reexport'] and options['timeout_s'] == 25
+        isolated.append(b.name)
+        return False, None, None
+
+    monkeypatch.setattr(comparator, 'candidate', checked)
+    monkeypatch.setattr(comparator, 'equivalent_rigid',
+                        lambda a, b, tol: (direct.append(b.name) or (False, None, None)))
+    monkeypatch.setattr(native_guard, 'guarded_rigid', guarded)
+    rows = comparator.compare([left], right, revision_only=True)
+    assert isolated == [right[61].name]
+    assert len(direct) == 79 and right[61].name not in direct
+    assert sum(r.status == 'ADDED' for r in rows) == 80
+    assert sum(r.status == 'REMOVED' for r in rows) == 1
+    assert sorted(calls) == sorted(p.name for p in right)
