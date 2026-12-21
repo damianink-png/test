@@ -468,8 +468,9 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
     # Geometric equivalence under proper rotation + translation, independent of names.
     # Lazy candidate generation per unmatched A occurrence avoids O(N*M) memory.
     volume_index = _VolumeIndex(b, motion_new)
+    large_motion_search = max(len(a),len(b))>=80
     def exporter_volume_candidates(volume):
-        if max(len(a),len(b))<80:
+        if not large_motion_search:
             return ()
         margin=max(tolerance**3,0.03*max(float(volume),1e-12))
         lo=bisect_left(volume_index.values,float(volume)-margin)
@@ -504,6 +505,10 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
         for idx,i in enumerate(motion_old):
             if cancelled and cancelled(): raise Cancelled('Przerwano analizę')
             s = a[i]
+            # Revision motion_candidates admits each definition only once.
+            # Nothing cached for an earlier row can be used by this row.
+            if revision_only:
+                candidate_cache.clear()
             # In a verified STEP frame, volume/area are search filters only.
             # A native CAD pose plus a complete original-boundary proof may
             # confirm moved re-exports rejected by strict integrated moments.
@@ -514,7 +519,7 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                   if j in free_b
                   and (norm_a[i] == norm_b[j]) == names_equal
                   and (rigid_candidate(i,j) or
-                       (max(len(a),len(b))>=80 and world_candidate(s,b[j],tolerance)))]
+                       (large_motion_search and world_candidate(s,b[j],tolerance)))]
             distances=dict(zip(js,np.linalg.norm(centers_b[js]-s.center,axis=1))) if js else {}
             js.sort(key=lambda j:(distances[j],j))
             for j in js:
@@ -534,8 +539,11 @@ def compare(a: list[SolidInfo], b: list[SolidInfo], tolerance:float=0.01,
                     if checks>=max_checks:raise RuntimeError(f'Limit testów B-Rep ({max_checks}) — analiza niekompletna')
                     checks+=1
                     try:
-                        if use_native_guard or (max(len(a),len(b))>=80 and
-                            not candidate(s,b[j],tolerance)):
+                        # Outside revision mode the cached descriptor may be
+                        # another occurrence. Check this placement individually.
+                        if use_native_guard or (large_motion_search and not (
+                            candidate_cache[pair] if revision_only else candidate(s,b[j],tolerance)
+                        )):
                             if use_native_guard and perf_counter()-native_guard_started>native_guard_budget_s:
                                 raise NativeGeometryFailure('Budżet izolowanych porównań B-Rep wyczerpany; analiza niekompletna')
                             from .native_guard import guarded_rigid
