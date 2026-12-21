@@ -214,6 +214,10 @@ pub fn unique_folder(root: &Path) -> Result<PathBuf, String> {
         .duration_since(UNIX_EPOCH)
         .map_err(|e| e.to_string())?
         .as_nanos();
+    reserve_folder(root, stamp)
+}
+
+fn reserve_folder(root: &Path, stamp: u128) -> Result<PathBuf, String> {
     let folder = root.join(format!("DSCompare_{stamp}"));
     fs::create_dir(&folder).map_err(|e| e.to_string())?;
     folder.canonicalize().map_err(|e| e.to_string())
@@ -437,6 +441,39 @@ impl Drop for Runtime {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn simultaneous_jobs_reserve_distinct_folders_on_the_same_clock_tick() {
+        use std::{collections::HashSet, sync::Barrier, thread};
+        let root = unique_folder(&std::env::temp_dir()).unwrap();
+        let previous = root.join("DSCompare_42");
+        fs::create_dir(&previous).unwrap();
+        let report = previous.join("report.txt");
+        fs::write(&report, "old").unwrap();
+        let barrier = Barrier::new(8);
+        let folders = thread::scope(|scope| {
+            let jobs: Vec<_> = (0..8)
+                .map(|_| {
+                    scope.spawn(|| {
+                        barrier.wait();
+                        reserve_folder(&root, 42)
+                    })
+                })
+                .collect();
+            jobs.into_iter()
+                .map(|job| job.join().unwrap())
+                .collect::<Result<HashSet<_>, _>>()
+        });
+        let preserved = fs::read_to_string(&report).unwrap();
+        let invalid_parent = reserve_folder(&report, 42);
+        let expected = (43..51)
+            .map(|id| root.join(format!("DSCompare_{id}")))
+            .collect();
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(preserved, "old");
+        assert!(invalid_parent.is_err());
+        assert_eq!(folders.unwrap(), expected);
+    }
+
     #[test]
     fn invalid_tolerance() {
         assert!(validate_settings(&json!({"tolerance":0})).is_err());
