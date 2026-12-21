@@ -243,8 +243,6 @@ def assemble(target):
     exported={node.name for node in tree.body if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))}
     if not {'schema_header','_schema_from_bytes'}.issubset(exported):
         raise RuntimeError('Portable CAD engine missing current STEP schema diagnostics')
-    cache_test=target/'tests/test_frame_proof_cache.py'
-    cache_test.write_text(cache_test.read_text().replace('simulated timeout','simulated transient native error'))
     import compileall
     if not compileall.compile_dir(str(target/'dsac29'),quiet=1):
         raise RuntimeError('CAD source syntax failed')

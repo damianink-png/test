@@ -191,8 +191,20 @@ update('output_palette', (
 update('v36_ui_and_preview', ("'#9199A6'", "'#249B60'"))
 update('v46_ui_speed', ("assert cache.hits==(7 if rotation==0 else 0)", "assert cache.hits==7"))
 
+# Unlike a transient error, a timeout is not retried on the same placement.
+# test_registration_continuation covers that separate case. Make this
+# distinction explicit and verify the RC9 fixture before adapting it.
+update('frame_proof_cache',
+    ("raise NativeGeometryFailure('simulated timeout')",
+     "raise NativeGeometryFailure('simulated transient native error')"))
+
+# Always close the CSV reader, even if a field fails to parse. The original
+# escaping and negative-measurement assertions remain unchanged.
 # The deferred alignment proposal and extended search replaced align_assembly.
 update('v41_regression',
+    ("    rows=list(csv.reader(f.open(encoding='utf-8-sig'),delimiter=';'))",
+     """    with f.open(encoding='utf-8-sig', newline='') as stream:
+        rows=list(csv.reader(stream,delimiter=';'))"""),
     ("""    from dsac29.alignment import AlignmentUnavailable
     import dsac29.alignment as alignment
     def unavailable(*a,**kw):raise AlignmentUnavailable('Test niejednoznaczności')
