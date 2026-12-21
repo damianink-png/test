@@ -10,6 +10,7 @@ from time import perf_counter
 from .compare import _VolumeIndex, Cancelled
 from .geometry import candidate
 from .geometry_registry import GeometryRegistry
+from .native_session import world_session
 from dataclasses import replace
 from OCP.TopLoc import TopLoc_Location
 
@@ -49,6 +50,7 @@ def motion_candidates(parts, definitions, unmatched, tolerance):
     return sorted(remaining)
 
 
+@world_session()
 def geometry_populations(parts, tolerance=.01, geometry_context=None, cancelled=None, *, relevant_ids=None, progress=None):
     context=geometry_context if geometry_context is not None else GeometryRegistry()
     # Native groups need no serialization or Boolean, irrespective of count.
@@ -136,6 +138,9 @@ class RepeatedMaterialPolicy:
 Every admitted pair still requires the unchanged spatial and native Common/
 Cut checks. Equal names or quantities never prove that geometry is unchanged.
 """
+    # Share a lazy child across both sides. Each geometry_populations call
+    # still owns its grouping, local results and per-pair B-Rep checks.
+    @world_session()
     def __init__(self,a,b,tolerance=.01,geometry_context=None,cancelled=None,*,old_ids=None,new_ids=None,progress=None,survivor_old_ids=(),proven_name_pairs=()):
         from .material_names import material_name_keys
         self.keys_a,self.keys_b=material_name_keys(a,b,proven_name_pairs)

@@ -1,19 +1,20 @@
 """Crash-contained OCCT rigid equality for large assemblies.
 
 The parent NEVER turns native crashes, timeouts or malformed replies into SAME.
-Only a positive verdict from the unmodified equivalent_rigid B-Rep routine
-may be used as an equality proof. Each invocation uses its own process so an
-Open CASCADE access violation cannot terminate the comparison coordinator.
+Each request has independent B-Rep inputs, a deadline and a validated reply.
+An isolated child may handle successive proofs in a bounded session. A crash
+cannot terminate the coordinator and an incomplete reply is never a proof.
 """
 from __future__ import annotations
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
+from . import native_session
 
 
 _negative_saved=0
 
 class NativeGeometryFailure(RuntimeError):
-    """Geometry comparison incomplete; caller must fail the whole comparison."""
+    """The pair has no valid proof. The caller must not infer a verdict."""
 
 
 def _preserve_failure(root,operation):
@@ -393,6 +394,44 @@ def worker(request_path, result_path, *args, **kwargs):
         os._exit(70)
 
 
+def _run_isolated(request, reply, timeout_s, process_args, session=None):
+    """Return exit status and stderr after a complete request, never just a reply file."""
+    if session is not None:
+        session.execute(request, reply, timeout_s)
+        return 0, b''
+    argv = process_args or (
+        [sys.executable, '--native-brep-compare'] if getattr(sys, 'frozen', False)
+        else [sys.executable, '-m', 'dsac29.native_guard'])
+    result = subprocess.run([*argv, str(request), str(reply)], timeout=timeout_s,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False)
+    return result.returncode, result.stderr or b''
+
+
+def _read_reply(path):
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(data, dict):
+        raise ValueError('Nieprawidłowa odpowiedź procesu B-Rep')
+    return data
+
+
+def _failure_detail(reply):
+    try:
+        data = _read_reply(reply)
+    except (OSError, ValueError):
+        return ''
+    if data.get('ok') is not False:
+        return ''
+    return ' '.join(str(data[key]) for key in ('error_code', 'error') if key in data)[:2000]
+
+
+def _invalid_proof(session, root, operation):
+    # The mailbox can be complete even if its payload is corrupt. Discard the
+    # child as well, so the next pair always starts from a known clean state.
+    if session is not None:
+        session.close(preserve_to=root)
+    _preserve_failure(root, operation)
+
+
 def guarded_rigid(a, b, tolerance, *, timeout_s=35, process_args=None, registered_reexport=False, repeated_cells=False):
     """Serialized independent B-Rep check with a hard per-call timeout.
 
@@ -411,22 +450,28 @@ def guarded_rigid(a, b, tolerance, *, timeout_s=35, process_args=None, registere
         request.write_text(json.dumps({'a':str(root/'A.brep'), 'b':str(root/'B.brep'),
                                        'operation':'repeated_cells' if repeated_cells else ('registered_rigid' if registered_reexport else 'rigid'),
                                        'tolerance':float(tolerance)}),encoding='utf-8')
-        argv=process_args or ([sys.executable,'--native-brep-compare'] if getattr(sys,'frozen',False) else [sys.executable,'-m','dsac29.native_guard'])
+        session = native_session.current() if process_args is None else None
         trace.mark('native_guard','BEGIN',timeout_s=timeout_s)
         try:
-            result=subprocess.run([*argv,str(request),str(reply)],timeout=timeout_s,
-                                  stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=False)
+            code, stderr = _run_isolated(request, reply, timeout_s, process_args, session)
         except subprocess.TimeoutExpired as exc:
             _preserve_failure(root,'rigid')
             trace.mark('native_guard','TIMEOUT',seconds=round(time.monotonic()-started,2))
             raise NativeGeometryFailure('Przekroczono limit odizolowanego testu B-Rep '+str(timeout_s)+' s; analiza niekompletna') from exc
-        if result.returncode!=0 or not reply.exists():
+        except NativeGeometryFailure as exc:
             _preserve_failure(root,'rigid')
-            trace.mark('native_guard','CRASH',exit_code=result.returncode)
-            err=(result.stderr or b'')[-700:].decode('utf-8',errors='replace')
-            raise NativeGeometryFailure(f'Proces B-Rep zakończył się błędem {result.returncode}; {err}')
+            trace.mark('native_guard','INCOMPLETE',seconds=round(time.monotonic()-started,2),error=str(exc))
+            detail = _failure_detail(reply)
+            if detail:
+                raise NativeGeometryFailure(f'{exc}; {detail}') from exc
+            raise
+        if code != 0 or not reply.exists():
+            _invalid_proof(session, root, 'rigid')
+            trace.mark('native_guard','CRASH',exit_code=code)
+            err = _failure_detail(reply) or stderr[-700:].decode('utf-8',errors='replace')
+            raise NativeGeometryFailure(f'Proces B-Rep zakończył się błędem {code}; {err}')
         try:
-            data=json.loads(reply.read_text(encoding='utf-8'))
+            data = _read_reply(reply)
             if not isinstance(data.get('match'),bool) or data.get('ok') is not True:
                 raise ValueError('Nieprawidłowy wynik child B-Rep')
             r=None if data.get('rotation') is None else np.asarray(data['rotation'],float)
@@ -435,7 +480,8 @@ def guarded_rigid(a, b, tolerance, *, timeout_s=35, process_args=None, registere
                 raise ValueError('Nieprawidłowa transformacja testu B-Rep')
             if data['match'] and (not np.allclose(r.T@r,np.eye(3),rtol=0,atol=1e-9) or abs(np.linalg.det(r)-1.)>1e-9):
                 raise ValueError('Transformacja B-Rep nie jest właściwym obrotem')
-        except (OSError,ValueError,TypeError,KeyError) as exc:
+        except (OSError,ValueError,TypeError,KeyError,OverflowError) as exc:
+            _invalid_proof(session, root, 'rigid')
             raise NativeGeometryFailure('Wynik procesu geometrycznego uszkodzony — brak rozstrzygnięcia') from exc
         trace.mark('native_guard','END',seconds=round(time.monotonic()-started,2),match=data['match'])
         return data['match'],r,t
@@ -462,30 +508,22 @@ def guarded_common(shape_a, shape_b, tolerance, *, timeout_s=90, process_args=No
         req=root/'request.json'; reply=root/'reply.json'
         req.write_text(json.dumps(dict(operation='common',a=str(root/'A.brep'),
             b=str(root/'B.brep'),common_shape=str(common),tolerance=float(tolerance))),encoding='utf-8')
-        argv=process_args or ([sys.executable,'--native-brep-compare'] if getattr(sys,'frozen',False) else [sys.executable,'-m','dsac29.native_guard'])
         trace.mark('native_common','BEGIN',timeout_s=timeout_s)
         try:
-            proc=subprocess.run([*argv,str(req),str(reply)],timeout=timeout_s,
-                                stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=False)
+            # Common retries explicitly require a fresh OCCT process.
+            code, stderr = _run_isolated(req, reply, timeout_s, process_args)
         except subprocess.TimeoutExpired as exc:
             _preserve_failure(root,'common')
             trace.mark('native_common','TIMEOUT',timeout_s=timeout_s)
             raise NativeGeometryFailure('Timeout odizolowanej operacji Common — wynik rewizji niekompletny') from exc
-        if proc.returncode!=0 or not reply.exists() or not common.exists():
+        if code != 0 or not reply.exists() or not common.exists():
             _preserve_failure(root,'common')
-            trace.mark('native_common','CRASH',exit_code=proc.returncode)
-            error=''
-            if reply.exists():
-                try:
-                    payload=json.loads(reply.read_text(encoding='utf-8'))
-                    if payload.get('ok') is False:
-                        error=str(payload.get('error',''))[:2000]
-                except (OSError,ValueError,TypeError):
-                    pass
-            raise NativeGeometryFailure('Odizolowany OCC Common zakończył się błędem '+str(proc.returncode)+' '+(error or proc.stderr.decode('utf8',errors='replace')[-2000:]))
+            trace.mark('native_common','CRASH',exit_code=code)
+            error = _failure_detail(reply) or stderr[-2000:].decode('utf-8', errors='replace')
+            raise NativeGeometryFailure(f'Odizolowany OCC Common zakończył się błędem {code} {error}')
         try:
-            data=json.loads(reply.read_text(encoding='utf-8'))
-            if data.get('ok') is not True or not isinstance(data.get('common_volume'),(int,float)):
+            data = _read_reply(reply)
+            if data.get('ok') is not True or type(data.get('common_volume')) not in (int,float):
                 raise ValueError('Nieprawidłowa odpowiedź')
             import math
             if not math.isfinite(data['common_volume']) or data['common_volume']<0:
@@ -494,7 +532,8 @@ def guarded_common(shape_a, shape_b, tolerance, *, timeout_s=90, process_args=No
             from .material_deltas import volume
             if abs(volume(result)-float(data['common_volume']))>max(1.e-5,abs(data['common_volume'])*1.e-6):
                 raise ValueError('Weryfikacja przekazanego kształtu Common nie powiodła się')
-        except (ValueError,OSError,TypeError) as exc:
+        except (ValueError,OSError,TypeError,OverflowError) as exc:
+            _preserve_failure(root,'common')
             raise NativeGeometryFailure('Nie udało się zweryfikować odizolowanego Common') from exc
         trace.mark('native_common','END',common_volume=data['common_volume'],native_operations=_worker_metrics(root))
         return result
@@ -528,21 +567,10 @@ def guarded_world_reexport(a, b, tolerance, *, timeout_s=90,
         }), encoding='utf-8')
         # Save current B-Rep pair BEFORE a possible native access violation.
         _capture_active_world(root,a,b,tolerance)
-        argv = process_args or (
-            [sys.executable, '--native-brep-compare'] if getattr(sys, 'frozen', False)
-            else [sys.executable, '-m', 'dsac29.native_guard'])
+        session = native_session.current() if process_args is None else None
         trace.mark('native_world', 'BEGIN', timeout_s=timeout_s)
         try:
-            from .native_session import current
-            session = current() if process_args is None else None
-            if session is not None:
-                session.execute(request, reply, timeout_s)
-                from types import SimpleNamespace
-                proc = SimpleNamespace(returncode=0)
-            else:
-                proc = subprocess.run([*argv, str(request), str(reply)],
-                    timeout=timeout_s, stdout=subprocess.DEVNULL,
-                    stderr=subprocess.PIPE, check=False)
+            code, _ = _run_isolated(request, reply, timeout_s, process_args, session)
         except subprocess.TimeoutExpired as exc:
             _preserve_failure(root,'world')
             trace.mark('native_world', 'TIMEOUT',
@@ -556,13 +584,9 @@ def guarded_world_reexport(a, b, tolerance, *, timeout_s=90,
             detail=phase.read_text(encoding='utf-8') if phase.exists() else 'start procesu'
             # A child can publish a complete negative diagnostic then exit 70.
             # The session completion mailbox is intentionally never written.
-            try:
-                problem=json.loads(reply.read_text(encoding='utf-8'))
-                if problem.get('ok') is False:
-                    detail+='; '+str(problem.get('error_code','NATIVE_PROOF_INCOMPLETE'))
-                    detail+='; '+str(problem.get('error',''))[:1800]
-            except (OSError,ValueError,TypeError,AttributeError):
-                pass
+            problem = _failure_detail(reply)
+            if problem:
+                detail += '; ' + problem
             raise NativeGeometryFailure(f'{exc}; etap: {detail}; A: {a.path}; B: {b.path}') from exc
         finally:
             try:
@@ -589,25 +613,19 @@ def guarded_world_reexport(a, b, tolerance, *, timeout_s=90,
             if proof_stages_out is not None:
                 proof_stages_out.extend(stages)
             trace.mark('native_world','PROOF_STAGES',proof_stages=stages)
-        if proc.returncode != 0 or not reply.exists():
-            _preserve_failure(root,'world')
-            trace.mark('native_world', 'CRASH', exit_code=proc.returncode)
-            detail=''
-            if reply.exists():
-                try:
-                    response=json.loads(reply.read_text(encoding='utf-8'))
-                    if response.get('ok') is False:
-                        detail=str(response.get('error',''))[:2000]
-                except (OSError,ValueError,TypeError):
-                    pass
+        if code != 0 or not reply.exists():
+            _invalid_proof(session, root, 'world')
+            trace.mark('native_world', 'CRASH', exit_code=code)
+            detail = _failure_detail(reply)
             raise NativeGeometryFailure(
-                'Niekompletna weryfikacja STEP: '+str(proc.returncode)+
+                'Niekompletna weryfikacja STEP: '+str(code)+
                 (('; '+detail) if detail else ' (native crash without proof)'))
         try:
-            data = json.loads(reply.read_text(encoding='utf-8'))
+            data = _read_reply(reply)
             if data.get('ok') is not True or type(data.get('match')) is not bool:
                 raise ValueError('Invalid world equality response')
         except (ValueError, OSError, TypeError) as exc:
+            _invalid_proof(session, root, 'world')
             raise NativeGeometryFailure(
                 'Nieprawidłowy wynik weryfikacji STEP — analiza niekompletna') from exc
         phase=reply.with_suffix('.phase')
