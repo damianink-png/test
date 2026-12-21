@@ -44,6 +44,80 @@ trace.mark('geometry', 'END')
     assert json.loads(journal.read_text(encoding='utf-8').splitlines()[-1])['event'] == 'END'
 
 
+@pytest.mark.parametrize('mode', ['default', '1', '0'])
+def test_journal_preserves_pair_order_and_syncs_errors_and_stage_changes(tmp_path, mode):
+    """Keep process-global diagnostics and clock changes inside a disposable child."""
+    import os
+    import subprocess
+    import sys
+
+    script = """
+import sys, os, json
+from pathlib import Path
+from unittest.mock import patch
+from dsac29 import trace_r22 as trace
+base = Path(sys.argv[1])
+trace.setup(base)
+path = base / '_ETAPY_DIAGNOSTYKA.jsonl'
+with patch.object(trace.os, 'fsync') as sync, patch.object(trace.time, 'perf_counter', return_value=trace._start) as clock:
+    for i in range(50):
+        assert trace.brep_call('rigid', i, i, lambda: True)
+    calls = [sync.call_count]
+    clock.return_value += .35
+    trace.brep_call('rigid', 50, 50, lambda: False)
+    calls.append(sync.call_count)
+    try:
+        trace.brep_call('rigid', 51, 51, lambda: 1 / 0)
+    except ZeroDivisionError:
+        pass
+    else:
+        raise AssertionError('The journal swallowed a native failure')
+    calls.append(sync.call_count)
+    trace.mark('rigid', 'END')
+    calls.append(sync.call_count)
+    print(json.dumps(calls))
+"""
+    env = os.environ.copy()
+    if mode == 'default':
+        env.pop('DSCOMPARE_TRACE_BREP', None)
+    else:
+        env['DSCOMPARE_TRACE_BREP'] = mode
+    output = subprocess.check_output([sys.executable, '-c', script, str(tmp_path)],
+                                     env=env, text=True, timeout=30)
+    events = [json.loads(line) for line in (tmp_path / '_ETAPY_DIAGNOSTYKA.jsonl')
+              .read_text(encoding='utf-8').splitlines()]
+    assert [row['event'] for row in events[-2:]] == ['PAIR_ERROR', 'END']
+    assert events[-1]['brep_calls'] == 52
+    if mode != '0':
+        assert [(row['call'], row['event']) for row in events[1:-3]] == [
+            (i, event) for i in range(1, 52) for event in ('PAIR_BEGIN', 'PAIR_END')]
+        assert events[-3]['event'] == 'PAIR_BEGIN' and events[-3]['a_id'] == 51
+    else:
+        assert len(events) == 3
+    assert json.loads(output) == {
+        'default': [1, 2, 3, 4], '1': [100, 102, 104, 105], '0': [0, 0, 1, 2],
+    }[mode]
+
+
+def test_abrupt_native_exit_keeps_the_last_started_pair(tmp_path):
+    import os
+    import subprocess
+    import sys
+    script = """
+import os, sys
+from dsac29 import trace_r22 as trace
+trace.setup(sys.argv[1])
+trace.brep_call('rigid', 5, 6, lambda: True)
+trace.brep_call('rigid', 7, 8, lambda: os._exit(47))
+"""
+    env = os.environ.copy()
+    env.pop('DSCOMPARE_TRACE_BREP', None)
+    child = subprocess.run([sys.executable, '-c', script, str(tmp_path)], env=env, timeout=30)
+    assert child.returncode == 47
+    last = json.loads((tmp_path / '_ETAPY_DIAGNOSTYKA.jsonl').read_text(encoding='utf-8').splitlines()[-1])
+    assert (last['event'], last['a_id'], last['b_id']) == ('PAIR_BEGIN', 7, 8)
+
+
 @pytest.mark.parametrize('status, expected', [
     ('VmHWM:\t3072 kB\nVmRSS:\t2048 kB\n', (2., 3.)),
     ('VmHWM:\tbad\nVmRSS:\t2048 kB\n', (2., None)),
