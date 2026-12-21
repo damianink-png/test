@@ -16,6 +16,38 @@ def baked(count,depth=5,name='SAME'):
     return [describe(BRepPrimAPI_MakeBox(gp_Pnt(i*57.,0,0),10,20,depth).Shape(),name,str(i)) for i in range(count)]
 
 
+def test_population_counts_reuse_only_the_transport_across_both_revisions(monkeypatch):
+    from dsac29 import native_session
+    starts = []
+    start = native_session.WorldSession._start
+
+    def counted(session):
+        start(session)
+        starts.append(session)
+
+    monkeypatch.setattr(native_session.WorldSession, '_start', counted)
+    old, new = baked(3, 5), baked(3, 7)
+    assert native_session.current() is None
+    policy = RepeatedMaterialPolicy(old, new, old_ids={2}, new_ids={2})
+    assert policy.sizes_a == policy.sizes_b == [3, 3, 3]
+    assert len(starts) == 1
+    # Each side has two independent, positive rigid tests against its own
+    # representative. No proof can be transferred from a 5 mm to a 7 mm part.
+    assert starts[0].sequence == 4
+    assert native_session.current() is None
+    assert starts[0].process is None and starts[0].directory is None
+
+
+def test_population_without_candidates_never_starts_a_worker(monkeypatch):
+    from dsac29 import native_session
+    def unexpected_start(session):
+        pytest.fail('A shared definition needs no isolated recheck')
+    monkeypatch.setattr(native_session.WorldSession, '_start', unexpected_start)
+    one = baked(1)[0]
+    assert geometry_populations([one] * 106) == [tuple(range(106))]
+    assert native_session.current() is None
+
+
 def test_common_does_not_recount_unrelated_unchanged_families(monkeypatch):
     a=baked(30);b=baked(30)
     a+=baked(1,7,'DRAWING_123_REV_A');b+=baked(1,8,'DRAWING_123_REV_B')
