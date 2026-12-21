@@ -1,4 +1,4 @@
-# DS Compare Portable 0.6.79
+# DS Compare Portable 0.6.80
 
 Dwa pakiety Windows x64 nie wymagają instalatora ani uprawnień administratora:
 
