@@ -217,10 +217,19 @@ pub fn unique_folder(root: &Path) -> Result<PathBuf, String> {
     reserve_folder(root, stamp)
 }
 
-fn reserve_folder(root: &Path, stamp: u128) -> Result<PathBuf, String> {
-    let folder = root.join(format!("DSCompare_{stamp}"));
-    fs::create_dir(&folder).map_err(|e| e.to_string())?;
-    folder.canonicalize().map_err(|e| e.to_string())
+fn reserve_folder(root: &Path, mut stamp: u128) -> Result<PathBuf, String> {
+    // Windows can return the same timestamp for several independent jobs.
+    // Only the process that created the folder may write into it.
+    loop {
+        let folder = root.join(format!("DSCompare_{stamp}"));
+        match fs::create_dir(&folder) {
+            Ok(()) => return folder.canonicalize().map_err(|e| e.to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                stamp = stamp.checked_add(1).ok_or_else(|| e.to_string())?;
+            }
+            Err(e) => return Err(e.to_string()),
+        }
+    }
 }
 pub fn start(
     runtime: &Runtime,
