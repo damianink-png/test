@@ -208,7 +208,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          ./portable/tests/verify_delivery.ps1 -Launcher (Resolve-Path delivery/portable/DSCompare.exe).Path -Output evidence/folder
+          ./portable/tests/verify_delivery.ps1 -Launcher (Resolve-Path delivery/portable/DSCompare.exe).Path -Output evidence/folder -Engine (Resolve-Path delivery/portable/app/engine/DSCompare/DSCompare.exe).Path
           ./portable/tests/verify_delivery.ps1 -Launcher (Resolve-Path delivery/onefile/DSCompare.exe).Path -Output evidence/onefile
           ./portable/tests/capture_splash.ps1 -Launcher (Resolve-Path delivery/portable/DSCompare.exe).Path -Output evidence/splash
           Get-FileHash delivery/portable/DSCompare.exe,delivery/onefile/DSCompare.exe | Format-List | Out-File evidence/launcher-hashes.txt

@@ -1,11 +1,15 @@
-param([string]$Launcher,[string]$Output)
+param([string]$Launcher,[string]$Output,[string]$Engine)
 $ErrorActionPreference='Stop'
 $expected = (Get-Content (Join-Path $PSScriptRoot '../VERSION') -Raw).Trim()
-$info = (Get-Item -LiteralPath $Launcher).VersionInfo
-$file = "$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart).$($info.FilePrivatePart)"
-$product = "$($info.ProductMajorPart).$($info.ProductMinorPart).$($info.ProductBuildPart).$($info.ProductPrivatePart)"
-if ($info.FileVersion -ne $expected -or $info.ProductVersion -ne $expected -or $file -ne "$expected.0" -or $product -ne "$expected.0") {
-    throw "Incorrect EXE version for $Launcher (file $file / $($info.FileVersion), product $product / $($info.ProductVersion), expected $expected)"
+foreach ($program in @($Launcher, $Engine)) {
+    if (-not $program) { continue }
+    $info = (Get-Item -LiteralPath $program).VersionInfo
+    $file = "$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart).$($info.FilePrivatePart)"
+    $product = "$($info.ProductMajorPart).$($info.ProductMinorPart).$($info.ProductBuildPart).$($info.ProductPrivatePart)"
+    if ($info.FileVersion -ne $expected -or $info.ProductVersion -ne $expected -or $file -ne "$expected.0" -or $product -ne "$expected.0") {
+        throw "Incorrect EXE version for $program (file $file / $($info.FileVersion), product $product / $($info.ProductVersion), expected $expected)"
+    }
+    Write-Host "PORTABLE_VERSION_PASS $program $file"
 }
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $p=Start-Process -FilePath $Launcher -ArgumentList '--verify-only' -Wait -PassThru

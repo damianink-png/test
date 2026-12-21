@@ -213,6 +213,36 @@ def finish_baseline(target):
         path.write_text(source, encoding='utf-8')
 
 
+def write_engine_version(target, version):
+    """Keep the Windows resource and Python package on the same release as Tauri."""
+    numbers = tuple(map(int, version.split('.')))
+    if (len(numbers) != 3 or any(not 0 <= n <= 65535 for n in numbers)
+            or version != '.'.join(map(str, numbers))):
+        raise ValueError('Invalid Windows file version')
+    numeric = (*numbers, 0)
+    label = f'DS Compare Portable {version}'
+    (target / 'VERSION.txt').write_text(label + '\n', encoding='utf8')
+    (target / 'dsac29/__init__.py').write_text(
+        f'"""DS Compare Portable CAD engine."""\n__version__ = {version!r}\n', encoding='utf8')
+    # PyInstaller accepts a VSVersionInfo expression with a four-part fixed
+    # version and separate text fields displayed by Windows Explorer.
+    (target / 'engine_version.txt').write_text(f"""VSVersionInfo(
+    ffi=FixedFileInfo(filevers={numeric}, prodvers={numeric}),
+    kids=[
+        StringFileInfo([StringTable('040904B0', [
+            StringStruct('FileDescription', 'DS Compare CAD engine'),
+            StringStruct('OriginalFilename', 'DSCompare.exe'),
+            StringStruct('ProductName', 'DS Compare Portable'),
+            StringStruct('FileVersion', '{version}'),
+            StringStruct('ProductVersion', '{version}')
+        ])]),
+        VarFileInfo([VarStruct('Translation', [1033, 1200])])
+    ]
+)
+""", encoding='utf8')
+    return label
+
+
 def assemble(target):
     repo=Path(__file__).resolve().parent.parent
     version=(repo/'portable/VERSION').read_text(encoding='utf8').strip()
@@ -226,13 +256,15 @@ def assemble(target):
     script=builder.read_text(encoding='utf-8')
     if script.count('--collect-all OCP')!=1:
         raise ValueError('Unexpected OCP packaging command in the source snapshot')
-    builder.write_text(script.replace('--collect-all OCP','--additional-hooks-dir hooks'),encoding='utf-8')
+    builder.write_text(script.replace('--collect-all OCP',
+        '--additional-hooks-dir hooks --version-file engine_version.txt'), encoding='utf-8')
     for directory,names in [('dsac29',MODULES),('tests',TESTS)]:
         for name in names:
             shutil.copyfile(overlays/directory/name,target/directory/name)
     for name,relative in PATCHES:
         subprocess.run([sys.executable,str(overlays/'ci'/name),str(target/relative)],check=True)
     finish_baseline(target)
+    label = write_engine_version(target, version)
     # The runnable CAD engine must receive the same AP203/AP214/AP242
     # diagnostic implementation as the unit-tested review sources. A
     # baseline copy lacks schema_header and caused 31 false-negative CI
@@ -248,7 +280,7 @@ def assemble(target):
         raise RuntimeError('CAD source syntax failed')
     info_path=target/'build_info.json'
     info=json.loads(info_path.read_text(encoding='utf-8-sig'))
-    info.update(version=version, build_label=f'DS Compare Portable {version}',
+    info.update(version=version, build_label=label,
                 revision=f'Portable {version} — porównanie wystąpień, analiza masy i podgląd 3D',
                 ui_revision=f'Svelte 5 / Tauri 2 Desktop {version}',
                 base_validation_status=info.get('validation_status'),
