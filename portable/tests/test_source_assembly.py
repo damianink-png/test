@@ -44,6 +44,8 @@ def test_assembled_package_contract(tmp_path):
     info = json.loads((tmp_path / 'build_info.json').read_text(encoding='utf8'))
     assert info['portable_version'] == info['version'] == version
     assert all(version in info[key] for key in ('build_label', 'revision', 'ui_revision'))
+    assert (tmp_path / 'VERSION.txt').read_text(encoding='utf8').strip() == info['build_label']
+    assert runpy.run_path(str(tmp_path / 'dsac29/__init__.py'))['__version__'] == version
     for crate in (desktop / 'src-tauri', PORTABLE / 'launcher'):
         manifest = tomllib.loads((crate / 'Cargo.toml').read_text(encoding='utf8'))['package']
         locked = tomllib.loads((crate / 'Cargo.lock').read_text(encoding='utf8'))['package']
@@ -63,6 +65,17 @@ def test_assembled_package_contract(tmp_path):
     assert 'massPreview' in rust and 'DIAGNOSTYKA_SCIAN.txt' in rust
     builder = (tmp_path / 'BUDUJ_WINDOWS.ps1').read_text(encoding='utf8')
     assert '--additional-hooks-dir hooks' in builder and '--collect-all OCP' not in builder
+    assert builder.count('--version-file engine_version.txt') == 1
+    resource = tmp_path / 'engine_version.txt'
+    metadata = resource.read_text(encoding='utf8')
+    numeric = (*map(int, version.split('.')), 0)
+    for key in ('filevers', 'prodvers'):
+        assert f'{key}={numeric}' in metadata
+    for key in ('FileVersion', 'ProductVersion'):
+        assert f"StringStruct('{key}', '{version}')" in metadata
+    if sys.platform == 'win32':
+        from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
+        assert load_version_info_from_text_file(str(resource)).toRaw()
     hook = runpy.run_path(str(tmp_path / 'hooks/hook-OCP.py'))
     modules = set(hook['hiddenimports'])
     packages = find_spec('OCP').submodule_search_locations
