@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 import sys
 root=Path(sys.argv[1])/'dsac29'
-files=('geometry step_reexport_tolerance closed_shell_import step_io same_domain '
+files=('geometry closed_shell_import step_io same_domain '
        'model_diagnostic surface_witness brep_safety '
        'boundary_descriptor common_exclusion material_deltas analytic_bore_delta '
        'cad_pose_search surface_registration').split()

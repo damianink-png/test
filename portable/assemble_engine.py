@@ -32,10 +32,12 @@ MODULES = [
     'local_tests.py',
     'mass_batch.py',
     'material_complexity.py',
+    'material_guard.py',
     'material_mass_report.py',
     'material_names.py',
     'model_diagnostic.py',
     'name_encoding.py',
+    'native_guard.py',
     'nurbs_boundary.py',
     'nurbs_orientation.py',
     'occurrence_identity.py',
@@ -43,6 +45,7 @@ MODULES = [
     'overlap_evidence.py',
     'palette.py',
     'parallel_import.py',
+    'parametric_identity.py',
     'preview3d.py',
     'preview_template.html',
     'progress_events.py',
@@ -62,6 +65,7 @@ MODULES = [
     'standalone_mass_materials.py',
     'step_diagnostics.py',
     'step_io.py',
+    'step_reexport_tolerance.py',
     'step_structure.py',
     'surface_registration.py',
     'trace_r22.py',
@@ -136,29 +140,16 @@ TESTS = [
     'test_zw3d_ap203_shift_efficiency.py',
 ]
 
-# Apply dependent patches in order. The comparator ships as a complete module.
+# Apply dependent patches only to the remaining modules from the RC9 archive.
 PATCHES = [
     ('patch_native_completion_read.py', 'dsac29/native_session.py'),
     ('patch_alignment_stage2.py', 'dsac29/alignment.py'),
-    ('patch_common_exclusion_dispatch.py', 'dsac29/native_guard.py'),
-    ('patch_material_worker_failclosed.py', ''),
-    ('patch_material_timeout.py', 'dsac29/material_guard.py'),
     ('patch_assignment_uniqueness.py', 'dsac29/assignment.py'),
     ('patch_legacy_audit_tests.py', ''),
     ('patch_gui_minimal.py', ''),
     ('patch_legacy_ui_tests.py', ''),
     ('patch_step_polish_names.py', ''),
-    ('patch_surface_registration_worker.py', 'dsac29/native_guard.py'),
-    ('patch_invalid_material_volume.py', ''),
-    ('patch_world_stage_379.py', ''),
-    ('patch_nurbs_orientation.py', ''),
-    ('patch_boundary_descriptor.py', ''),
-    ('patch_original_boundary.py', ''),
-    ('patch_bernstein_degree.py', ''),
-    ('patch_bernstein_partition.py', ''),
     ('patch_adaptive_properties.py', ''),
-    ('patch_boundary_work.py', ''),
-    ('patch_repeated_world_recovery.py', ''),
     ('patch_legacy_dual_failure_tests.py', 'tests'),
     ('patch_portable_contracts.py', ''),
 ]
@@ -207,16 +198,10 @@ def finish_baseline(target):
             ('        from OCP.GProp import GProp_GProps\n', ''),
             ('from .brep_safety import validated_copy,is_valid', 'from .brep_safety import validated_copy'),
         ],
-        'material_guard': [('import json, os, subprocess, sys, tempfile, time, hashlib',
-                            'import json, subprocess, sys, tempfile')],
         'mesh_v37': [('\nimport json\n', '\n'), ('_label_name, COLORS', '_label_name, COLORS as COLORS')],
         'native_session': [('\nimport os\n', '\n')],
         'robust_translation': [('Hashable, Iterable, Sequence', 'Hashable, Sequence')],
         'safe_boolean_worker': [('\nimport json\n', '\n')],
-        'step_reexport_tolerance': [
-            ('    from .material_deltas import volume\n    if not np.isfinite(tolerance)',
-             '    if not np.isfinite(tolerance)'),
-        ],
     }
     for module, changes in edits.items():
         path = target / 'dsac29' / (module + '.py')
