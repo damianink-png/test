@@ -51,6 +51,13 @@ def test_assembled_package_contract(tmp_path):
         assert [p['version'] for p in locked if p['name'] == manifest['name']] == [version]
     native = (tmp_path / 'dsac29/native_session.py').read_text(encoding='utf8')
     assert native.count("read_deadline = min(started + timeout_s, time.monotonic() + 1.0)") == 1
+    sources = PORTABLE.parent / 'review/fix06/dsac29'
+    # These are complete modules. A later text patch must not silently change
+    # the code reviewed and tested in the repository before it is packaged.
+    for module in ('compare', 'geometry_registry', 'native_guard', 'material_guard',
+                   'parametric_identity', 'step_reexport_tolerance'):
+        source = sources / f'{module}.py'
+        assert (tmp_path / 'dsac29' / source.name).read_text(encoding='utf8') == source.read_text(encoding='utf8')
     rust = (desktop / 'src-tauri/src/lib.rs').read_text(encoding='utf8')
     assert rust.count("pub mod progress_tail;") == 1
     assert 'massPreview' in rust and 'DIAGNOSTYKA_SCIAN.txt' in rust
